@@ -119,3 +119,11 @@ export function useLive<T>(fn: () => Promise<T> | T, deps: unknown[], init: T): 
 export function useSettings(): Settings {
   return useLive(getSettings, [], DEFAULT_SETTINGS);
 }
+
+/** Stalni (ponavljajući) obroci — spremljeni u kv 'favs', ulaze u backup. */
+export interface FavMeal { id: string; name: string; items: MealItem[] }
+export async function getFavs(): Promise<FavMeal[]> {
+  return ((await db.kv.get('favs'))?.value as FavMeal[]) ?? [];
+}
+export async function saveFavs(f: FavMeal[]) { await db.kv.put({ key: 'favs', value: f }); }
+export function useFavs(): FavMeal[] { return useLive(getFavs, [], [] as FavMeal[]); }
