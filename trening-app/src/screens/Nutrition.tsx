@@ -1,0 +1,341 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { db, saveSettings, useLive, useSettings, type Meal, type MealItem, type Settings } from '../db';
+import { CAT_LABEL, FOOD, FOODS, IDEAS, ideaTotals, type FoodCat, type Idea } from '../data/foods';
+import { eatWindow, fastStatus, itemFrom, nutriTip, r1, regram, suggestIdeas, sumItems, sumMeals, targets } from '../engine/nutrition';
+import { fmtIv, useEvents } from '../engine/calendar';
+import { addDays, dayShort, fmtDate, today } from '../lib/util';
+import { AiError, prepPhoto, recognizeMeal } from '../lib/ai';
+import { Chips, Sheet, Stepper, Toggle, toast } from '../components/ui';
+
+const hhmm = (ts: number) => new Date(ts).toLocaleTimeString('hr-HR', { hour: '2-digit', minute: '2-digit' });
+
+function Bar({ l, v, t, u, col }: { l: string; v: number; t: number; u: string; col: string }) {
+  const pct = Math.min(1, v / Math.max(t, 1));
+  return (
+    <div style={{ marginTop: 8 }}>
+      <div className="row between small"><b>{l}</b><span><b>{Math.round(v)}</b> / {t} {u}{pct >= 1 ? ' ✅' : ''}</span></div>
+      <div className="progress" style={{ height: 10, borderRadius: 5 }}><div style={{ width: `${pct * 100}%`, background: col }} /></div>
+    </div>
+  );
+}
+
+export function NutritionScreen() {
+  const s = useSettings();
+  const t0 = today();
+  const [d, setD] = useState(t0);
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const i = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(i); }, []);
+  const ev = useEvents(addDays(t0, -1), addDays(t0, 1));
+  const meals = useLive(() => db.meals.where('date').equals(d).sortBy('ts'), [d], [] as Meal[]);
+  const week = useLive(() => db.meals.where('date').between(addDays(t0, -6), t0, true, true).toArray(), [t0], [] as Meal[]);
+  const last = useLive(() => db.meals.orderBy('ts').last(), [], undefined as Meal | undefined);
+  const T = targets(s);
+  const tot = sumMeals(meals);
+  const fs = fastStatus(now, ev, s, last?.ts ?? null);
+  const win = eatWindow(t0, ev, s);
+  const ideas = suggestIdeas(s, tot, T);
+
+  const [edit, setEdit] = useState<null | { meal: Meal; comment?: string; loading?: boolean }>(null);
+  const [goals, setGoals] = useState(false);
+  const [allIdeas, setAllIdeas] = useState(false);
+  const camRef = useRef<HTMLInputElement>(null);
+  const newMeal = (p: Partial<Meal> = {}): Meal => ({ date: d, ts: d === t0 ? Date.now() : new Date(`${d}T12:00`).getTime(), items: [], src: 'rucno', ...p });
+
+  const onPhoto = async (file: File) => {
+    const { b64, thumb } = await prepPhoto(file);
+    const meal = newMeal({ photo: thumb, src: 'foto' });
+    if (!s.aiKey) { setEdit({ meal, comment: 'Slika je spremljena. Dodaj namirnice ispod. (Za automatsko prepoznavanje upiši API ključ u ⚙️ Ciljevi.)' }); return; }
+    setEdit({ meal, loading: true });
+    try {
+      const r = await recognizeMeal(s.aiKey, b64);
+      setEdit((cur) => cur && { meal: { ...cur.meal, items: r.items }, comment: r.comment || (r.items.length ? undefined : 'Nisam prepoznao hranu — dodaj ručno.') });
+    } catch (e) {
+      setEdit((cur) => cur && { meal: cur.meal, comment: `⚠️ ${e instanceof AiError ? e.message : String(e)}` });
+    }
+  };
+  const fromIdea = (i: Idea) => setEdit({ meal: newMeal({ src: 'ideja', note: i.t, items: i.items.filter(([id]) => FOOD[id]).map(([id, g]) => itemFrom(FOOD[id], g)) }) });
+
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(t0, i - 6));
+
+  return (
+    <div>
+      <div className="row between">
+        <h1>Prehrana</h1>
+        <button className="btn ghost sm" onClick={() => setGoals(true)}>⚙️ Ciljevi</button>
+      </div>
+
+      {!s.kg && (
+        <button className="card warn row" style={{ width: '100%', textAlign: 'left', color: 'var(--tx)' }} onClick={() => setGoals(true)}>
+          <div className="grow small"><b>Upiši težinu, visinu i godine</b> — da izračunam tvoj cilj proteina (sad je okvirno 140 g).</div><span>›</span>
+        </button>
+      )}
+
+      {d === t0 && (
+        <div className="card hero">
+          <div style={{ fontWeight: 750, fontSize: '1.2rem' }}>{fs.label}</div>
+          <div className="tiny">{fs.sub}</div>
+          <div className="progress" style={{ height: 8, marginTop: 8 }}><div style={{ width: `${fs.pct * 100}%`, background: fs.state === 'posti' ? 'var(--warn)' : 'var(--ok)' }} /></div>
+          <div className="tiny" style={{ marginTop: 6 }}>Danas jedeš <b>{fmtIv([win.start, win.end % 1440])}</b> · post {s.fastH} h · tijekom posta: voda, crna kava, čaj</div>
+        </div>
+      )}
+
+      <div className="row between" style={{ marginTop: 6 }}>
+        <button className="btn ghost sm" onClick={() => setD(addDays(d, -1))}>‹</button>
+        <b>{d === t0 ? 'Danas' : `${dayShort(d)}, ${fmtDate(d)}`}</b>
+        <button className="btn ghost sm" disabled={d >= t0} onClick={() => setD(addDays(d, 1))}>›</button>
+      </div>
+
+      <div className="card">
+        <Bar l="🥩 Protein" v={tot.p} t={T.p} u="g" col="var(--acc)" />
+        <Bar l="🌾 Vlakna" v={tot.f} t={T.f} u="g" col="#a3e635" />
+        <div className="row between tiny" style={{ marginTop: 8 }}>
+          <span>🔥 {Math.round(tot.k)} kcal{T.k ? ` / ~${T.k}` : ''}</span><span>cilj proteina: {T.pNote}</span>
+        </div>
+        {d === t0 && <div className="small" style={{ marginTop: 8 }}>💡 {nutriTip(tot, T)}</div>}
+      </div>
+
+      <div className="grid2">
+        <button className="btn pri big" onClick={() => camRef.current?.click()}>📷 Slikaj obrok</button>
+        <button className="btn big" onClick={() => setEdit({ meal: newMeal() })}>⚡ Brzi unos</button>
+      </div>
+      <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPhoto(f); }} />
+      {!s.aiKey && <p className="tiny" style={{ marginTop: 6 }}>📷 Bez API ključa slika se samo spremi uz obrok. Za automatsko prepoznavanje: ⚙️ Ciljevi → Prepoznavanje slike.</p>}
+
+      <h2>Obroci</h2>
+      {meals.length === 0 && <div className="card tiny">Još nema obroka{d === t0 ? ' danas' : ''}.</div>}
+      <div className="list">
+        {meals.map((m) => {
+          const st = sumItems(m.items);
+          return (
+            <button key={m.id} className="item" style={{ textAlign: 'left', width: '100%' }} onClick={() => setEdit({ meal: m })}>
+              {m.photo ? <img src={m.photo} alt="" style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 10 }} /> : <div className="em">{m.src === 'ideja' ? '💡' : '🍽️'}</div>}
+              <div className="grow" style={{ minWidth: 0 }}>
+                <div className="tiny">{hhmm(m.ts)}{m.note ? ` · ${m.note}` : ''}</div>
+                <div className="small" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.items.map((i) => i.n).join(', ') || '—'}</div>
+                <div className="tiny">P {Math.round(st.p)} g · V {Math.round(st.f)} g · {Math.round(st.k)} kcal</div>
+              </div>
+              <span className="muted">›</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {d === t0 && (
+        <>
+          <h2>💡 Što sad pojesti</h2>
+          <div className="list">
+            {(allIdeas ? IDEAS.filter((i) => !i.items.some(([id]) => s.dislikes.includes(id))).map((i) => ({ ...i, tot: ideaTotals(i) })) : ideas).map((i) => (
+              <details key={i.id} className="card" style={{ padding: 10, margin: 0 }}>
+                <summary style={{ cursor: 'pointer' }}>
+                  <b>{i.e} {i.t}</b>
+                  <div className="tiny">{i.when} · P {Math.round(i.tot.p)} g · V {Math.round(i.tot.f)} g · {Math.round(i.tot.k)} kcal</div>
+                </summary>
+                <div className="small" style={{ marginTop: 6 }}>{i.items.map(([id, g]) => `${FOOD[id]?.n} ${g} g`).join(' · ')}</div>
+                <div className="tiny" style={{ marginTop: 4 }}>{i.how}</div>
+                <button className="btn sm pri" style={{ marginTop: 8 }} onClick={() => fromIdea(i)}>＋ Pojeo sam ovo</button>
+              </details>
+            ))}
+          </div>
+          <button className="btn ghost sm" style={{ marginTop: 6 }} onClick={() => setAllIdeas(!allIdeas)}>{allIdeas ? 'Prikaži samo prijedloge' : `Sve ideje (${IDEAS.length})`}</button>
+        </>
+      )}
+
+      <h2>Zadnjih 7 dana</h2>
+      <div className="card">
+        <div className="row" style={{ alignItems: 'flex-end', gap: 6, height: 90 }}>
+          {weekDays.map((x) => {
+            const st = sumMeals(week.filter((m) => m.date === x));
+            return (
+              <button key={x} className="grow col" style={{ alignItems: 'center', gap: 2, background: 'none', border: 0, color: 'var(--tx)', padding: 0 }} onClick={() => setD(x)}>
+                <div className="row" style={{ gap: 2, alignItems: 'flex-end', height: 64 }}>
+                  <div style={{ width: 9, height: `${Math.min(1, st.p / T.p) * 64}px`, background: 'var(--acc)', borderRadius: 3 }} />
+                  <div style={{ width: 9, height: `${Math.min(1, st.f / T.f) * 64}px`, background: '#a3e635', borderRadius: 3 }} />
+                </div>
+                <span className="tiny" style={{ fontWeight: x === d ? 800 : 400 }}>{dayShort(x)}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="tiny" style={{ marginTop: 6 }}>Tirkizno = protein, zeleno = vlakna (puni stupac = cilj). Tapni dan za detalje.</div>
+      </div>
+
+      {edit && <MealEditor init={edit.meal} comment={edit.comment} loading={edit.loading} s={s} onClose={() => setEdit(null)} />}
+      <GoalsSheet open={goals} onClose={() => setGoals(false)} s={s} />
+    </div>
+  );
+}
+
+function MealEditor({ init, comment, loading, s, onClose }: { init: Meal; comment?: string; loading?: boolean; s: Settings; onClose: () => void }) {
+  const [items, setItems] = useState<MealItem[]>(init.items);
+  const [time, setTime] = useState(hhmm(init.ts));
+  const [picking, setPicking] = useState(init.items.length === 0 && !loading);
+  useEffect(() => { setItems(init.items); }, [init.items]);
+  const st = sumItems(items);
+  const save = async () => {
+    if (!items.length) { toast('Dodaj barem jednu namirnicu'); return; }
+    const [h, m] = time.split(':').map(Number);
+    const dt = new Date(`${init.date}T00:00`); dt.setHours(h || 0, m || 0);
+    const meal: Meal = { ...init, items, ts: dt.getTime() };
+    if (meal.id) await db.meals.put(meal); else await db.meals.add(meal);
+    toast(`Spremljeno ✅ +${Math.round(st.p)} g proteina`); onClose();
+  };
+  return (
+    <Sheet open onClose={onClose}>
+      <div className="row between"><h2 style={{ margin: 0 }}>{init.id ? 'Uredi obrok' : 'Novi obrok'}</h2><button className="btn ghost sm" onClick={onClose}>✕</button></div>
+      {init.photo && <img src={init.photo} alt="" style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: 12, marginTop: 8 }} />}
+      {loading && <div className="card small">🔍 Prepoznajem obrok… (5–15 s)</div>}
+      {comment && <div className="card small">{comment}</div>}
+
+      {items.map((it, i) => (
+        <div key={i} className="card" style={{ padding: 10, margin: '6px 0' }}>
+          <div className="row between"><b className="small">{it.id ? FOOD[it.id]?.e : '🍽️'} {it.n}</b><button className="btn ghost sm" onClick={() => setItems(items.filter((_, j) => j !== i))}>🗑</button></div>
+          <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+            <div style={{ flex: '0 0 170px' }}><Stepper value={it.g} step={10} min={0} max={2000} label="g" onChange={(g) => setItems(items.map((x, j) => (j === i ? regram(x, g) : x)))} /></div>
+            <div className="tiny">P {it.p} · V {it.f}<br />{it.k} kcal</div>
+          </div>
+        </div>
+      ))}
+
+      {picking ? <FoodPicker s={s} onPick={(it) => { setItems([...items, it]); toast(`+ ${it.n}`); }} onDone={() => setPicking(false)} /> : (
+        <button className="btn" style={{ width: '100%', marginTop: 6 }} onClick={() => setPicking(true)}>＋ Dodaj namirnicu</button>
+      )}
+
+      <div className="card row between" style={{ marginTop: 10 }}>
+        <div className="small"><b>Ukupno:</b> P {r1(st.p)} g · V {r1(st.f)} g · {Math.round(st.k)} kcal</div>
+        <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} style={{ width: 100 }} />
+      </div>
+      <div className="row" style={{ gap: 8 }}>
+        {init.id && <button className="btn danger" onClick={async () => { if (confirm('Obrisati obrok?')) { await db.meals.delete(init.id!); onClose(); } }}>🗑</button>}
+        <button className="btn pri big grow" disabled={loading} onClick={save}>✓ Spremi obrok</button>
+      </div>
+    </Sheet>
+  );
+}
+
+function FoodPicker({ s, onPick, onDone }: { s: Settings; onPick: (it: MealItem) => void; onDone: () => void }) {
+  const [q, setQ] = useState('');
+  const [cat, setCat] = useState<FoodCat | 'cesto'>('cesto');
+  const [custom, setCustom] = useState(false);
+  const recent = useLive(() => db.meals.orderBy('ts').reverse().limit(40).toArray(), [], [] as Meal[]);
+  const freq = useMemo(() => {
+    const c: Record<string, number> = {};
+    for (const m of recent) for (const i of m.items) if (i.id) c[i.id] = (c[i.id] ?? 0) + 1;
+    const ids = Object.entries(c).sort((a, b) => b[1] - a[1]).map(([id]) => id);
+    const base = ['jaje', 'skyr', 'piletina', 'grah', 'zob', 'kruh_raz', 'svjezi_sir', 'jabuka', 'maline', 'salata', 'leca', 'bademi'];
+    return [...new Set([...ids, ...base])].slice(0, 16);
+  }, [recent]);
+  const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+  const list = q ? FOODS.filter((f) => norm(f.n).includes(norm(q))) : cat === 'cesto' ? freq.map((id) => FOOD[id]).filter(Boolean) : FOODS.filter((f) => f.c === cat);
+  const shown = list.filter((f) => !s.dislikes.includes(f.id) || q);
+  const [cn, setCn] = useState({ n: '', g: 100, p: 0, f: 0, k: 0 });
+  return (
+    <div className="card" style={{ padding: 10 }}>
+      <div className="row" style={{ gap: 6 }}>
+        <input className="input grow" placeholder="🔎 Traži (npr. jaje, grah…)" value={q} onChange={(e) => setQ(e.target.value)} />
+        <button className="btn sm" onClick={onDone}>Gotovo</button>
+      </div>
+      {!q && <div style={{ marginTop: 6 }}><Chips scroll value={cat} onChange={setCat} opts={[{ v: 'cesto' as const, l: '⭐ Često' }, ...(Object.keys(CAT_LABEL) as FoodCat[]).map((c) => ({ v: c, l: CAT_LABEL[c] }))]} /></div>}
+      <div className="col" style={{ gap: 4, marginTop: 6, maxHeight: 300, overflowY: 'auto' }}>
+        {shown.map((f) => (
+          <button key={f.id} className="item" style={{ padding: '6px 10px', textAlign: 'left' }} onClick={() => onPick(itemFrom(f))}>
+            <div style={{ fontSize: 22 }}>{f.e}</div>
+            <div className="grow"><div className="small">{f.n}</div><div className="tiny">{f.u} ({f.g} g) · P {r1(f.p * f.g / 100)} · V {r1(f.f * f.g / 100)}</div></div>
+            <b style={{ color: 'var(--acc)' }}>＋</b>
+          </button>
+        ))}
+        {!shown.length && <div className="tiny">Nema u bazi — dodaj kao vlastitu namirnicu ↓</div>}
+      </div>
+      {custom ? (
+        <div className="col" style={{ marginTop: 8, gap: 6 }}>
+          <input className="input" placeholder="Naziv (npr. burek, sendvič…)" value={cn.n} onChange={(e) => setCn({ ...cn, n: e.target.value })} />
+          <div className="grid2">
+            {([['g', 'grama'], ['p', 'protein g'], ['f', 'vlakna g'], ['k', 'kcal']] as const).map(([k, l]) => (
+              <label key={k} className="tiny">{l}<input className="input" type="number" inputMode="decimal" value={cn[k] || ''} onChange={(e) => setCn({ ...cn, [k]: +e.target.value })} /></label>
+            ))}
+          </div>
+          <button className="btn" disabled={!cn.n} onClick={() => { onPick({ n: cn.n, g: cn.g, p: cn.p, f: cn.f, k: cn.k }); setCn({ n: '', g: 100, p: 0, f: 0, k: 0 }); setCustom(false); }}>＋ Dodaj</button>
+        </div>
+      ) : <button className="btn ghost sm" style={{ marginTop: 6 }} onClick={() => setCustom(true)}>✏️ Vlastita namirnica</button>}
+    </div>
+  );
+}
+
+function GoalsSheet({ open, onClose, s }: { open: boolean; onClose: () => void; s: Settings }) {
+  const up = (p: Partial<Settings>) => saveSettings(p);
+  const [key, setKey] = useState('');
+  const T = targets(s);
+  return (
+    <Sheet open={open} onClose={onClose}>
+      <div className="row between"><h2 style={{ margin: 0 }}>Ciljevi prehrane</h2><button className="btn ghost sm" onClick={onClose}>✕</button></div>
+      <div className="grid3" style={{ marginTop: 8 }}>
+        <label className="tiny">Težina (kg)<input className="input" type="number" inputMode="decimal" value={s.kg || ''} onChange={(e) => up({ kg: +e.target.value })} /></label>
+        <label className="tiny">Visina (cm)<input className="input" type="number" inputMode="numeric" value={s.cm || ''} onChange={(e) => up({ cm: +e.target.value })} /></label>
+        <label className="tiny">Godine<input className="input" type="number" inputMode="numeric" value={s.age || ''} onChange={(e) => up({ age: +e.target.value })} /></label>
+      </div>
+      <div className="small" style={{ marginTop: 8 }}>Cilj: <b>skinuti mast i graditi mišić</b> → protein <b>{T.p} g</b>, vlakna <b>{T.f} g</b>{T.k ? <>, okvirno <b>{T.k} kcal</b></> : ''} dnevno.</div>
+      <div className="small muted" style={{ marginTop: 8 }}>Protein po kg tjelesne težine</div>
+      <Stepper value={s.protPerKg} step={0.1} min={1.2} max={2.6} label="g/kg" onChange={(v) => up({ protPerKg: v })} />
+      <div className="small muted" style={{ marginTop: 8 }}>Vlakna dnevno</div>
+      <Stepper value={s.fiberT} step={5} min={20} max={60} label="g" onChange={(v) => up({ fiberT: v })} />
+      <p className="tiny">Vlakna povećavaj postupno (+5 g tjedno) i pij više vode — inače nadutost.</p>
+
+      <h3>⏳ Post</h3>
+      <Chips value={s.fastH} onChange={(v) => up({ fastH: v })} opts={[{ v: 12, l: '12:12' }, { v: 14, l: '14:10' }, { v: 16, l: '16:8' }]} />
+      <Toggle on={s.fastShift} onChange={(v) => up({ fastShift: v })} label="Pomiči prozor prema smjeni" hint="Jutarnja: jedeš od početka smjene · popodnevna: do kraja smjene · noćna: prije i na početku smjene" />
+      {!s.fastShift && <label className="small">Početak jela<input className="input" type="time" value={s.eatStart} onChange={(e) => up({ eatStart: e.target.value })} /></label>}
+
+      <h3>🚫 Ne jedem / ne paše mi</h3>
+      <p className="tiny" style={{ marginTop: 0 }}>Označeno se ne predlaže i skriveno je u brzom unosu.</p>
+      {(Object.keys(CAT_LABEL) as FoodCat[]).map((c) => (
+        <details key={c} style={{ margin: '4px 0' }}>
+          <summary className="small" style={{ cursor: 'pointer' }}>{CAT_LABEL[c]} {FOODS.filter((f) => f.c === c && s.dislikes.includes(f.id)).length ? `· ${FOODS.filter((f) => f.c === c && s.dislikes.includes(f.id)).map((f) => f.n).join(', ')}` : ''}</summary>
+          <div className="chips" style={{ marginTop: 6 }}>
+            {FOODS.filter((f) => f.c === c).map((f) => {
+              const no = s.dislikes.includes(f.id);
+              return <button key={f.id} className={`chip ${no ? 'on' : ''}`} style={no ? { background: '#5b2020', borderColor: '#7f1d1d' } : {}} onClick={() => up({ dislikes: no ? s.dislikes.filter((x) => x !== f.id) : [...s.dislikes, f.id] })}>{no ? '🚫 ' : ''}{f.n}</button>;
+            })}
+          </div>
+        </details>
+      ))}
+
+      <h3>📷 Prepoznavanje slike (AI)</h3>
+      <p className="tiny" style={{ marginTop: 0 }}>
+        Slika ide izravno s mobitela na Claude (Anthropic) i nigdje drugdje. Treba vlastiti API ključ — plaćaš po korištenju, okvirno 1–2 centa po slici.
+        Ključ se dobije na <b>console.anthropic.com</b> → API Keys → Create Key (dodaj nekoliko € kredita u Billing).
+        Ključ ostaje samo na ovom uređaju i ne ide u backup.
+      </p>
+      {s.aiKey ? (
+        <div className="row between"><span className="small">✅ Ključ spremljen (…{s.aiKey.slice(-4)})</span><button className="btn sm danger" onClick={() => up({ aiKey: '' })}>Ukloni</button></div>
+      ) : (
+        <div className="row" style={{ gap: 6 }}>
+          <input className="input grow" type="password" placeholder="sk-ant-…" value={key} onChange={(e) => setKey(e.target.value.trim())} autoComplete="off" />
+          <button className="btn pri sm" disabled={!key.startsWith('sk-')} onClick={() => { up({ aiKey: key }); setKey(''); toast('Ključ spremljen ✅'); }}>Spremi</button>
+        </div>
+      )}
+      <button className="btn" style={{ width: '100%', marginTop: 14 }} onClick={onClose}>Gotovo</button>
+    </Sheet>
+  );
+}
+
+/** Mala kartica za početni ekran. */
+export function NutritionCard() {
+  const s = useSettings();
+  const d = today();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const i = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(i); }, []);
+  const ev = useEvents(addDays(d, -1), addDays(d, 1));
+  const meals = useLive(() => db.meals.where('date').equals(d).toArray(), [d], [] as Meal[]);
+  const last = useLive(() => db.meals.orderBy('ts').last(), [], undefined as Meal | undefined);
+  const T = targets(s); const tot = sumMeals(meals);
+  const fs = fastStatus(now, ev, s, last?.ts ?? null);
+  return (
+    <a className="card" href="#/prehrana" style={{ display: 'block', textDecoration: 'none', color: 'var(--tx)', padding: 10 }}>
+      <div className="row between"><b>{fs.label}</b><span className="tiny">prehrana ›</span></div>
+      <div className="tiny">{fs.sub}</div>
+      <div className="grid2" style={{ marginTop: 6 }}>
+        <div className="tiny">🥩 {Math.round(tot.p)}/{T.p} g<div className="progress"><div style={{ width: `${Math.min(100, tot.p / T.p * 100)}%` }} /></div></div>
+        <div className="tiny">🌾 {Math.round(tot.f)}/{T.f} g<div className="progress"><div style={{ width: `${Math.min(100, tot.f / T.f * 100)}%`, background: '#a3e635' }} /></div></div>
+      </div>
+    </a>
+  );
+}

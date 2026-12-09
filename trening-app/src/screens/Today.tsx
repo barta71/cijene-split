@@ -6,6 +6,7 @@ import { addDays, dayLong, dayShort, fmtDate, today } from '../lib/util';
 import { backupNow } from '../lib/backup';
 import { EV_META, fmtIv, freeSlots, suggestSlot, useCalendar } from '../engine/calendar';
 import { go, toast } from '../components/ui';
+import { NutritionCard } from './Nutrition';
 
 export function useDays(from: string, to: string) {
   const arr = useLive(() => db.days.where('date').between(from, to, true, true).toArray(), [from, to], [] as DayPlan[]);
@@ -80,6 +81,8 @@ export function Today() {
         ) : <div className="tiny" style={{ marginTop: 4 }}>Nema upisanih obaveza. Tapni da dodaš smjenu, sport, učenje…</div>}
         {free.length > 0 && <div className="tiny" style={{ marginTop: 6 }}>🟢 Slobodno: {free.map(fmtIv).join(' · ')}</div>}
       </a>
+
+      <NutritionCard />
 
       {!checkin ? (
         <a className="card row" href="#/checkin" style={{ textDecoration: 'none', color: 'var(--tx)' }}>

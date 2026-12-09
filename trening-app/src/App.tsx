@@ -12,10 +12,12 @@ import { Stats } from './screens/Stats';
 import { MediaScreen, MediaView, Compare } from './screens/Media';
 import { SettingsScreen } from './screens/Settings';
 import { Welcome } from './screens/Welcome';
+import { NutritionScreen } from './screens/Nutrition';
 
 const TABS = [
   { p: '/', ic: '🏠', l: 'Danas' },
   { p: '/raspored', ic: '🗓️', l: 'Kalendar' },
+  { p: '/prehrana', ic: '🥗', l: 'Prehrana' },
   { p: '/vjezbe', ic: '📚', l: 'Vježbe' },
   { p: '/snimke', ic: '🎥', l: 'Snimke' },
   { p: '/napredak', ic: '📈', l: 'Napredak' },
@@ -44,6 +46,7 @@ export function App() {
     case 'snimke': page = <MediaScreen preEx={b} />; break;
     case 'snimka': page = <MediaView id={Number(b)} />; break;
     case 'usporedi': page = <Compare a={Number(b)} b={Number(c)} />; break;
+    case 'prehrana': page = <NutritionScreen />; break;
     case 'postavke': page = <SettingsScreen />; break;
     default: page = <Today />;
   }

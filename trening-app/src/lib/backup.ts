@@ -24,6 +24,7 @@ const ext = (mime: string) => (mime.includes('png') ? 'png' : mime.includes('jpe
 
 export async function buildBackup(): Promise<Blob> {
   const [kv, days, checkins, logs, exstate, media, events] = await Promise.all([db.kv.toArray(), db.days.toArray(), db.checkins.toArray(), db.logs.toArray(), db.exstate.toArray(), db.media.toArray(), db.events.toArray()]);
+  const meals = await db.meals.toArray();
   const files: Record<string, Uint8Array> = {};
   const mediaMeta = [] as Omit<Media, 'blob'>[];
   for (const m of media) {
@@ -31,7 +32,7 @@ export async function buildBackup(): Promise<Blob> {
     files[`media/${m.id}.${ext(m.mime)}`] = new Uint8Array(await blob.arrayBuffer());
     mediaMeta.push(rest);
   }
-  const data = { app: 'forma', version: 2, exported: new Date().toISOString(), kv: kv.filter((k) => k.key !== 'runner'), days, events, checkins, logs, exstate, media: mediaMeta };
+  const data = { app: 'forma', version: 3, exported: new Date().toISOString(), kv: kv.filter((k) => k.key !== 'runner').map((k) => (k.key === 'settings' ? { ...k, value: { ...(k.value as object), aiKey: '' } } : k)), days, events, meals, checkins, logs, exstate, media: mediaMeta };
   files['data.json'] = strToU8(JSON.stringify(data));
   files['treninzi.csv'] = strToU8(await buildCsv());
   const zip = zipSync(files, { level: 0 });
@@ -49,8 +50,9 @@ export async function restoreBackup(file: File) {
   const files = unzipSync(new Uint8Array(await file.arrayBuffer()));
   if (!files['data.json']) throw new Error('Ovo nije Forma backup (nema data.json).');
   const data = JSON.parse(strFromU8(files['data.json']));
-  await db.transaction('rw', [db.kv, db.days, db.checkins, db.logs, db.exstate, db.media, db.events], async () => {
-    await Promise.all([db.kv.clear(), db.days.clear(), db.checkins.clear(), db.logs.clear(), db.exstate.clear(), db.media.clear(), db.events.clear()]);
+  await db.transaction('rw', [db.kv, db.days, db.checkins, db.logs, db.exstate, db.media, db.events, db.meals], async () => {
+    await Promise.all([db.kv.clear(), db.days.clear(), db.checkins.clear(), db.logs.clear(), db.exstate.clear(), db.media.clear(), db.events.clear(), db.meals.clear()]);
+    if (data.meals) await db.meals.bulkPut(data.meals);
     if (data.events) await db.events.bulkPut(data.events);
     await db.kv.bulkPut(data.kv); await db.days.bulkPut(data.days); await db.checkins.bulkPut(data.checkins);
     await db.logs.bulkPut(data.logs); await db.exstate.bulkPut(data.exstate);

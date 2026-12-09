@@ -40,7 +40,7 @@ html, body, #root { height: 100%; overflow: hidden; }
 .chip.on { background: var(--acc2); border-color: var(--acc); color: #fff; }
 .chips.scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
 .tabbar { flex: none; background: var(--bg); border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 6px 4px calc(6px + var(--safe-b)); z-index: 20; }
-.tabbar a { flex: 1; text-align: center; color: var(--tx3); text-decoration: none; font-size: .7rem; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; }
+.tabbar a { flex: 1; text-align: center; color: var(--tx3); text-decoration: none; font-size: .64rem; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; }
 .tabbar a .ic { font-size: 1.35rem; line-height: 1; filter: grayscale(1); opacity: .7; }
 .tabbar a.on { color: var(--acc); } .tabbar a.on .ic { filter: none; opacity: 1; }
 .fig { width: 100%; display: block; background: radial-gradient(ellipse at 50% 30%, #18222e, var(--bg) 75%); border-radius: 14px; }
