@@ -37,7 +37,7 @@
   - smjene `shiftJ/P` (stare postavke mogu još imati `shiftN`, ignorira se);
   - prehrana: `kg, cm, age, protPerKg, fiberT, fastH, fastShift, eatStart, dislikes`;
   - `geminiSetup`: je li korisnik postavio Gemini (vodič u 3 koraka ili kompaktni gumbi).
-- Stalni obroci: `FavMeal {id, name, items}` u `kv` ključu `favs` (ulazi u backup); `getFavs`, `saveFavs`, `useFavs`.
+- Spremljeni obroci: `FavMeal {id, name, items}` u `kv` ključu `favs` (ulazi u backup); `getFavs`, `saveFavs`, `useFavs`.
 - `MealItem`: `p` protein, `f` vlakna, `k` kcal, opcionalno `c` ugljikohidrati i `m` masti (iz Geminija; `FOODS` ih nema). `Meal.src` može biti `'gemini'`. `regram` skalira i `c`/`m`.
 
 **Podaci (`data/`)**
@@ -61,7 +61,7 @@
   - `fastStatus()`, `suggestIdeas()`, `itemFrom()`, `regram()`.
 
 **Ekrani (`screens/`)**
-- `screens/Nutrition.tsx`: ekran Prehrana, `GeminiCard` (vrh ekrana), `PasteSheet` (textarea rezerva), `MealEditor`, `FoodPicker`, `GoalsSheet` (ima i „Kopiraj upute“), `NutritionCard` (na ekranu Danas), `FavCard` („⭐ Stalni obroci“ ispod Brzog unosa: „✓ Pojeo sam“ = jedan tap upiše obrok sada; ✏️ za brisanje). U `MealEditor` gumb „⭐ Spremi kao stalni obrok“ (pita ime).
+- `screens/Nutrition.tsx`: ekran Prehrana, `GeminiCard` (vrh ekrana), `PasteSheet` (textarea rezerva), `MealEditor`, `FoodPicker`, `GoalsSheet` (ima i „Kopiraj upute“), `NutritionCard` (na ekranu Danas), `FavCard` (odjeljak „💾 Spremljeni obroci“ na vrhu ekrana Prehrana, iznad GeminiCard; prikazuje i namirnice: „✓ Pojeo sam“ = jedan tap upiše obrok sada; ✏️ za brisanje). U `MealEditor` gumb „💾 Spremi u Spremljene obroke“ (pita ime).
 - Ostali ekrani: Runner (timer, hr glas), Calendar, Today, Library, Media (video, anotacije, kutovi, usporedba), Stats i Settings.
 
 **Pomoćno (`lib/`)**
@@ -75,7 +75,7 @@
 - Playwright skripte s emulacijom iPhonea 13 nad `http://localhost:5173`.
 - Chromium je predinstaliran: `require('playwright')`, bez `playwright install`.
 - Prvo pokretanje: klikni „Spremi i otvori kalendar" (pričekaj ~1 s), zatim radi na `#/prehrana` itd.
-- Gemini tok: „✍️ ručno“ → `data-testid="paste-ta"` → „Učitaj obrok“ → „Spremi obrok“; ili dozvola `clipboard-read` + „Zalijepi odgovor“. Zbroj u editoru: `data-testid="meal-total"`. Stalni obrok: gumb `data-testid="fav-ate"`.
+- Gemini tok: „✍️ ručno“ → `data-testid="paste-ta"` → „Učitaj obrok“ → „Spremi obrok“; ili dozvola `clipboard-read` + „Zalijepi odgovor“. Zbroj u editoru: `data-testid="meal-total"`. Spremljeni obrok: gumb `data-testid="fav-ate"`.
 
 ## Konvencije
 - Commit poruke su na hrvatskom i završavaju trailerima koje zada okruženje.

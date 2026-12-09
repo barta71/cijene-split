@@ -69,9 +69,9 @@ export function NutritionScreen() {
         </button>
       )}
 
+      <FavCard onAte={async (f) => { const tot = sumItems(f.items); await db.meals.add(newMeal({ src: 'rucno', note: f.name, items: f.items })); toast(`Pojeo: ${f.name} ✅ +${Math.round(tot.p)} g proteina`); }} />
       <GeminiCard s={s} onPaste={pasteFromClipboard} onManual={() => setPaste({ text: '' })} />
       <button className="btn" style={{ width: '100%', marginTop: 0, marginBottom: 10 }} onClick={() => setEdit({ meal: newMeal() })}>⚡ Brzi unos (bez Geminija)</button>
-      <FavCard onAte={async (f) => { const tot = sumItems(f.items); await db.meals.add(newMeal({ src: 'rucno', note: f.name, items: f.items })); toast(`Pojeo: ${f.name} ✅ +${Math.round(tot.p)} g proteina`); }} />
 
       {d === t0 && (
         <div className="card hero">
@@ -171,10 +171,10 @@ function MealEditor({ init, comment, loading, s, onClose }: { init: Meal; commen
   const st = sumItems(items);
   const saveFav = async () => {
     if (!items.length) { toast('Dodaj barem jednu namirnicu'); return; }
-    const name = prompt('Ime stalnog obroka (npr. Zobena s proteinom):', init.note || '')?.trim();
+    const name = prompt('Ime spremljenog obroka (npr. Zobena s proteinom):', init.note || '')?.trim();
     if (!name) return;
     await saveFavs([...(await getFavs()), { id: String(Date.now()), name, items }]);
-    toast(`⭐ Spremljeno u Stalne obroke: ${name}`);
+    toast(`💾 Spremljeno u Spremljene obroke: ${name}`);
   };
   const save = async () => {
     if (!items.length) { toast('Dodaj barem jednu namirnicu'); return; }
@@ -216,7 +216,7 @@ function MealEditor({ init, comment, loading, s, onClose }: { init: Meal; commen
         {init.id && <button className="btn danger" onClick={async () => { if (confirm('Obrisati obrok?')) { await db.meals.delete(init.id!); onClose(); } }}>🗑</button>}
         <button className="btn pri big grow" disabled={loading} onClick={save}>✓ Spremi obrok</button>
       </div>
-      <button className="btn ghost" style={{ width: '100%', marginTop: 8 }} disabled={loading || !items.length} onClick={saveFav}>⭐ Spremi kao stalni obrok</button>
+      <button className="btn ghost" style={{ width: '100%', marginTop: 8 }} disabled={loading || !items.length} onClick={saveFav}>💾 Spremi u Spremljene obroke</button>
     </Sheet>
   );
 }
@@ -409,19 +409,19 @@ export function NutritionCard() {
   );
 }
 
-/** Stalni obroci: jedan tap = „pojeo sam" (upiše obrok sa sadašnjim vremenom). */
+/** Spremljeni obroci: jedan tap = „pojeo sam" (upiše obrok sa sadašnjim vremenom). */
 function FavCard({ onAte }: { onAte: (f: FavMeal) => void }) {
   const favs = useFavs();
   const [editing, setEditing] = useState(false);
   return (
     <div className="card">
-      <div className="row between"><b>⭐ Stalni obroci</b>{favs.length > 0 && <button className="btn ghost sm" onClick={() => setEditing(!editing)}>{editing ? 'Gotovo' : '✏️'}</button>}</div>
-      {!favs.length && <div className="tiny" style={{ marginTop: 4 }}>Napravi obrok (npr. iz Geminija), pa u njemu tapni <b>⭐ Spremi kao stalni obrok</b>. Poslije ga ovdje upišeš jednim tapom.</div>}
+      <div className="row between"><h2 style={{ margin: 0 }}>💾 Spremljeni obroci</h2>{favs.length > 0 && <button className="btn ghost sm" onClick={() => setEditing(!editing)}>{editing ? 'Gotovo' : '✏️'}</button>}</div>
+      {!favs.length && <div className="tiny" style={{ marginTop: 4 }}>Napravi obrok (npr. iz Geminija), pa u njemu tapni <b>💾 Spremi u Spremljene obroke</b>. Poslije ga ovdje upišeš jednim tapom.</div>}
       {favs.map((f) => {
         const t = sumItems(f.items);
         return (
           <div key={f.id} className="row between" style={{ gap: 8, marginTop: 6 }}>
-            <div className="grow small"><b>{f.name}</b><div className="tiny">P {r1(t.p)} g · V {r1(t.f)} g · {Math.round(t.k)} kcal</div></div>
+            <div className="grow small"><b>{f.name}</b><div className="tiny">{f.items.map((x) => `${x.n} ${x.g} g`).join(', ')}</div><div className="tiny">P {r1(t.p)} g · V {r1(t.f)} g · {Math.round(t.k)} kcal</div></div>
             {editing
               ? <button className="btn danger sm" onClick={async () => { if (confirm(`Obrisati „${f.name}"?`)) await saveFavs((await getFavs()).filter((x) => x.id !== f.id)); }}>🗑</button>
               : <button className="btn pri sm" data-testid="fav-ate" onClick={() => onAte(f)}>✓ Pojeo sam</button>}
