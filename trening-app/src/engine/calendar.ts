@@ -14,7 +14,7 @@ export const toMin = (hm: string) => { const [h, m] = hm.split(':').map(Number);
 export const fromMin = (m: number) => { m = Math.max(0, Math.min(1440, Math.round(m))); return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 export const evDur = (e: CalEvent) => { const a = toMin(e.start), b = toMin(e.end); return (b <= a ? b + 1440 : b) - a; };
 
-/** Svi događaji u rasponu, grupirani po datumu (uključuje i dan prije zbog noćnih smjena). */
+/** Svi događaji u rasponu, grupirani po datumu (uključuje i dan prije zbog događaja preko ponoći). */
 export function useEvents(from: string, to: string) {
   const arr = useLive(() => db.events.where('date').between(addDays(from, -1), to, true, true).toArray(), [from, to], [] as CalEvent[]);
   const m: Record<string, CalEvent[]> = {};
@@ -44,8 +44,6 @@ export function freeSlots(date: string, ev: Record<string, CalEvent[]>, s: Setti
   const wake = toMin(s.wake ?? '07:00');
   let sleep = toMin(s.sleep ?? '23:00'); if (sleep <= wake) sleep = 1440;
   const bs = busy(date, ev).map(({ iv, e }) => [iv[0] - 20, iv[1] + (e.type === 'posao' ? 45 : e.type === 'sport' || e.type === 'utakmica' ? 30 : 15)] as Iv);
-  // poslije noćne smjene treba spavati: blokiraj do podneva
-  for (const { iv, e } of busy(date, ev)) if (e.type === 'posao' && iv[0] === 0 && iv[1] >= 300) bs.push([0, Math.max(iv[1] + 360, 12 * 60)]);
   bs.sort((a, b) => a[0] - b[0]);
   const free: Iv[] = [];
   let cur = wake + 20;
@@ -94,7 +92,7 @@ export function deriveDay(date: string, ev: Record<string, CalEvent[]>, manual?:
       const h = work.reduce((a, e) => a + evDur(e), 0) / 60;
       type = h >= 9 || work.some((e) => e.heavy) ? 'teska' : 'smjena';
       const st = toMin(work[0].start);
-      shift = st < 11 * 60 ? 'jutro' : st < 18 * 60 ? 'popodne' : 'noc';
+      shift = st < 11 * 60 ? 'jutro' : 'popodne';
     } else if (list.some((e) => e.type === 'sport')) type = 'ekipa';
   }
   return { date, type, shift };

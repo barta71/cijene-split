@@ -112,6 +112,5 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
 function whenByShift(shift: DayPlan['shift']) {
   if (shift === 'jutro') return 'poslije smjene (nakon obroka)';
   if (shift === 'popodne') return 'prije smjene, ujutro';
-  if (shift === 'noc') return 'popodne, prije noćne';
   return 'kad ti paše';
 }

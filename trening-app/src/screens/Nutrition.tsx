@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { db, saveSettings, useLive, useSettings, type Meal, type MealItem, type Settings } from '../db';
 import { CAT_LABEL, FOOD, FOODS, IDEAS, ideaTotals, type FoodCat, type Idea } from '../data/foods';
 import { eatWindow, fastStatus, itemFrom, nutriTip, r1, regram, suggestIdeas, sumItems, sumMeals, targets } from '../engine/nutrition';
 import { fmtIv, useEvents } from '../engine/calendar';
 import { addDays, dayShort, fmtDate, today } from '../lib/util';
-import { AiError, prepPhoto, recognizeMeal } from '../lib/ai';
+import { GEMINI_URL, geminiPrompt, parseGemini, type ParsedMeal } from '../lib/gemini';
 import { Chips, Sheet, Stepper, Toggle, toast } from '../components/ui';
 
 const hhmm = (ts: number) => new Date(ts).toLocaleTimeString('hr-HR', { hour: '2-digit', minute: '2-digit' });
@@ -38,20 +38,19 @@ export function NutritionScreen() {
   const [edit, setEdit] = useState<null | { meal: Meal; comment?: string; loading?: boolean }>(null);
   const [goals, setGoals] = useState(false);
   const [allIdeas, setAllIdeas] = useState(false);
-  const camRef = useRef<HTMLInputElement>(null);
+  const [paste, setPaste] = useState<null | { text: string; err?: string }>(null);
   const newMeal = (p: Partial<Meal> = {}): Meal => ({ date: d, ts: d === t0 ? Date.now() : new Date(`${d}T12:00`).getTime(), items: [], src: 'rucno', ...p });
 
-  const onPhoto = async (file: File) => {
-    const { b64, thumb } = await prepPhoto(file);
-    const meal = newMeal({ photo: thumb, src: 'foto' });
-    if (!s.aiKey) { setEdit({ meal, comment: 'Slika je spremljena. Dodaj namirnice ispod. (Za automatsko prepoznavanje upiši API ključ u ⚙️ Ciljevi.)' }); return; }
-    setEdit({ meal, loading: true });
-    try {
-      const r = await recognizeMeal(s.aiKey, b64);
-      setEdit((cur) => cur && { meal: { ...cur.meal, items: r.items }, comment: r.comment || (r.items.length ? undefined : 'Nisam prepoznao hranu — dodaj ručno.') });
-    } catch (e) {
-      setEdit((cur) => cur && { meal: cur.meal, comment: `⚠️ ${e instanceof AiError ? e.message : String(e)}` });
-    }
+  const openParsed = (r: ParsedMeal) => {
+    setEdit({ meal: newMeal({ src: 'gemini', note: r.title || undefined, items: r.items }), comment: r.comment ? `🤖 ${r.comment}` : (r.items.length ? undefined : 'Gemini nije našao hranu na slici — dodaj ručno.') });
+  };
+  /** Pročitaj međuspremnik; ako ne ide ili nije prepoznato, otvori polje za ručno lijepljenje. */
+  const pasteFromClipboard = async () => {
+    let text = '';
+    try { text = await navigator.clipboard.readText(); } catch { setPaste({ text: '', err: 'Ne mogu sam pročitati međuspremnik. Dugo pritisni polje ispod → Zalijepi (Paste).' }); return; }
+    const r = parseGemini(text);
+    if (r) { setPaste(null); openParsed(r); return; }
+    setPaste({ text, err: text.trim() ? 'Ne prepoznajem ovaj tekst kao obrok. Provjeri jesi li kopirao Geminijev odgovor (tipka Kopiraj ispod odgovora).' : 'Međuspremnik je prazan. U Geminiju tapni Kopiraj ispod odgovora pa probaj opet.' });
   };
   const fromIdea = (i: Idea) => setEdit({ meal: newMeal({ src: 'ideja', note: i.t, items: i.items.filter(([id]) => FOOD[id]).map(([id, g]) => itemFrom(FOOD[id], g)) }) });
 
@@ -69,6 +68,9 @@ export function NutritionScreen() {
           <div className="grow small"><b>Upiši težinu, visinu i godine</b> — da izračunam tvoj cilj proteina (sad je okvirno 140 g).</div><span>›</span>
         </button>
       )}
+
+      <GeminiCard s={s} onPaste={pasteFromClipboard} onManual={() => setPaste({ text: '' })} />
+      <button className="btn" style={{ width: '100%', marginTop: 0, marginBottom: 10 }} onClick={() => setEdit({ meal: newMeal() })}>⚡ Brzi unos (bez Geminija)</button>
 
       {d === t0 && (
         <div className="card hero">
@@ -91,15 +93,9 @@ export function NutritionScreen() {
         <div className="row between tiny" style={{ marginTop: 8 }}>
           <span>🔥 {Math.round(tot.k)} kcal{T.k ? ` / ~${T.k}` : ''}</span><span>cilj proteina: {T.pNote}</span>
         </div>
+        {tot.hasCM && <div className="tiny" style={{ marginTop: 4 }} data-testid="day-cm"><span className="macro">🍚 UH {Math.round(tot.c)} g</span><span className="macro">🧈 Masti {Math.round(tot.m)} g</span></div>}
         {d === t0 && <div className="small" style={{ marginTop: 8 }}>💡 {nutriTip(tot, T)}</div>}
       </div>
-
-      <div className="grid2">
-        <button className="btn pri big" onClick={() => camRef.current?.click()}>📷 Slikaj obrok</button>
-        <button className="btn big" onClick={() => setEdit({ meal: newMeal() })}>⚡ Brzi unos</button>
-      </div>
-      <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPhoto(f); }} />
-      {!s.aiKey && <p className="tiny" style={{ marginTop: 6 }}>📷 Bez API ključa slika se samo spremi uz obrok. Za automatsko prepoznavanje: ⚙️ Ciljevi → Prepoznavanje slike.</p>}
 
       <h2>Obroci</h2>
       {meals.length === 0 && <div className="card tiny">Još nema obroka{d === t0 ? ' danas' : ''}.</div>}
@@ -108,11 +104,11 @@ export function NutritionScreen() {
           const st = sumItems(m.items);
           return (
             <button key={m.id} className="item" style={{ textAlign: 'left', width: '100%' }} onClick={() => setEdit({ meal: m })}>
-              {m.photo ? <img src={m.photo} alt="" style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 10 }} /> : <div className="em">{m.src === 'ideja' ? '💡' : '🍽️'}</div>}
+              {m.photo ? <img src={m.photo} alt="" style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 10 }} /> : <div className="em">{m.src === 'ideja' ? '💡' : m.src === 'gemini' ? '✨' : '🍽️'}</div>}
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="tiny">{hhmm(m.ts)}{m.note ? ` · ${m.note}` : ''}</div>
                 <div className="small" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.items.map((i) => i.n).join(', ') || '—'}</div>
-                <div className="tiny">P {Math.round(st.p)} g · V {Math.round(st.f)} g · {Math.round(st.k)} kcal</div>
+                <div className="tiny">P {Math.round(st.p)} g · V {Math.round(st.f)} g · {Math.round(st.k)} kcal{st.hasCM ? ` · UH ${Math.round(st.c)} · M ${Math.round(st.m)}` : ''}</div>
               </div>
               <span className="muted">›</span>
             </button>
@@ -159,6 +155,7 @@ export function NutritionScreen() {
         <div className="tiny" style={{ marginTop: 6 }}>Tirkizno = protein, zeleno = vlakna (puni stupac = cilj). Tapni dan za detalje.</div>
       </div>
 
+      {paste && <PasteSheet init={paste.text} err={paste.err} onClose={() => setPaste(null)} onOk={(r) => { setPaste(null); openParsed(r); }} />}
       {edit && <MealEditor init={edit.meal} comment={edit.comment} loading={edit.loading} s={s} onClose={() => setEdit(null)} />}
       <GoalsSheet open={goals} onClose={() => setGoals(false)} s={s} />
     </div>
@@ -168,7 +165,7 @@ export function NutritionScreen() {
 function MealEditor({ init, comment, loading, s, onClose }: { init: Meal; comment?: string; loading?: boolean; s: Settings; onClose: () => void }) {
   const [items, setItems] = useState<MealItem[]>(init.items);
   const [time, setTime] = useState(hhmm(init.ts));
-  const [picking, setPicking] = useState(init.items.length === 0 && !loading);
+  const [picking, setPicking] = useState(init.items.length === 0 && !loading && init.src !== 'gemini');
   useEffect(() => { setItems(init.items); }, [init.items]);
   const st = sumItems(items);
   const save = async () => {
@@ -177,21 +174,24 @@ function MealEditor({ init, comment, loading, s, onClose }: { init: Meal; commen
     const dt = new Date(`${init.date}T00:00`); dt.setHours(h || 0, m || 0);
     const meal: Meal = { ...init, items, ts: dt.getTime() };
     if (meal.id) await db.meals.put(meal); else await db.meals.add(meal);
+    if (meal.src === 'gemini' && !s.geminiSetup) await saveSettings({ geminiSetup: true });
     toast(`Spremljeno ✅ +${Math.round(st.p)} g proteina`); onClose();
   };
   return (
     <Sheet open onClose={onClose}>
-      <div className="row between"><h2 style={{ margin: 0 }}>{init.id ? 'Uredi obrok' : 'Novi obrok'}</h2><button className="btn ghost sm" onClick={onClose}>✕</button></div>
+      <div className="row between"><h2 style={{ margin: 0 }}>{init.id ? 'Uredi obrok' : init.src === 'gemini' ? '✨ Obrok iz Geminija' : 'Novi obrok'}</h2><button className="btn ghost sm" onClick={onClose}>✕</button></div>
       {init.photo && <img src={init.photo} alt="" style={{ width: '100%', maxHeight: 220, objectFit: 'cover', borderRadius: 12, marginTop: 8 }} />}
       {loading && <div className="card small">🔍 Prepoznajem obrok… (5–15 s)</div>}
+      {init.note && <div className="small" style={{ marginTop: 6 }}><b>{init.note}</b></div>}
       {comment && <div className="card small">{comment}</div>}
+      {init.src === 'gemini' && !init.id && items.length > 0 && <p className="tiny" style={{ margin: '4px 0' }}>Provjeri grame (− / +), sve se preračuna. Onda „Spremi obrok".</p>}
 
       {items.map((it, i) => (
         <div key={i} className="card" style={{ padding: 10, margin: '6px 0' }}>
           <div className="row between"><b className="small">{it.id ? FOOD[it.id]?.e : '🍽️'} {it.n}</b><button className="btn ghost sm" onClick={() => setItems(items.filter((_, j) => j !== i))}>🗑</button></div>
           <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-            <div style={{ flex: '0 0 170px' }}><Stepper value={it.g} step={10} min={0} max={2000} label="g" onChange={(g) => setItems(items.map((x, j) => (j === i ? regram(x, g) : x)))} /></div>
-            <div className="tiny">P {it.p} · V {it.f}<br />{it.k} kcal</div>
+            <div style={{ flex: '0 0 170px' }}><Stepper value={it.g} step={10} min={5} max={2000} label="g" onChange={(g) => setItems(items.map((x, j) => (j === i ? regram(x, g) : x)))} /></div>
+            <div className="tiny">P {it.p} · V {it.f} · {it.k} kcal{it.c !== undefined || it.m !== undefined ? <><br />UH {it.c ?? '–'} · M {it.m ?? '–'}</> : null}</div>
           </div>
         </div>
       ))}
@@ -201,7 +201,7 @@ function MealEditor({ init, comment, loading, s, onClose }: { init: Meal; commen
       )}
 
       <div className="card row between" style={{ marginTop: 10 }}>
-        <div className="small"><b>Ukupno:</b> P {r1(st.p)} g · V {r1(st.f)} g · {Math.round(st.k)} kcal</div>
+        <div className="small" data-testid="meal-total"><b>Ukupno:</b> P {r1(st.p)} g · V {r1(st.f)} g · {Math.round(st.k)} kcal{st.hasCM && <div className="tiny">UH {r1(st.c)} g · masti {r1(st.m)} g</div>}</div>
         <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} style={{ width: 100 }} />
       </div>
       <div className="row" style={{ gap: 8 }}>
@@ -262,7 +262,6 @@ function FoodPicker({ s, onPick, onDone }: { s: Settings; onPick: (it: MealItem)
 
 function GoalsSheet({ open, onClose, s }: { open: boolean; onClose: () => void; s: Settings }) {
   const up = (p: Partial<Settings>) => saveSettings(p);
-  const [key, setKey] = useState('');
   const T = targets(s);
   return (
     <Sheet open={open} onClose={onClose}>
@@ -281,7 +280,7 @@ function GoalsSheet({ open, onClose, s }: { open: boolean; onClose: () => void; 
 
       <h3>⏳ Post</h3>
       <Chips value={s.fastH} onChange={(v) => up({ fastH: v })} opts={[{ v: 12, l: '12:12' }, { v: 14, l: '14:10' }, { v: 16, l: '16:8' }]} />
-      <Toggle on={s.fastShift} onChange={(v) => up({ fastShift: v })} label="Pomiči prozor prema smjeni" hint="Jutarnja: jedeš od početka smjene · popodnevna: do kraja smjene · noćna: prije i na početku smjene" />
+      <Toggle on={s.fastShift} onChange={(v) => up({ fastShift: v })} label="Pomiči prozor prema smjeni" hint="Jutarnja smjena: jedeš od početka smjene · popodnevna: zadnji obrok na kraju smjene · slobodan dan: sat nakon buđenja" />
       {!s.fastShift && <label className="small">Početak jela<input className="input" type="time" value={s.eatStart} onChange={(e) => up({ eatStart: e.target.value })} /></label>}
 
       <h3>🚫 Ne jedem / ne paše mi</h3>
@@ -298,21 +297,82 @@ function GoalsSheet({ open, onClose, s }: { open: boolean; onClose: () => void; 
         </details>
       ))}
 
-      <h3>📷 Prepoznavanje slike (AI)</h3>
-      <p className="tiny" style={{ marginTop: 0 }}>
-        Slika ide izravno s mobitela na Claude (Anthropic) i nigdje drugdje. Treba vlastiti API ključ — plaćaš po korištenju, okvirno 1–2 centa po slici.
-        Ključ se dobije na <b>console.anthropic.com</b> → API Keys → Create Key (dodaj nekoliko € kredita u Billing).
-        Ključ ostaje samo na ovom uređaju i ne ide u backup.
-      </p>
-      {s.aiKey ? (
-        <div className="row between"><span className="small">✅ Ključ spremljen (…{s.aiKey.slice(-4)})</span><button className="btn sm danger" onClick={() => up({ aiKey: '' })}>Ukloni</button></div>
-      ) : (
-        <div className="row" style={{ gap: 6 }}>
-          <input className="input grow" type="password" placeholder="sk-ant-…" value={key} onChange={(e) => setKey(e.target.value.trim())} autoComplete="off" />
-          <button className="btn pri sm" disabled={!key.startsWith('sk-')} onClick={() => { up({ aiKey: key }); setKey(''); toast('Ključ spremljen ✅'); }}>Spremi</button>
-        </div>
-      )}
+      <h3>✨ Gemini</h3>
+      <p className="tiny" style={{ marginTop: 0 }}>Ako promijeniš „Ne jedem" ili želiš ponovno postaviti Gemini, kopiraj upute opet i zamijeni ih u svom Gemu.</p>
+      <div className="row" style={{ gap: 6 }}>
+        <button className="btn sm" onClick={() => copyPrompt(s)}>📋 Kopiraj upute</button>
+        {s.geminiSetup && <button className="btn sm ghost" onClick={() => up({ geminiSetup: false })}>Prikaži vodič opet</button>}
+      </div>
       <button className="btn" style={{ width: '100%', marginTop: 14 }} onClick={onClose}>Gotovo</button>
+    </Sheet>
+  );
+}
+
+async function copyPrompt(s: Settings) {
+  const txt = geminiPrompt(s.dislikes);
+  try { await navigator.clipboard.writeText(txt); toast('📋 Upute kopirane — zalijepi ih u Gemini'); return true; }
+  catch { prompt('Kopiraj ovaj tekst (označi sve → Kopiraj):', txt); return false; }
+}
+
+/** Gemini: prvi put vodič u 3 koraka, poslije kompaktni gumbi. */
+function GeminiCard({ s, onPaste, onManual }: { s: Settings; onPaste: () => void; onManual: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const openBtn = (cls: string, onClick?: () => void, label = '✨ Otvori Gemini ↗') => <a className={cls} href={GEMINI_URL} target="_blank" rel="noopener" onClick={onClick}>{label}</a>;
+  if (s.geminiSetup) {
+    return (
+      <div className="card gem" style={{ padding: 12 }}>
+        <div className="row between"><b>📸 Obrok iz Geminija</b><span className="tiny">slikaj → Kopiraj → Zalijepi</span></div>
+        <div className="grid2" style={{ marginTop: 8 }}>
+          {openBtn('btn big', undefined, '✨ Gemini ↗')}
+          <button className="btn pri big" onClick={onPaste}>📥 Zalijepi odgovor</button>
+        </div>
+        <button className="btn ghost sm" style={{ marginTop: 4 }} onClick={onManual}>✍️ Zalijepi ručno</button>
+      </div>
+    );
+  }
+  return (
+    <div className="card gem">
+      <div style={{ fontWeight: 750, fontSize: '1.1rem' }}>📸 Obrok iz Geminija</div>
+      <div className="tiny">Postavi jednom (2 min). Poslije je svaki obrok: slikaj u Geminiju → Kopiraj → ovdje Zalijepi → Spremi.</div>
+      <div style={{ marginTop: 6 }}>
+        <div className={`gem-step ${copied ? 'done' : ''}`}>
+          <div className="gem-n">{copied ? '✓' : 1}</div>
+          <div className="grow">
+            <button className="btn pri" style={{ width: '100%' }} onClick={async () => { await copyPrompt(s); setCopied(true); }}>📋 Kopiraj upute za Gemini</button>
+            <div className="tiny" style={{ marginTop: 4 }}>Najbolje kao <b>Gem</b>: u Geminiju ☰ izbornik → <b>Gems</b> → <b>Novi Gem</b> → ime „Forma" → zalijepi u <b>Upute</b> → Spremi. Ili zalijepi kao prvu poruku u novi chat i uvijek koristi taj chat.</div>
+          </div>
+        </div>
+        <div className={`gem-step ${opened ? 'done' : ''}`}>
+          <div className="gem-n">{opened ? '✓' : 2}</div>
+          <div className="grow">
+            {openBtn('btn', () => setOpened(true))}
+            <div className="tiny" style={{ marginTop: 4 }}>Otvori Gem „Forma" (ili svoj chat), tapni 📷 i slikaj obrok. Kad odgovori, tapni <b>Kopiraj</b> ispod odgovora.</div>
+          </div>
+        </div>
+        <div className="gem-step">
+          <div className="gem-n">3</div>
+          <div className="grow">
+            <button className="btn pri" style={{ width: '100%' }} onClick={onPaste}>📥 Zalijepi odgovor</button>
+            <div className="tiny" style={{ marginTop: 4 }}>Vrati se ovdje i tapni. iPhone pita „Zalijepi" — dopusti. Provjeriš grame i tapneš <b>Spremi obrok</b>. <button className="btn ghost sm" style={{ minHeight: 0, padding: '0 4px' }} onClick={onManual}>✍️ ručno</button></div>
+          </div>
+        </div>
+      </div>
+      <button className="btn ghost sm" onClick={() => saveSettings({ geminiSetup: true })}>✓ Već sam postavio — sakrij vodič</button>
+    </div>
+  );
+}
+
+function PasteSheet({ init, err, onClose, onOk }: { init: string; err?: string; onClose: () => void; onOk: (r: ParsedMeal) => void }) {
+  const [txt, setTxt] = useState(init);
+  const [e, setE] = useState(err);
+  const go = () => { const r = parseGemini(txt); if (r) onOk(r); else setE('Ne prepoznajem obrok u ovom tekstu. Zalijepi cijeli Geminijev odgovor.'); };
+  return (
+    <Sheet open onClose={onClose}>
+      <div className="row between"><h2 style={{ margin: 0 }}>📥 Zalijepi odgovor</h2><button className="btn ghost sm" onClick={onClose}>✕</button></div>
+      {e && <div className="card warn small">{e}</div>}
+      <textarea className="input paste-ta" data-testid="paste-ta" placeholder="Dugo pritisni ovdje → Zalijepi (Paste)" value={txt} onChange={(x) => { setTxt(x.target.value); setE(undefined); }} />
+      <button className="btn pri big" style={{ marginTop: 8 }} disabled={!txt.trim()} onClick={go}>✓ Učitaj obrok</button>
     </Sheet>
   );
 }

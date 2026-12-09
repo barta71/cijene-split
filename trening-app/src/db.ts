@@ -2,7 +2,7 @@ import Dexie, { liveQuery, type Table } from 'dexie';
 import { useEffect, useState } from 'react';
 
 export type DayType = 'slobodan' | 'smjena' | 'teska' | 'utakmica' | 'ekipa' | 'odmor';
-export type Shift = 'jutro' | 'popodne' | 'noc' | null;
+export type Shift = 'jutro' | 'popodne' | null;
 
 export interface DayPlan { date: string; type: DayType; shift: Shift; note?: string }
 
@@ -35,8 +35,9 @@ export type Shape =
 export type EvType = 'posao' | 'ucenje' | 'sport' | 'utakmica' | 'obaveza' | 'ostalo';
 export interface CalEvent { id?: number; date: string; start: string; end: string; type: EvType; title: string; heavy?: boolean; series?: string }
 
-export interface MealItem { id?: string; n: string; g: number; p: number; f: number; k: number }
-export interface Meal { id?: number; date: string; ts: number; items: MealItem[]; photo?: string; src: 'foto' | 'rucno' | 'ideja'; note?: string }
+/** p = protein, f = vlakna, k = kcal, c = ugljikohidrati, m = masti (c i m opcionalni) */
+export interface MealItem { id?: string; n: string; g: number; p: number; f: number; k: number; c?: number; m?: number }
+export interface Meal { id?: number; date: string; ts: number; items: MealItem[]; photo?: string; src: 'foto' | 'rucno' | 'ideja' | 'gemini'; note?: string }
 
 export interface ExState { exId: string; kg?: number; variant: number; updated: number; okCount?: number }
 
@@ -47,11 +48,13 @@ export interface Settings {
   morningTime: string; eveningTime: string; trainTime: string;
   weeklyTarget: number; lastBackup: number; onboarded: boolean;
   phase: 'bw' | 'oprema'; wake: string; sleep: string;
-  shiftJ: [string, string]; shiftP: [string, string]; shiftN: [string, string];
+  shiftJ: [string, string]; shiftP: [string, string];
   sv: number;
   // prehrana
   kg: number; cm: number; age: number; protPerKg: number; fiberT: number;
-  fastH: number; fastShift: boolean; eatStart: string; dislikes: string[]; aiKey: string;
+  fastH: number; fastShift: boolean; eatStart: string; dislikes: string[];
+  /** je li korisnik već postavio Gemini (upute zalijepljene) */
+  geminiSetup: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -61,10 +64,10 @@ export const DEFAULT_SETTINGS: Settings = {
   morningTime: '07:00', eveningTime: '21:30', trainTime: '18:00',
   weeklyTarget: 3, lastBackup: 0, onboarded: false,
   phase: 'bw', wake: '07:00', sleep: '23:00',
-  shiftJ: ['06:00', '14:00'], shiftP: ['14:00', '22:00'], shiftN: ['22:00', '06:00'],
+  shiftJ: ['06:00', '14:00'], shiftP: ['14:00', '22:00'],
   sv: 3,
   kg: 0, cm: 0, age: 0, protPerKg: 1.8, fiberT: 35,
-  fastH: 12, fastShift: true, eatStart: '08:00', dislikes: ['tuna_k', 'brokula'], aiKey: '',
+  fastH: 12, fastShift: true, eatStart: '08:00', dislikes: ['tuna_k', 'brokula'], geminiSetup: false,
 };
 
 class DB extends Dexie {

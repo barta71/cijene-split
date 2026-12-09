@@ -34,8 +34,10 @@
 **`db.ts`**
 - Tipovi i Dexie shema, trenutno verzija 3. Tablice: `kv` (postavke), `days`, `checkins`, `logs`, `media`, `exstate`, `events` i `meals`.
 - `Settings` i `DEFAULT_SETTINGS`:
-  - smjene `shiftJ/P/N`;
-  - prehrana: `kg, cm, age, protPerKg, fiberT, fastH, fastShift, eatStart, dislikes, aiKey`.
+  - smjene `shiftJ/P` (stare postavke mogu još imati `shiftN`, ignorira se);
+  - prehrana: `kg, cm, age, protPerKg, fiberT, fastH, fastShift, eatStart, dislikes`;
+  - `geminiSetup`: je li korisnik postavio Gemini (vodič u 3 koraka ili kompaktni gumbi).
+- `MealItem`: `p` protein, `f` vlakna, `k` kcal, opcionalno `c` ugljikohidrati i `m` masti (iz Geminija; `FOODS` ih nema). `Meal.src` može biti `'gemini'`. `regram` skalira i `c`/`m`.
 
 **Podaci (`data/`)**
 - `data/exercises.ts` + `exercises2.ts`: 81 vježba s parametrima SVG animacije (`anim/figure.tsx`).
@@ -52,24 +54,27 @@
 - `engine/calendar.ts`:
   - slobodni prozori i predloženi termin;
   - `deriveDay`: tip dana iz događaja;
-  - ima logiku za noćnu smjenu.
 - `engine/nutrition.ts`:
   - `targets()` računa ciljeve;
-  - `eatWindow()` daje prozor jela prema smjeni (ima i granu za noćnu);
+  - `eatWindow()` daje prozor jela prema smjeni (jutarnja / popodnevna / slobodan dan; noćna je uklonjena);
   - `fastStatus()`, `suggestIdeas()`, `itemFrom()`, `regram()`.
 
 **Ekrani (`screens/`)**
-- `screens/Nutrition.tsx`: ekran Prehrana, `MealEditor`, `FoodPicker`, `GoalsSheet`, `NutritionCard` (na ekranu Danas).
+- `screens/Nutrition.tsx`: ekran Prehrana, `GeminiCard` (vrh ekrana), `PasteSheet` (textarea rezerva), `MealEditor`, `FoodPicker`, `GoalsSheet` (ima i „Kopiraj upute“), `NutritionCard` (na ekranu Danas).
 - Ostali ekrani: Runner (timer, hr glas), Calendar, Today, Library, Media (video, anotacije, kutovi, usporedba), Stats i Settings.
 
 **Pomoćno (`lib/`)**
-- `lib/ai.ts`: prepoznavanje slike preko Claude API-ja s korisnikovim ključem. Korisnik ga **neće koristiti** (vidi zadatak dolje).
-- `lib/backup.ts`: ZIP backup koji uključuje `meals`, a `aiKey` iz njega izbacuje; zatim CSV i ICS izvoz.
+- `lib/gemini.ts`: tok „Obrok iz Geminija“ (Claude API/SDK je uklonjen, app nema AI poziva):
+  - `geminiPrompt(dislikes)`: hrvatske upute za Gem (JSON format + popis ID-jeva iz `FOODS`);
+  - `parseGemini(text)`: tolerantan parser (```json blok, JSON u tekstu, pametni navodnici, zarezi na kraju, hr/en ključevi, markdown tablica, obični redovi tipa „Piletina 150 g – 46 g proteina…“). Vraća `{ title, items, comment }` ili `null`;
+  - ako je `id` iz `FOODS`, emoji i „često“ se vežu uz namirnicu, ali se koriste Geminijeve vrijednosti.
+- `lib/backup.ts`: ZIP backup koji uključuje `meals` (stari `aiKey` izbacuje); zatim CSV i ICS izvoz.
 
 ## Kako se testiralo
 - Playwright skripte s emulacijom iPhonea 13 nad `http://localhost:5173`.
 - Chromium je predinstaliran: `require('playwright')`, bez `playwright install`.
-- Prvo pokretanje: klikni „Spremi i otvori kalendar", zatim radi na `#/prehrana` itd.
+- Prvo pokretanje: klikni „Spremi i otvori kalendar" (pričekaj ~1 s), zatim radi na `#/prehrana` itd.
+- Gemini tok: „✍️ ručno“ → `data-testid="paste-ta"` → „Učitaj obrok“ → „Spremi obrok“; ili dozvola `clipboard-read` + „Zalijepi odgovor“. Zbroj u editoru: `data-testid="meal-total"`.
 
 ## Konvencije
 - Commit poruke su na hrvatskom i završavaju trailerima koje zada okruženje.

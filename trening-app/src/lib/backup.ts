@@ -32,7 +32,7 @@ export async function buildBackup(): Promise<Blob> {
     files[`media/${m.id}.${ext(m.mime)}`] = new Uint8Array(await blob.arrayBuffer());
     mediaMeta.push(rest);
   }
-  const data = { app: 'forma', version: 3, exported: new Date().toISOString(), kv: kv.filter((k) => k.key !== 'runner').map((k) => (k.key === 'settings' ? { ...k, value: { ...(k.value as object), aiKey: '' } } : k)), days, events, meals, checkins, logs, exstate, media: mediaMeta };
+  const data = { app: 'forma', version: 3, exported: new Date().toISOString(), kv: kv.filter((k) => k.key !== 'runner').map((k) => (k.key === 'settings' ? { ...k, value: Object.fromEntries(Object.entries(k.value as object).filter(([x]) => x !== 'aiKey')) } : k)), days, events, meals, checkins, logs, exstate, media: mediaMeta };
   files['data.json'] = strToU8(JSON.stringify(data));
   files['treninzi.csv'] = strToU8(await buildCsv());
   const zip = zipSync(files, { level: 0 });

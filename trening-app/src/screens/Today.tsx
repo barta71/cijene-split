@@ -73,7 +73,7 @@ export function Today() {
       )}
 
       <a className="card" href="#/raspored" style={{ display: 'block', textDecoration: 'none', color: 'var(--tx)', padding: 10 }}>
-        <div className="row between"><b>{DAY_EMOJI[dayType]} {DAY_LABEL[dayType]}{shift ? ` · ${shift === 'jutro' ? 'jutarnja' : shift === 'popodne' ? 'popodnevna' : 'noćna'}` : ''}</b><span className="tiny">kalendar ›</span></div>
+        <div className="row between"><b>{DAY_EMOJI[dayType]} {DAY_LABEL[dayType]}{shift ? ` · ${shift === 'jutro' ? 'jutarnja' : 'popodnevna'}` : ''}</b><span className="tiny">kalendar ›</span></div>
         {todayEv.length ? (
           <div className="col" style={{ gap: 3, marginTop: 6 }}>
             {todayEv.map((e) => <div key={e.id} className="small"><span className="tiny">{e.start}–{e.end}</span> {EV_META[e.type].e} {e.title}</div>)}

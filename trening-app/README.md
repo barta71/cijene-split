@@ -28,13 +28,13 @@ i disk hernijaciji vrata: nema tereta na vratu ni ramenima.
 
 | Kada | Što napraviti |
 |---|---|
-| **Jednom tjedno** | Kartica **Kalendar**: tapni **＋** kod dana i dodaj smjenu (gumbi Jutarnja/Popodnevna/Noćna), sport (Pickleball, Padel…), učenje, utakmicu ili obavezu. *Ponavljaj svaki tjedan* doda isto za 2–12 tjedana. App sam zna kakav ti je dan i u **slobodno vrijeme** predloži trening s točnim terminom. Gumb *📅 iPhone* dodaje plan u kalendar s podsjetnicima. |
+| **Jednom tjedno** | Kartica **Kalendar**: tapni **＋** kod dana i dodaj smjenu (gumbi Jutarnja/Popodnevna), sport (Pickleball, Padel…), učenje, utakmicu ili obavezu. *Ponavljaj svaki tjedan* doda isto za 2–12 tjedana. App sam zna kakav ti je dan i u **slobodno vrijeme** predloži trening s točnim terminom. Gumb *📅 iPhone* dodaje plan u kalendar s podsjetnicima. |
 | **Ujutro** | Kartica **Danas** → **Check-in** (san, energija, vrat, noge, stres). App izračuna spremnost i predloži dan. |
 | **Treninzi** | Prva faza je **vlastita težina u krugovima** (Tijelo A/B/C): čučnjevi, sklekovi, iskoraci, most, veslanje ručnikom… 3 kruga, 15 s prijelaza, 60 s nakon kruga — zadišeš se. Kad postane lako, u Postavkama prebaci na *S opremom*. Za kukove: **🔓 Kukovi · unlock**; za istezanje (samo zagrijan): **🤸 Istezanje**. Sve treninge nađeš na Danas → *📚 Svi treninzi*. |
 | **Trening** | Tapni **▶ Kreni** → odaberi koliko imaš vremena (15/25/35/45) i energiju → app predloži *Punu / Kratku / Minimalnu* verziju → **Kreni**. |
 | **Tijekom treninga** | Prati animaciju i glas. Nakon serije tapni **✓ Serija gotova** (broj ponavljanja i kg su već upisani, samo ih ispravi ako treba). Odmor kreće sam. Gumb **⚙️ Prilagodi**: lakše/teže, zamjena vježbe, preskakanje. |
 | **Kraj** | Tapni emoji „kako je bilo" → **Spremi**. Sljedeći put app sama predloži težu varijantu ili više kg. |
-| **Kad jedeš** | Kartica **Prehrana** → **📷 Slikaj obrok** (app prepozna hranu i grame) ili **⚡ Brzi unos** (tapkaš namirnice). Vidiš protein i vlakna prema cilju i koliko traje post. |
+| **Kad jedeš** | Slikaj obrok u **Geminiju** → tapni **Kopiraj** ispod odgovora → u kartici **Prehrana** tapni **📥 Zalijepi odgovor** → **Spremi obrok**. Ili **⚡ Brzi unos** (tapkaš namirnice). Vidiš protein i vlakna prema cilju i koliko traje post. |
 | **Navečer** | **Večernje gašenje** (5 min disanja). |
 
 ### Kako app odlučuje što je danas na redu
@@ -48,7 +48,7 @@ i disk hernijaciji vrata: nema tereta na vratu ni ramenima.
 ### Kartice
 - **Danas:** prijedlog dana, check-in, dnevni reseti, zadnjih 7 dana.
 - **Kalendar:** smjene, sport, učenje, obaveze po tjednima; slobodni prozori i prijedlog termina za trening; ručna promjena tipa dana; izvoz u iPhone kalendar.
-- **Prehrana:** post **12:12** (može 14:10 / 16:8) koji se **pomiče prema smjeni** (jutarnja: jedeš od početka smjene · popodnevna: do kraja smjene · noćna: prije i na početku smjene · dan nakon noćne: od 13 h). Cilj proteina (1,8 g/kg, mijenja se) i vlakana (35 g). **Slikaj obrok**: uz vlastiti Claude API ključ (⚙️ Ciljevi) app prepozna namirnice i grame, ti samo potvrdiš; bez ključa slika se spremi pa tapkaš namirnice. **Brzi unos**: 90 namirnica, često korištene na vrhu, vlastite namirnice. **Ideje** za obroke (20) koje popunjavaju ono što danas fali, bez namirnica koje ne voliš (npr. tuna iz konzerve, brokula). Graf zadnjih 7 dana.
+- **Prehrana:** post **12:12** (može 14:10 / 16:8) koji se **pomiče prema smjeni** (jutarnja: jedeš od početka smjene · popodnevna: zadnji obrok na kraju smjene · slobodan dan: sat nakon buđenja). Cilj proteina (1,8 g/kg, mijenja se) i vlakana (35 g). **Obrok iz Geminija**: jednom kopiraš upute (gumb 📋) i spremiš ih u Gemini kao Gem „Forma“; poslije samo slikaš obrok u Geminiju, kopiraš odgovor i u Formi tapneš **📥 Zalijepi odgovor**. App pročita namirnice, grame, protein, vlakna, kcal, ugljikohidrate i masti (razumije JSON, tablicu ili obične redove), ti po potrebi popraviš grame i spremiš. Prvi put se prikazuje vodič u 3 koraka, poslije samo dva gumba. **Brzi unos**: 90 namirnica, često korištene na vrhu, vlastite namirnice. **Ideje** za obroke (20) koje popunjavaju ono što danas fali, bez namirnica koje ne voliš (npr. tuna iz konzerve, brokula). Graf zadnjih 7 dana.
 - **Vježbe:** 81 vježba (vlastita težina, kukovi, istezanje…) s **animacijama** (svijetlo = bliža strana, sjena = krajnji položaj), koracima, greškama, napomenom za vrat i progresijom. Gumb 🖨️ **Šalabahter**: kartica za ispis ili PDF (pojedinačna vježba ili cijeli trening).
 - **Snimke:** snimi svoju seriju (do ~15 s), **uspori** (0.1×–1×), idi kadar po kadar, **uhvati kadar**, pa na njemu **crtaj**, dodaj strelice i tekst, uključi mrežu i **izmjeri kut** (3 tapa). **Usporedba prije/poslije**: klizač, jedna uz drugu ili preklop. Filteri po vrsti, zglobu i vježbi.
 - **Napredak:** niz dana, tjedni ritam, napredak po vježbi (procijenjeni 1RM ili ponavljanja), trend spremnosti i vrata, povijest.

@@ -35,7 +35,7 @@ export function SettingsScreen() {
           <label className="small">⏰ Buđenje<input className="input" type="time" value={s.wake} onChange={(e) => up({ wake: e.target.value })} /></label>
           <label className="small">😴 Spavanje<input className="input" type="time" value={s.sleep} onChange={(e) => up({ sleep: e.target.value })} /></label>
         </div>
-        {([['shiftJ', '🌄 Jutarnja'], ['shiftP', '🌇 Popodnevna'], ['shiftN', '🌃 Noćna']] as const).map(([k, l]) => (
+        {([['shiftJ', '🌄 Jutarnja'], ['shiftP', '🌇 Popodnevna']] as const).map(([k, l]) => (
           <div key={k} className="grid3" style={{ alignItems: 'end' }}>
             <span className="small">{l}</span>
             <input className="input" type="time" value={s[k][0]} onChange={(e) => up({ [k]: [e.target.value, s[k][1]] } as Partial<Settings>)} />

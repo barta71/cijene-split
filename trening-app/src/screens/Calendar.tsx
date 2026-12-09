@@ -135,7 +135,7 @@ export function CalendarScreen() {
             <Chips<EvType> value={draft.type} onChange={(v) => { if (v === draft.type) return; const [a, b] = v === 'posao' ? s.shiftJ : v === 'ucenje' ? ['17:00', '19:00'] : v === 'obaveza' || v === 'ostalo' ? ['12:00', '13:00'] : ['19:00', '20:30']; setDraft({ ...draft, type: v, title: v === 'posao' ? 'Jutarnja smjena' : '', start: draft.id ? draft.start : a, end: draft.id ? draft.end : b }); }} opts={TYPES.map((k) => ({ v: k, l: `${EV_META[k].e} ${EV_META[k].l}` }))} />
             {draft.type === 'posao' && (
               <div className="chips">
-                {([['Jutarnja', s.shiftJ], ['Popodnevna', s.shiftP], ['Noćna', s.shiftN]] as [string, [string, string]][]).map(([l, [a, b]]) => (
+                {([['Jutarnja', s.shiftJ], ['Popodnevna', s.shiftP]] as [string, [string, string]][]).map(([l, [a, b]]) => (
                   <button key={l} className={`chip ${draft.title === l + ' smjena' ? 'on' : ''}`} onClick={() => setDraft({ ...draft, title: l + ' smjena', start: a, end: b })}>{l} {a}–{b}</button>
                 ))}
               </div>

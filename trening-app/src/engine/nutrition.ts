@@ -1,22 +1,26 @@
 import type { CalEvent, Meal, MealItem, Settings } from '../db';
 import { FOOD, IDEAS, ideaTotals, type Food, type Idea } from '../data/foods';
 import { addDays, ymd } from '../lib/util';
-import { evDur, fromMin, toMin } from './calendar';
+import { fromMin, toMin } from './calendar';
 
 export const r1 = (v: number) => Math.round(v * 10) / 10;
 
 export function itemFrom(f: Food, g = f.g): MealItem {
   return { id: f.id, n: f.n, g, p: r1(f.p * g / 100), f: r1(f.f * g / 100), k: Math.round(f.k * g / 100) };
 }
-/** Promijeni gramažu stavke (iz baze ako postoji, inače proporcionalno). */
+/** Promijeni gramažu stavke (iz baze ako nema makronutrijenata iz Geminija, inače proporcionalno). */
 export function regram(it: MealItem, g: number): MealItem {
   g = Math.max(0, Math.round(g));
   const f = it.id ? FOOD[it.id] : undefined;
-  if (f) return itemFrom(f, g);
+  if (f && it.c === undefined && it.m === undefined) return itemFrom(f, g);
   const k = it.g > 0 ? g / it.g : 0;
-  return { ...it, g, p: r1(it.p * k), f: r1(it.f * k), k: Math.round(it.k * k) };
+  const out: MealItem = { ...it, g, p: r1(it.p * k), f: r1(it.f * k), k: Math.round(it.k * k) };
+  if (it.c !== undefined) out.c = r1(it.c * k);
+  if (it.m !== undefined) out.m = r1(it.m * k);
+  return out;
 }
-export const sumItems = (items: MealItem[]) => items.reduce((a, i) => ({ p: a.p + i.p, f: a.f + i.f, k: a.k + i.k }), { p: 0, f: 0, k: 0 });
+export interface Totals { p: number; f: number; k: number; c: number; m: number; hasCM: boolean }
+export const sumItems = (items: MealItem[]): Totals => items.reduce<Totals>((a, i) => ({ p: a.p + i.p, f: a.f + i.f, k: a.k + i.k, c: a.c + (i.c ?? 0), m: a.m + (i.m ?? 0), hasCM: a.hasCM || i.c !== undefined || i.m !== undefined }), { p: 0, f: 0, k: 0, c: 0, m: 0, hasCM: false });
 export const sumMeals = (ms: Meal[]) => sumItems(ms.flatMap((m) => m.items));
 
 export interface Targets { p: number; f: number; k: number | null; pNote: string }
@@ -38,14 +42,11 @@ export function eatWindow(date: string, ev: Record<string, CalEvent[]>, s: Setti
   const mk = (start: number, why: string): EatWindow => ({ start, end: start + len, why });
   if (!s.fastShift) return mk(toMin(s.eatStart), 'fiksni prozor');
   const work = (ev[date] ?? []).filter((e) => e.type === 'posao').sort((a, b) => a.start.localeCompare(b.start))[0];
-  const prevNight = (ev[addDays(date, -1)] ?? []).some((e) => e.type === 'posao' && toMin(e.start) + evDur(e) > 1440 + 120);
   if (work) {
     const st = toMin(work.start);
     if (st < 11 * 60) return mk(Math.max(st + 60, 5 * 60), 'jutarnja smjena: jedeš od početka smjene');
-    if (st < 18 * 60) return mk(st - 4 * 60, 'popodnevna smjena: zadnji obrok na kraju smjene');
-    return mk(st - 9 * 60, 'noćna smjena: jedeš prije i na početku smjene, posti dok spavaš');
+    return mk(st - 4 * 60, 'popodnevna smjena: zadnji obrok na kraju smjene');
   }
-  if (prevNight) return mk(13 * 60, 'dan nakon noćne: prvo spavanje, onda jelo');
   return mk(toMin(s.wake) + 60, 'slobodan dan: sat nakon buđenja');
 }
 

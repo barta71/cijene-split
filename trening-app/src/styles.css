@@ -131,3 +131,12 @@ ol.steps { margin: 6px 0; padding-left: 22px; } ol.steps li { margin: 4px 0; }
 
 .evrow { display: flex; gap: 8px; align-items: center; text-align: left; width: 100%; background: var(--bg3); border: 0; border-left: 4px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--tx); font: inherit; font-size: .88rem; text-decoration: none; }
 .evrow.sug { background: transparent; border: 1px dashed var(--acc); border-left: 4px solid var(--acc); }
+
+/* Gemini tok */
+.gem { background: linear-gradient(160deg, #1b1d3a, var(--bg2) 65%); border-color: #34386b; }
+.gem-step { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+.gem-step:first-of-type { border-top: 0; }
+.gem-n { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--vio); color: #1b1035; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.gem-step.done .gem-n { background: var(--ok); color: #052e16; }
+.gem textarea, .paste-ta { width: 100%; min-height: 140px; resize: vertical; font: 13px/1.35 ui-monospace, Menlo, monospace; }
+.macro { display: inline-block; padding: 1px 6px; border-radius: 6px; background: var(--bg3); margin-right: 4px; }
