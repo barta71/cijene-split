@@ -1,0 +1,16 @@
+export const pad = (n: number) => String(n).padStart(2, '0');
+export const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const today = () => ymd(new Date());
+export const addDays = (s: string, n: number) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+export const parse = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+export const diffDays = (a: string, b: string) => Math.round((parse(a).getTime() - parse(b).getTime()) / 864e5);
+const DAYS = ['ned', 'pon', 'uto', 'sri', 'čet', 'pet', 'sub'];
+const DAYS_L = ['nedjelja', 'ponedjeljak', 'utorak', 'srijeda', 'četvrtak', 'petak', 'subota'];
+const MON = ['sij', 'velj', 'ožu', 'tra', 'svi', 'lip', 'srp', 'kol', 'ruj', 'lis', 'stu', 'pro'];
+export const dayShort = (s: string) => DAYS[parse(s).getDay()];
+export const dayLong = (s: string) => DAYS_L[parse(s).getDay()];
+export const fmtDate = (s: string) => { const d = parse(s); return `${d.getDate()}. ${MON[d.getMonth()]}`; };
+export const mondayOf = (s: string) => { const d = parse(s); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return ymd(d); };
+export const mmss = (sec: number) => { sec = Math.max(0, Math.ceil(sec)); return `${Math.floor(sec / 60)}:${pad(sec % 60)}`; };
+export const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+export const uid = () => Math.random().toString(36).slice(2, 10);
