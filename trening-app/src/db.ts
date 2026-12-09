@@ -32,6 +32,9 @@ export type Shape =
   | { k: 'angle'; c: string; a: [number, number]; b: [number, number]; o: [number, number] }
   | { k: 'text'; c: string; p: [number, number]; s: string };
 
+export type EvType = 'posao' | 'ucenje' | 'sport' | 'utakmica' | 'obaveza' | 'ostalo';
+export interface CalEvent { id?: number; date: string; start: string; end: string; type: EvType; title: string; heavy?: boolean; series?: string }
+
 export interface ExState { exId: string; kg?: number; variant: number; updated: number; okCount?: number }
 
 export interface Settings {
@@ -40,14 +43,20 @@ export interface Settings {
   passiveSec: number; restMain: number; restAcc: number;
   morningTime: string; eveningTime: string; trainTime: string;
   weeklyTarget: number; lastBackup: number; onboarded: boolean;
+  phase: 'bw' | 'oprema'; wake: string; sleep: string;
+  shiftJ: [string, string]; shiftP: [string, string]; shiftN: [string, string];
+  sv: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   dbMaxKg: 15, dbStep: 1, kbKg: 12, barKg: 10,
   voice: true, sound: true, vibrate: true,
-  passiveSec: 90, restMain: 120, restAcc: 75,
+  passiveSec: 60, restMain: 60, restAcc: 40,
   morningTime: '07:00', eveningTime: '21:30', trainTime: '18:00',
   weeklyTarget: 3, lastBackup: 0, onboarded: false,
+  phase: 'bw', wake: '07:00', sleep: '23:00',
+  shiftJ: ['06:00', '14:00'], shiftP: ['14:00', '22:00'], shiftN: ['22:00', '06:00'],
+  sv: 2,
 };
 
 class DB extends Dexie {
@@ -57,18 +66,26 @@ class DB extends Dexie {
   logs!: Table<SessionLog, number>;
   media!: Table<Media, number>;
   exstate!: Table<ExState, string>;
+  events!: Table<CalEvent, number>;
   constructor() {
     super('forma');
     this.version(1).stores({
       kv: 'key', days: 'date', checkins: 'date', logs: '++id, date, key, ts', media: '++id, created, exId, tag, kind', exstate: 'exId',
     });
+    this.version(2).stores({ events: '++id, date, series' });
   }
 }
 export const db = new DB();
 
 export async function getSettings(): Promise<Settings> {
   const r = await db.kv.get('settings');
-  return { ...DEFAULT_SETTINGS, ...((r?.value as Partial<Settings>) ?? {}) };
+  const raw = (r?.value as Partial<Settings>) ?? {};
+  if (r && (raw.sv ?? 1) < 2) {
+    // v2: kraći odmori, počinjemo s tjelesnom težinom
+    Object.assign(raw, { restMain: 60, restAcc: 40, passiveSec: 60, phase: 'bw', sv: 2 });
+    await db.kv.put({ key: 'settings', value: raw });
+  }
+  return { ...DEFAULT_SETTINGS, ...raw };
 }
 export async function saveSettings(p: Partial<Settings>) {
   const cur = await getSettings();

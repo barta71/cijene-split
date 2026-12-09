@@ -43,7 +43,7 @@ export function CheckInScreen() {
       <div className={`card ${c.redFlag ? 'bad' : ''}`}>
         <Toggle on={c.redFlag} onChange={(v) => up({ redFlag: v })} label="Trnci, utrnulost ili slabost u ruci/šaci?" hint="Ako da: danas bez treninga, samo disanje. Ako traje, javi se liječniku." />
       </div>
-      <div className="row" style={{ position: 'sticky', bottom: 'calc(76px + env(safe-area-inset-bottom))' }}>
+      <div className="row" style={{ position: 'sticky', bottom: 8 }}>
         <button className="btn pri big" onClick={save}>Spremi · spremnost {sc}%</button>
       </div>
     </div>

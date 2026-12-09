@@ -20,6 +20,31 @@ export function SettingsScreen() {
     <div>
       <Top title="Postavke" />
 
+      <h2>🎯 Faza treninga</h2>
+      <div className="card col">
+        <div className="chips">
+          <button className={`chip ${s.phase !== 'oprema' ? 'on' : ''}`} onClick={() => up({ phase: 'bw' })}>🔥 Vlastita težina (krugovi)</button>
+          <button className={`chip ${s.phase === 'oprema' ? 'on' : ''}`} onClick={() => up({ phase: 'oprema' })}>🏋️ S opremom (girja, bučica, šipka)</button>
+        </div>
+        <p className="tiny" style={{ margin: 0 }}>Vlastita težina: čučnjevi, sklekovi, iskoraci… u krugovima s kratkim prijelazima (zadišeš se). Kad lako radiš 3 kruga po 20+ sklekova i 25 čučnjeva, prebaci na opremu.</p>
+      </div>
+
+      <h2>🕒 Dan i smjene</h2>
+      <div className="card col">
+        <div className="grid2">
+          <label className="small">⏰ Buđenje<input className="input" type="time" value={s.wake} onChange={(e) => up({ wake: e.target.value })} /></label>
+          <label className="small">😴 Spavanje<input className="input" type="time" value={s.sleep} onChange={(e) => up({ sleep: e.target.value })} /></label>
+        </div>
+        {([['shiftJ', '🌄 Jutarnja'], ['shiftP', '🌇 Popodnevna'], ['shiftN', '🌃 Noćna']] as const).map(([k, l]) => (
+          <div key={k} className="grid3" style={{ alignItems: 'end' }}>
+            <span className="small">{l}</span>
+            <input className="input" type="time" value={s[k][0]} onChange={(e) => up({ [k]: [e.target.value, s[k][1]] } as Partial<Settings>)} />
+            <input className="input" type="time" value={s[k][1]} onChange={(e) => up({ [k]: [s[k][0], e.target.value] } as Partial<Settings>)} />
+          </div>
+        ))}
+        <p className="tiny" style={{ margin: 0 }}>Ovo su brzi gumbi kad u kalendar dodaješ smjenu. Trening se predlaže samo između buđenja i spavanja, u slobodnim prozorima.</p>
+      </div>
+
       <h2>🏋️ Oprema</h2>
       <div className="card col">
         <div className="small muted">Bučica: najveća težina</div>
@@ -57,11 +82,11 @@ export function SettingsScreen() {
         <p className="small muted" style={{ margin: 0 }}>iPhone pouzdano podsjeća preko Kalendara. Postavi vremena pa izvezi plan za 14 dana — svaki događaj ima podsjetnik 5 min prije.</p>
         <div className="grid3">
           <label className="small">🌅 Jutro<input className="input" type="time" value={s.morningTime} onChange={(e) => up({ morningTime: e.target.value })} /></label>
-          <label className="small">🏋️ Trening<input className="input" type="time" value={s.trainTime} onChange={(e) => up({ trainTime: e.target.value })} /></label>
+          <label className="small">🏋️ Trening*<input className="input" type="time" value={s.trainTime} onChange={(e) => up({ trainTime: e.target.value })} /></label>
           <label className="small">🌙 Večer<input className="input" type="time" value={s.eveningTime} onChange={(e) => up({ eveningTime: e.target.value })} /></label>
         </div>
         <button className="btn" onClick={() => exportIcs()}>📅 Dodaj plan u kalendar (.ics)</button>
-        <p className="tiny" style={{ margin: 0 }}>Nakon promjene rasporeda smjena izvezi ponovno (stari događaji se zamijene jer imaju isti ID).</p>
+        <p className="tiny" style={{ margin: 0 }}>*Trening se stavlja u slobodni termin iz kalendara; ovo vrijeme se koristi samo kad slobodnog termina nema. Nakon promjene kalendara izvezi ponovno (stari događaji se zamijene).</p>
       </div>
 
       <h2>💾 Podaci i backup</h2>

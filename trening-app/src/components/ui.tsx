@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 export function useHash() {
   const [h, setH] = useState(location.hash.slice(1) || '/');
   useEffect(() => {
-    const f = () => { setH(location.hash.slice(1) || '/'); window.scrollTo(0, 0); };
+    const f = () => { setH(location.hash.slice(1) || '/'); document.querySelector('.scroller')?.scrollTo(0, 0); };
     addEventListener('hashchange', f); return () => removeEventListener('hashchange', f);
   }, []);
   return h;

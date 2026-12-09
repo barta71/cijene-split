@@ -1,5 +1,5 @@
 import type { CheckIn, DayPlan, DayType, SessionLog, Settings } from '../db';
-import { STRENGTH_ROTATION, TPL } from '../data/sessions';
+import { rotationFor, TPL, upperFor } from '../data/sessions';
 import { addDays, diffDays, mondayOf } from '../lib/util';
 
 export const DAY_LABEL: Record<DayType, string> = {
@@ -19,7 +19,13 @@ export interface Plan {
   main: Block | null; mainAlt: string[]; reasons: string[]; blocks: Block[]; warnings: string[]; score: number | null; trainHint?: string;
 }
 
-export function plan(date: string, days: Record<string, DayPlan>, checkin: CheckIn | null | undefined, logs: SessionLog[], s: Settings): Plan {
+export function plan(date: string, days: Record<string, DayPlan>, checkin: CheckIn | null | undefined, logs: SessionLog[], s: Settings, slotIn?: string): Plan {
+  let slot = slotIn;
+  const ROT = rotationFor(s.phase);
+  const G = upperFor(s.phase);
+  const lastMob = logs.filter((l) => (l.key === 'MOB' || l.key === 'HIPS') && l.date <= date).sort((a, b) => b.ts - a.ts)[0];
+  const MOBK = lastMob?.key === 'HIPS' ? 'MOB' : 'HIPS';
+  const trainWhen = (sh: DayPlan['shift']) => slot ?? whenByShift(sh);
   const d = days[date]?.type ?? 'slobodan';
   const shift = days[date]?.shift ?? null;
   const yest = days[addDays(date, -1)]?.type;
@@ -30,8 +36,8 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
   const blocks: Block[] = [];
 
   const strength = logs.filter((l) => l.kind === 'snaga' && l.date <= date).sort((a, b) => b.ts - a.ts);
-  const lastRot = strength.find((l) => STRENGTH_ROTATION.includes(l.key));
-  const nextKey = lastRot ? STRENGTH_ROTATION[(STRENGTH_ROTATION.indexOf(lastRot.key) + 1) % 3] : 'A';
+  const lastRot = strength.find((l) => ROT.includes(l.key));
+  const nextKey = lastRot ? ROT[(ROT.indexOf(lastRot.key) + 1) % ROT.length] : ROT[0];
   const doneToday = logs.some((l) => l.date === date && l.kind === 'snaga');
   const weekCount = strength.filter((l) => l.date >= mondayOf(date) && l.date < date).length;
   const lastDays = strength.find((l) => l.date < date) ? diffDays(date, strength.find((l) => l.date < date)!.date) : 99;
@@ -46,43 +52,44 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
 
   if (d === 'utakmica') {
     main = { key: 'MATCH_PRE', when: '30–45 min prije utakmice' };
+    slot = undefined;
     blocks.push({ key: 'MATCH_POST', when: 'poslije utakmice' });
     reasons.push('Dan utakmice: bez snage, samo aktivacija i oporavak.');
   } else if (yest === 'utakmica') {
     main = { key: 'MATCH_POST', when: 'bilo kada' };
-    mainAlt = ['MOB'];
+    mainAlt = [MOBK];
     reasons.push('Dan poslije utakmice: oporavak i lagana mobilnost.');
   } else if (d === 'odmor') {
-    main = { key: 'MOB', when: 'kad ti paše', optional: true };
+    main = { key: MOBK, when: 'kad ti paše', optional: true };
     reasons.push('Planirani odmor — po želji lagana mobilnost.');
   } else if (doneToday) {
     main = null;
     reasons.push('Trening snage za danas je odrađen. 💪 Ostali su samo reseti.');
   } else if (score !== null && score < 40) {
-    main = { key: 'MOB', when: 'kad ti paše' };
-    mainAlt = ['R_SHIFT', 'G'];
+    main = { key: MOBK, when: 'kad ti paše' };
+    mainAlt = ['R_SHIFT', G];
     reasons.push(`Spremnost ${score}% — danas oporavak umjesto snage. Napredak dolazi iz oporavka.`);
   } else if (tom === 'utakmica') {
-    main = { key: 'G', when: trainWhen(shift), note: 'Bez opterećenja nogu' };
-    mainAlt = ['MOB'];
+    main = { key: G, when: trainWhen(shift), note: 'Bez opterećenja nogu' };
+    mainAlt = [MOBK];
     reasons.push('Sutra je utakmica: samo gornji dio i trup, noge ostaju svježe.');
   } else if (d === 'teska' || d === 'ekipa') {
     const ok = score === null || score >= 65;
-    main = ok ? { key: 'G', when: trainWhen(shift), note: 'Noge odmaraju' } : { key: 'R_SHIFT', when: 'poslije smjene' };
-    mainAlt = ok ? ['MOB', nextKey] : ['G', 'MOB'];
+    main = ok ? { key: G, when: trainWhen(shift), note: 'Noge odmaraju' } : { key: 'R_SHIFT', when: 'poslije smjene' };
+    mainAlt = ok ? [MOBK, nextKey] : [G, MOBK];
     reasons.push(d === 'teska' ? 'Teška smjena na nogama: noge ne opterećujemo dodatno.' : 'Trening ekipe danas: dodatna snaga samo za gornji dio.');
   } else if (weekCount >= s.weeklyTarget) {
-    main = { key: 'MOB', when: 'kad ti paše' };
+    main = { key: MOBK, when: 'kad ti paše' };
     mainAlt = [nextKey];
     reasons.push(`Tjedni cilj snage (${s.weeklyTarget}×) je ispunjen — mobilnost/oporavak.`);
   } else if (lastDays < 2) {
-    main = { key: 'MOB', when: 'kad ti paše' };
-    mainAlt = [nextKey, 'G'];
+    main = { key: MOBK, when: 'kad ti paše' };
+    mainAlt = [nextKey, G];
     reasons.push('Snaga je bila jučer — danas mobilnost da tijelo nadoknadi.');
   } else {
     main = { key: nextKey, when: trainWhen(shift) };
-    mainAlt = ['G', 'MOB'];
-    reasons.push(`${TPL[nextKey].short} je na redu (rotacija A → B → C).`);
+    mainAlt = [G, MOBK];
+    reasons.push(`${TPL[nextKey].short} je na redu (rotacija ${ROT.map((k) => TPL[k].short).join(' → ')}).`);
     if (d === 'smjena') reasons.push('Dan sa smjenom: ako fali vremena, odaberi "Kratka" (~25 min).');
     if (lastDays < 99) reasons.push(`Zadnja snaga prije ${lastDays} ${lastDays === 1 ? 'dan' : 'dana'}.`);
   }
@@ -96,12 +103,13 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
     blocks.push({ key: 'NECK', when: 'bilo kada' });
     warnings.push('Vrat danas "javlja" — izbjegni sve što je neugodno, radi Njegu vrata.');
   }
+  if (training) blocks.push({ key: 'STRETCH', when: 'odmah poslije treninga (toplo)', optional: true });
   blocks.push({ key: 'R_EVENING', when: 'prije spavanja' });
   const trainHint = training ? trainWhen(shift) : undefined;
   return { main, mainAlt: mainAlt.filter((k) => k !== main?.key), reasons, blocks: blocks.filter((b) => b.key !== main?.key), warnings, score, trainHint };
 }
 
-function trainWhen(shift: DayPlan['shift']) {
+function whenByShift(shift: DayPlan['shift']) {
   if (shift === 'jutro') return 'poslije smjene (nakon obroka)';
   if (shift === 'popodne') return 'prije smjene, ujutro';
   if (shift === 'noc') return 'popodne, prije noćne';

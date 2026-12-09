@@ -12,6 +12,9 @@ export interface Item {
   lower?: boolean; // opterećuje noge
   jump?: boolean;
   log?: boolean; // bilježi kg/ponavljanja (default za main/acc/core reps)
+  g?: number; // krug: uzastopne vježbe s istim g rade se kružno
+  rounds?: number; // broj krugova (samo prva vježba u krugu)
+  groupRest?: number; // odmor nakon kruga (samo prva vježba u krugu)
 }
 
 export type Kind = 'snaga' | 'reset' | 'mobilnost' | 'utakmica' | 'oporavak' | 'vrat';
@@ -29,7 +32,111 @@ const WARM: Item[] = [
   { ex: 'glute_bridge', role: 'warm', reps: [10, 10] },
 ];
 
+const BW_WARM: Item[] = [
+  { ex: 'breath_90_90', role: 'warm', sec: 45 },
+  { ex: 'cat_cow', role: 'warm', reps: [6, 6] },
+  { ex: 'hip_cars', role: 'warm', reps: [2, 2] },
+  { ex: 'shoulder_cars', role: 'warm', reps: [2, 2] },
+  { ex: 'wgs', role: 'warm', reps: [3, 3] },
+  { ex: 'jumping_jack', role: 'warm', sec: 30, v: 0 },
+];
+
 export const TEMPLATES: Template[] = [
+  {
+    key: 'BW_A', title: 'Tijelo A · čučanj + sklek (krug)', short: 'Tijelo A', kind: 'snaga', emoji: '🔥',
+    desc: 'Vlastita težina, kružno: čučnjevi, sklekovi, jednonožni most, veslanje ručnikom, plank. Kratki prijelazi — zadišeš se. Završava 90/90 PAILs/RAILs.',
+    items: [
+      ...BW_WARM,
+      { ex: 'air_squat', role: 'main', reps: [15, 25], v: 0, lower: true, g: 1, rounds: 3, groupRest: 60, rest: 15 },
+      { ex: 'pushup', role: 'main', reps: [8, 20], v: 1, g: 1, rest: 15 },
+      { ex: 'sl_glute_bridge', role: 'acc', reps: [10, 15], v: 1, lower: true, g: 1, rest: 15 },
+      { ex: 'towel_row', role: 'acc', reps: [10, 15], v: 0, g: 1, rest: 15 },
+      { ex: 'plank', role: 'core', sec: 30, v: 0, g: 1, rest: 15 },
+      { ex: 'mountain_climber', role: 'fin', sets: 2, sec: 20, v: 1, rest: 20, log: false },
+      { ex: 'pails_90_90', role: 'fin' },
+    ],
+  },
+  {
+    key: 'BW_B', title: 'Tijelo B · jedna noga + guranje (krug)', short: 'Tijelo B', kind: 'snaga', emoji: '⚡',
+    desc: 'Iskoraci, step-up na klupu, propadanja na klupi, sklekovi s nogama gore, Y-T-W, obrnuti trbušnjaci. Završava fleksorom kuka.',
+    items: [
+      ...BW_WARM,
+      { ex: 'reverse_lunge', role: 'main', reps: [8, 12], v: 0, lower: true, g: 1, rounds: 3, groupRest: 60, rest: 15 },
+      { ex: 'pushup', role: 'main', reps: [6, 15], v: 2, g: 1, rest: 15 },
+      { ex: 'step_up', role: 'acc', reps: [8, 12], v: 1, lower: true, g: 1, rest: 15 },
+      { ex: 'bench_dip', role: 'acc', reps: [8, 15], v: 0, g: 1, rest: 15 },
+      { ex: 'prone_ytw', role: 'acc', reps: [8, 10], v: 0, g: 1, rest: 15 },
+      { ex: 'reverse_crunch', role: 'core', reps: [10, 15], v: 0, g: 1, rest: 15 },
+      { ex: 'burpee_lite', role: 'fin', sets: 2, sec: 30, v: 0, rest: 30, log: false },
+      { ex: 'pails_hip_flexor', role: 'fin' },
+    ],
+  },
+  {
+    key: 'BW_C', title: 'Tijelo C · bočno, eksplozivno (krug)', short: 'Tijelo C', kind: 'snaga', emoji: '🧤',
+    desc: 'Kozački čučanj, skokovi iz čučnja, sklekovi, bočni plank, medvjed, zidni čučanj. Završava stražnjom ložom.',
+    items: [
+      ...BW_WARM,
+      { ex: 'cossack', role: 'main', reps: [5, 8], v: 1, lower: true, g: 1, rounds: 3, groupRest: 60, rest: 15 },
+      { ex: 'squat_jump', role: 'main', reps: [6, 10], v: 0, lower: true, jump: true, g: 1, rest: 15 },
+      { ex: 'pushup', role: 'main', reps: [8, 20], v: 1, g: 1, rest: 15 },
+      { ex: 'towel_row', role: 'acc', reps: [10, 15], v: 1, g: 1, rest: 15 },
+      { ex: 'side_plank', role: 'core', sec: 25, v: 1, g: 1, rest: 15 },
+      { ex: 'wall_sit', role: 'fin', sets: 1, sec: 45, v: 1, lower: true, rest: 20, log: false },
+      { ex: 'high_knees', role: 'fin', sets: 2, sec: 20, v: 1, rest: 20, log: false, jump: true },
+      { ex: 'pails_hamstring', role: 'fin' },
+    ],
+  },
+  {
+    key: 'BW_U', title: 'Tijelo · gornji dio + trup (noge odmaraju)', short: 'Gornji BW', kind: 'snaga', emoji: '💪',
+    desc: 'Za tešku smjenu ili dan prije utakmice: sklekovi, veslanje, propadanja, trup — bez nogu.',
+    items: [
+      { ex: 'breath_90_90', role: 'warm', sec: 45 },
+      { ex: 'cat_cow', role: 'warm', reps: [6, 6] },
+      { ex: 'shoulder_cars', role: 'warm', reps: [2, 2] },
+      { ex: 'pushup_incline', role: 'warm', reps: [8, 8] },
+      { ex: 'pushup', role: 'main', reps: [8, 20], v: 1, g: 1, rounds: 3, groupRest: 50, rest: 15 },
+      { ex: 'towel_row', role: 'main', reps: [10, 15], v: 0, g: 1, rest: 15 },
+      { ex: 'bench_dip', role: 'acc', reps: [8, 15], v: 0, g: 1, rest: 15 },
+      { ex: 'shoulder_taps', role: 'core', sec: 30, v: 0, g: 1, rest: 15 },
+      { ex: 'dead_bug', role: 'core', reps: [6, 6], v: 1, g: 1, rest: 15 },
+      { ex: 'legs_up_wall', role: 'fin', sec: 120 },
+    ],
+  },
+  {
+    key: 'HIPS', title: 'Kukovi · unlock', short: 'Kukovi', kind: 'mobilnost', emoji: '🔓',
+    desc: 'Sve smjerove kuka: CARs, 90/90 s podizanjem, žaba, kozački, duboki čučanj, golub PAILs/RAILs, avion. ~15–20 min.',
+    items: [
+      { ex: 'breath_90_90', role: 'warm', sec: 45 },
+      { ex: 'hip_cars', role: 'warm', reps: [3, 3] },
+      { ex: 'standing_hip_cars', role: 'mob', reps: [3, 3] },
+      { ex: 'hip_90_90', role: 'mob', reps: [8, 8] },
+      { ex: 'lift_offs', role: 'mob', reps: [5, 5] },
+      { ex: 'frog_rockback', role: 'mob', reps: [10, 10] },
+      { ex: 'cossack', role: 'mob', reps: [5, 5], v: 0 },
+      { ex: 'deep_squat_hold', role: 'mob', sec: 60 },
+      { ex: 'pails_pigeon', role: 'mob' },
+      { ex: 'hip_airplane', role: 'mob', reps: [4, 4] },
+      { ex: 'butterfly', role: 'mob', sec: 45 },
+    ],
+  },
+  {
+    key: 'STRETCH', title: 'Istezanje (samo zagrijan)', short: 'Istezanje', kind: 'oporavak', emoji: '🤸',
+    desc: 'Poslije treninga ili navečer kad si topao: stražnja loža, kvadriceps, fleksor kuka, golub, list, prsa, leđa.',
+    items: [
+      { ex: 'hamstring_strap', role: 'mob', sec: 40 },
+      { ex: 'quad_stretch', role: 'mob', sec: 30 },
+      { ex: 'couch_stretch', role: 'mob', sec: 40 },
+      { ex: 'pigeon', role: 'mob', sec: 45 },
+      { ex: 'figure4', role: 'mob', sec: 30 },
+      { ex: 'butterfly', role: 'mob', sec: 40 },
+      { ex: 'calf_stretch', role: 'mob', sec: 30 },
+      { ex: 'doorway_pec', role: 'mob', sec: 30 },
+      { ex: 'thread_needle', role: 'mob', reps: [5, 5] },
+      { ex: 'sphinx', role: 'mob', sec: 40 },
+      { ex: 'lying_twist', role: 'mob', sec: 30 },
+      { ex: 'childs_pose', role: 'mob', sec: 45 },
+    ],
+  },
   {
     key: 'A', title: 'Snaga A · čučanj + potisak', short: 'Snaga A', kind: 'snaga', emoji: '🏋️',
     desc: 'Goblet čučanj, bench, jednonožno RDL, veslanje, Kopenhagen. Završava 90/90 PAILs/RAILs.',
@@ -49,12 +156,12 @@ export const TEMPLATES: Template[] = [
     desc: 'Zamasi girjom, bugarski čučanj, sklekovi, hip thrust, veslanje trakom, bočni plank. Završava fleksorom kuka.',
     items: [
       ...WARM,
-      { ex: 'kb_swing', role: 'main', sets: 3, reps: [12, 15], v: 1, rest: 60, lower: true },
+      { ex: 'kb_swing', role: 'main', sets: 3, reps: [12, 15], v: 1, rest: 45, lower: true },
       { ex: 'split_squat', role: 'main', sets: 2, reps: [6, 10], kg: 8, v: 2, lower: true },
-      { ex: 'pushup', role: 'main', sets: 2, reps: [6, 15], v: 1, rest: 90 },
+      { ex: 'pushup', role: 'main', sets: 2, reps: [6, 15], v: 1, rest: 60 },
       { ex: 'hip_thrust', role: 'acc', sets: 2, reps: [10, 15], v: 2, lower: true },
       { ex: 'band_row', role: 'acc', sets: 2, reps: [15, 25], v: 1, rest: 45 },
-      { ex: 'side_plank', role: 'core', sets: 2, sec: 30, v: 1, rest: 20 },
+      { ex: 'side_plank', role: 'core', sets: 2, sec: 30, v: 1, rest: 15 },
       { ex: 'pails_hip_flexor', role: 'fin' },
     ],
   },
@@ -63,13 +170,13 @@ export const TEMPLATES: Template[] = [
     desc: 'Bočni skokovi, kozački čučanj, iskorak unatrag, jednoručni bench, trake, stražnja loža, nošenje. Završava stražnjom ložom.',
     items: [
       ...WARM,
-      { ex: 'lateral_bound', role: 'main', sets: 2, reps: [4, 4], v: 0, rest: 45, lower: true, jump: true, log: false },
-      { ex: 'cossack', role: 'main', sets: 2, reps: [5, 8], v: 2, rest: 60, lower: true },
+      { ex: 'lateral_bound', role: 'main', sets: 2, reps: [4, 4], v: 0, rest: 30, lower: true, jump: true, log: false },
+      { ex: 'cossack', role: 'main', sets: 2, reps: [5, 8], v: 2, rest: 45, lower: true },
       { ex: 'reverse_lunge', role: 'acc', sets: 2, reps: [8, 10], kg: 10, v: 1, lower: true },
       { ex: 'db_bench_1arm', role: 'main', sets: 2, reps: [8, 12], kg: 12 },
       { ex: 'band_pullapart', role: 'acc', sets: 2, reps: [15, 25], v: 0, rest: 30 },
-      { ex: 'ham_curl_towel', role: 'acc', sets: 2, reps: [8, 12], v: 0, rest: 60, lower: true },
-      { ex: 'suitcase_carry', role: 'core', sets: 2, sec: 30, v: 0, rest: 20 },
+      { ex: 'ham_curl_towel', role: 'acc', sets: 2, reps: [8, 12], v: 0, rest: 40, lower: true },
+      { ex: 'suitcase_carry', role: 'core', sets: 2, sec: 30, v: 0, rest: 15 },
       { ex: 'pails_hamstring', role: 'fin' },
     ],
   },
@@ -180,3 +287,6 @@ export const TEMPLATES: Template[] = [
 
 export const TPL: Record<string, Template> = Object.fromEntries(TEMPLATES.map((t) => [t.key, t]));
 export const STRENGTH_ROTATION = ['A', 'B', 'C'];
+export const BW_ROTATION = ['BW_A', 'BW_B', 'BW_C'];
+export const rotationFor = (phase?: string) => (phase === 'oprema' ? STRENGTH_ROTATION : BW_ROTATION);
+export const upperFor = (phase?: string) => (phase === 'oprema' ? 'G' : 'BW_U');

@@ -15,7 +15,11 @@ h1 { font-size: 1.6rem; margin: 0 0 4px; letter-spacing: -0.02em; }
 h2 { font-size: 1.15rem; margin: 18px 0 8px; }
 h3 { font-size: 1rem; margin: 0 0 6px; }
 p { margin: 6px 0; }
-.app { max-width: 640px; margin: 0 auto; padding: calc(12px + var(--safe-t)) 14px calc(90px + var(--safe-b)); min-height: 100vh; }
+.app { max-width: 640px; margin: 0 auto; padding: 12px 14px 28px; }
+/* Shell: dokument se NE skrola (iOS PWA bug s fixed elementima) — skrola samo .scroller */
+html, body, #root { height: 100%; overflow: hidden; }
+.shell { height: 100%; display: flex; flex-direction: column; padding-top: var(--safe-t); background: var(--bg); }
+.scroller { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
 .muted { color: var(--tx2); } .small { font-size: .85rem; } .tiny { font-size: .75rem; color: var(--tx3); }
 .row { display: flex; gap: 8px; align-items: center; } .wrap { flex-wrap: wrap; } .between { justify-content: space-between; } .grow { flex: 1; }
 .col { display: flex; flex-direction: column; gap: 8px; }
@@ -35,7 +39,7 @@ p { margin: 6px 0; }
 .chip { border: 1px solid var(--line); background: var(--bg2); border-radius: 999px; padding: 7px 12px; font-size: .9rem; cursor: pointer; min-height: 36px; white-space: nowrap; }
 .chip.on { background: var(--acc2); border-color: var(--acc); color: #fff; }
 .chips.scroll { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
-.tabbar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(13,17,23,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 6px 4px calc(6px + var(--safe-b)); z-index: 20; }
+.tabbar { flex: none; background: var(--bg); border-top: 1px solid var(--line); display: flex; justify-content: space-around; padding: 6px 4px calc(6px + var(--safe-b)); z-index: 20; }
 .tabbar a { flex: 1; text-align: center; color: var(--tx3); text-decoration: none; font-size: .7rem; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; }
 .tabbar a .ic { font-size: 1.35rem; line-height: 1; filter: grayscale(1); opacity: .7; }
 .tabbar a.on { color: var(--acc); } .tabbar a.on .ic { filter: none; opacity: 1; }
@@ -44,7 +48,7 @@ p { margin: 6px 0; }
 .grid2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
 .grid3 .input, .grid2 .input { min-width: 0; padding: 8px 6px; }
-html, body { overflow-x: hidden; }
+
 .excard { background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-decoration: none; color: var(--tx); display: block; }
 .excard .nm { padding: 8px 10px 10px; font-size: .88rem; font-weight: 600; line-height: 1.2; }
 .excard .nm small { display: block; color: var(--tx3); font-weight: 400; margin-top: 2px; }
@@ -106,7 +110,7 @@ ol.steps { margin: 6px 0; padding-left: 22px; } ol.steps li { margin: 4px 0; }
 .topbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .topbar .back { font-size: 1.4rem; text-decoration: none; color: var(--tx); padding: 4px 8px 4px 0; }
 .chart text { fill: var(--tx3); font-size: 10px; }
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(90px + var(--safe-b)); background: var(--bg3); border: 1px solid var(--acc); padding: 10px 16px; border-radius: 12px; z-index: 80; font-size: .9rem; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + var(--safe-b)); background: var(--bg3); border: 1px solid var(--acc); padding: 10px 16px; border-radius: 12px; z-index: 80; font-size: .9rem; }
 
 /* šalabahter za print */
 .cheat { background: #fff; color: #111; padding: 16px; border-radius: 12px; }
@@ -118,8 +122,12 @@ ol.steps { margin: 6px 0; padding-left: 22px; } ol.steps li { margin: 4px 0; }
 .cheat .exrow { display: grid; grid-template-columns: 110px 1fr; gap: 10px; border-bottom: 1px solid #e5e7eb; padding: 8px 0; break-inside: avoid; }
 .cheat .note { background: #eefaf8; color: #111; } .cheat .note.neck { background: #fff6e5; }
 @media print {
+  html, body, #root, .shell, .scroller { height: auto !important; overflow: visible !important; }
   body { background: #fff; }
   .tabbar, .noprint { display: none !important; }
   .app { padding: 0; max-width: none; }
   .cheat { border-radius: 0; padding: 0; }
 }
+
+.evrow { display: flex; gap: 8px; align-items: center; text-align: left; width: 100%; background: var(--bg3); border: 0; border-left: 4px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--tx); font: inherit; font-size: .88rem; text-decoration: none; }
+.evrow.sug { background: transparent; border: 1px dashed var(--acc); border-left: 4px solid var(--acc); }

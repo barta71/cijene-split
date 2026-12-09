@@ -7,7 +7,7 @@ export type Variant = 'full' | 'short' | 'min';
 export type Step =
   | { k: 'set'; exId: string; set: number; sets: number; side?: 'L' | 'D'; reps: [number, number]; kg?: number; variant?: number; rir: string; log: boolean; note?: string; idx: number }
   | { k: 'timed'; exId: string; set: number; sets: number; side?: 'L' | 'D'; sec: number; phase?: string; phaseHint?: string; cues?: string[]; idx: number; log: boolean; variant?: number }
-  | { k: 'rest'; sec: number; next: string; idx: number };
+  | { k: 'rest'; sec: number; next: string; idx: number; round?: string };
 
 export interface BuildOpts { variant: Variant; energy: number }
 
@@ -22,6 +22,7 @@ export function adapt(t: Template, o: BuildOpts): Item[] {
     if (o.variant === 'min') items = items.slice(0, Math.max(3, Math.ceil(items.length / 2))).map((i) => ({ ...i, sec: i.sec ? Math.round(i.sec * 0.5) : i.sec }));
     return items;
   }
+  if (items.some((i) => i.g)) return adaptCircuit(items, o);
   const warm = items.filter((i) => i.role === 'warm');
   const main = items.filter((i) => i.role === 'main');
   const acc = items.filter((i) => i.role === 'acc');
@@ -36,14 +37,69 @@ export function adapt(t: Template, o: BuildOpts): Item[] {
   return items;
 }
 
+function setRounds(items: Item[], f: (r: number) => number) {
+  const first = items.find((i) => i.g);
+  if (first) first.rounds = Math.max(1, f(first.rounds ?? 3));
+}
+
+/** Kružni trening: kraće = manje krugova, ne manje vježbi. */
+function adaptCircuit(items: Item[], o: BuildOpts): Item[] {
+  const warm = items.filter((i) => i.role === 'warm');
+  let circ = items.filter((i) => i.g);
+  const fin = items.filter((i) => !i.g && i.role === 'fin');
+  let out: Item[];
+  if (o.variant === 'short') {
+    out = [...warm.slice(0, 4), ...circ, ...fin.filter((f) => EX[f.ex]?.mode === 'pails')];
+    setRounds(out, (r) => Math.max(2, r - 1));
+  } else if (o.variant === 'min') {
+    circ = circ.slice(0, 4);
+    out = [...warm.slice(0, 2), ...circ];
+    setRounds(out, () => 2);
+  } else out = [...warm, ...circ, ...fin];
+  if (o.energy <= 2) {
+    out = out.filter((i) => !i.jump);
+    if (!out.some((i) => i.rounds)) { const f = out.find((i) => i.g); if (f) { const orig = items.find((i) => i.g)!; f.rounds = orig.rounds; f.groupRest = orig.groupRest; } }
+    setRounds(out, (r) => Math.max(2, r - 1));
+    const f = out.find((i) => i.g); if (f) f.groupRest = (f.groupRest ?? 60) + 20;
+    out = out.map((i) => (i.g ? { ...i, rest: (i.rest ?? 15) + 10 } : i));
+  }
+  return out;
+}
+
 const sides = (perSide?: boolean): ('L' | 'D' | undefined)[] => (perSide ? ['L', 'D'] : [undefined]);
 
 export function buildSteps(items: Item[], s: Settings, st: Record<string, ExState>, energy: number): Step[] {
   const out: Step[] = [];
   const rir = energy <= 2 ? '2–3' : '1–2';
+  const done = new Set<number>();
   items.forEach((it, idx) => {
+    if (done.has(idx)) return;
     const ex = EX[it.ex];
     if (!ex) return;
+    if (it.g) {
+      const grp: number[] = [];
+      for (let j = idx; j < items.length && items[j].g === it.g; j++) { grp.push(j); done.add(j); }
+      const rounds = it.rounds ?? 3;
+      const gRest = it.groupRest ?? 60;
+      for (let r = 1; r <= rounds; r++) {
+        grp.forEach((j, gi) => {
+          const gt = items[j]; const gx = EX[gt.ex]; if (!gx) return;
+          const state = st[gt.ex];
+          const variant = state?.variant ?? gt.v;
+          const log = gt.log ?? (gt.role !== 'warm' && gt.role !== 'fin');
+          for (const side of sides(gx.perSide)) {
+            if (gt.sec) out.push({ k: 'timed', exId: gt.ex, set: r, sets: rounds, side, sec: gt.sec, idx: j, log, variant });
+            else out.push({ k: 'set', exId: gt.ex, set: r, sets: rounds, side, reps: gt.reps ?? [10, 15], kg: state?.kg ?? gt.kg ?? defaultKg(gx.load, s), variant, rir, log, idx: j, note: `Krug ${r}/${rounds}` });
+          }
+          const lastInGrp = gi === grp.length - 1;
+          const afterIdx = grp[grp.length - 1] + 1;
+          if (!lastInGrp) out.push({ k: 'rest', sec: gt.rest ?? 15, next: EX[items[grp[gi + 1]].ex]?.name ?? '', idx: j, round: `Krug ${r}/${rounds}` });
+          else if (r < rounds) out.push({ k: 'rest', sec: gRest, next: `${EX[items[grp[0]].ex]?.name} · krug ${r + 1}/${rounds}`, idx: j, round: `Krug ${r} gotov 💪` });
+          else if (afterIdx < items.length) out.push({ k: 'rest', sec: Math.round(gRest * 0.75), next: EX[items[afterIdx].ex]?.name ?? '', idx: j, round: 'Krug gotov 💪' });
+        });
+      }
+      return;
+    }
     const sets = it.sets ?? 1;
     const state = st[it.ex];
     const variant = state?.variant ?? it.v;
@@ -82,8 +138,15 @@ function defaultKg(load: string, s: Settings) {
 
 export function estimateMin(items: Item[], s: Settings): number {
   let sec = 0;
+  let rounds = 1;
   for (const it of items) {
     const ex = EX[it.ex]; if (!ex) continue;
+    if (it.g) {
+      if (it.rounds) { rounds = it.rounds; sec += (rounds - 1) * (it.groupRest ?? 60); }
+      const work = it.sec ?? (it.reps?.[1] ?? 12) * 2.5;
+      sec += rounds * ((ex.perSide ? 2 : 1) * work + (it.rest ?? 15) + 5);
+      continue;
+    }
     const sides = ex.perSide ? 2 : 1;
     const sets = it.sets ?? 1;
     if (ex.mode === 'pails') { sec += sides * (s.passiveSec + 2 * 35) + 20; continue; }

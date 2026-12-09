@@ -1,10 +1,11 @@
-import { db, useLive, useSettings, type DayPlan, type DayType, type Shift } from '../db';
-import { TPL } from '../data/sessions';
+import { db, useLive, useSettings, type DayPlan, type DayType } from '../db';
+import { rotationFor, TEMPLATES, TPL } from '../data/sessions';
 import { DAY_EMOJI, DAY_LABEL, plan } from '../engine/planner';
 import { adapt, estimateMin } from '../engine/build';
 import { addDays, dayLong, dayShort, fmtDate, today } from '../lib/util';
 import { backupNow } from '../lib/backup';
-import { Chips, go, toast } from '../components/ui';
+import { EV_META, fmtIv, freeSlots, suggestSlot, useCalendar } from '../engine/calendar';
+import { go, toast } from '../components/ui';
 
 export function useDays(from: string, to: string) {
   const arr = useLive(() => db.days.where('date').between(from, to, true, true).toArray(), [from, to], [] as DayPlan[]);
@@ -21,11 +22,16 @@ export async function setDay(date: string, p: Partial<DayPlan>) {
 export function Today() {
   const d = today();
   const s = useSettings();
-  const days = useDays(addDays(d, -7), addDays(d, 14));
+  const { ev, days } = useCalendar(d, addDays(d, 1));
   const checkin = useLive(() => db.checkins.get(d), [d], undefined);
   const logs = useLive(() => db.logs.where('date').aboveOrEqual(addDays(d, -60)).toArray(), [d], []);
   const runner = useLive(() => db.kv.get('runner'), [], undefined);
-  const p = plan(d, days, checkin, logs, s);
+  const p0 = plan(d, days, checkin, logs, s);
+  const mainMin = p0.main ? estimateMin(adapt(TPL[p0.main.key], { variant: 'full', energy: 3 }), s) : 0;
+  const slot = p0.main && TPL[p0.main.key].kind === 'snaga' ? suggestSlot(d, ev, s, mainMin) : null;
+  const p = slot ? plan(d, days, checkin, logs, s, `${fmtIv(slot)} (slobodan termin)`) : p0;
+  const todayEv = ev[d] ?? [];
+  const free = freeSlots(d, ev, s);
   const dayType = days[d]?.type ?? 'slobodan';
   const shift = days[d]?.shift ?? null;
   const doneKeys = new Set(logs.filter((l) => l.date === d).map((l) => l.key));
@@ -65,14 +71,15 @@ export function Today() {
         </div>
       )}
 
-      <Chips<DayType> scroll value={dayType} onChange={(v) => setDay(d, { type: v })}
-        opts={(Object.keys(DAY_LABEL) as DayType[]).map((k) => ({ v: k, l: `${DAY_EMOJI[k]} ${DAY_LABEL[k]}` }))} />
-      {(dayType === 'smjena' || dayType === 'teska') && (
-        <div style={{ marginTop: 6 }}>
-          <Chips<Exclude<Shift, null>> value={shift} onChange={(v) => setDay(d, { shift: v })}
-            opts={[{ v: 'jutro', l: '🌄 Jutarnja' }, { v: 'popodne', l: '🌇 Popodnevna' }, { v: 'noc', l: '🌃 Noćna' }]} />
-        </div>
-      )}
+      <a className="card" href="#/raspored" style={{ display: 'block', textDecoration: 'none', color: 'var(--tx)', padding: 10 }}>
+        <div className="row between"><b>{DAY_EMOJI[dayType]} {DAY_LABEL[dayType]}{shift ? ` · ${shift === 'jutro' ? 'jutarnja' : shift === 'popodne' ? 'popodnevna' : 'noćna'}` : ''}</b><span className="tiny">kalendar ›</span></div>
+        {todayEv.length ? (
+          <div className="col" style={{ gap: 3, marginTop: 6 }}>
+            {todayEv.map((e) => <div key={e.id} className="small"><span className="tiny">{e.start}–{e.end}</span> {EV_META[e.type].e} {e.title}</div>)}
+          </div>
+        ) : <div className="tiny" style={{ marginTop: 4 }}>Nema upisanih obaveza. Tapni da dodaš smjenu, sport, učenje…</div>}
+        {free.length > 0 && <div className="tiny" style={{ marginTop: 6 }}>🟢 Slobodno: {free.map(fmtIv).join(' · ')}</div>}
+      </a>
 
       {!checkin ? (
         <a className="card row" href="#/checkin" style={{ textDecoration: 'none', color: 'var(--tx)' }}>
@@ -115,6 +122,16 @@ export function Today() {
 
       <h2>Dnevni reseti</h2>
       <div className="list">{p.blocks.map((b) => <Block key={b.key} k={b.key} when={b.when} note={b.note} optional={b.optional} />)}</div>
+
+      <details className="card" style={{ padding: 10 }}>
+        <summary style={{ fontWeight: 650, cursor: 'pointer' }}>📚 Svi treninzi — odaberi sam</summary>
+        {([['Snaga · vlastita težina', (k: string) => k.startsWith('BW_')], ['Snaga · s opremom', (k: string) => ['A', 'B', 'C', 'G'].includes(k)], ['Mobilnost i istezanje', (k: string) => ['HIPS', 'MOB', 'STRETCH', 'NECK'].includes(k)], ['Reseti i oporavak', (k: string) => k.startsWith('R_') || k.startsWith('MATCH')]] as [string, (k: string) => boolean][]).map(([l, f]) => (
+          <div key={l}>
+            <div className="tiny" style={{ margin: '10px 0 4px', textTransform: 'uppercase', letterSpacing: '.06em' }}>{l}{l.includes('vlastita') && rotationFor(s.phase)[0] === 'BW_A' ? ' · tvoja faza' : l.includes('opremom') && s.phase === 'oprema' ? ' · tvoja faza' : ''}</div>
+            <div className="list">{TEMPLATES.filter((t) => f(t.key)).map((t) => <Block key={t.key} k={t.key} when={t.short} />)}</div>
+          </div>
+        ))}
+      </details>
 
       <h2>Zadnjih 7 dana</h2>
       <div className="card">

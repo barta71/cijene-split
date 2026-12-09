@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ToastHost, useHash } from './components/ui';
 import { db, getSettings } from './db';
 import { Today } from './screens/Today';
-import { Schedule } from './screens/Schedule';
+import { CalendarScreen } from './screens/Calendar';
 import { Library, ExerciseDetail } from './screens/Library';
 import { Cheat } from './screens/Cheat';
 import { PreStart } from './screens/PreStart';
@@ -15,7 +15,7 @@ import { Welcome } from './screens/Welcome';
 
 const TABS = [
   { p: '/', ic: '🏠', l: 'Danas' },
-  { p: '/raspored', ic: '🗓️', l: 'Raspored' },
+  { p: '/raspored', ic: '🗓️', l: 'Kalendar' },
   { p: '/vjezbe', ic: '📚', l: 'Vježbe' },
   { p: '/snimke', ic: '🎥', l: 'Snimke' },
   { p: '/napredak', ic: '📈', l: 'Napredak' },
@@ -27,13 +27,13 @@ export function App() {
   useEffect(() => { getSettings().then((s) => setReady(s.onboarded)); }, [h]);
   useEffect(() => { db.open().catch((e) => alert('Baza se ne može otvoriti: ' + e)); }, []);
   if (ready === null) return null;
-  if (!ready && !h.startsWith('/postavke')) return <div className="app"><Welcome onDone={() => setReady(true)} /></div>;
+  if (!ready && !h.startsWith('/postavke')) return <div className="shell"><main className="scroller"><div className="app"><Welcome onDone={() => setReady(true)} /></div></main></div>;
 
   const [, a, b, c] = h.split('/');
   let page;
   switch (a) {
     case '': page = <Today />; break;
-    case 'raspored': page = <Schedule />; break;
+    case 'raspored': page = <CalendarScreen />; break;
     case 'vjezbe': page = <Library />; break;
     case 'vjezba': page = <ExerciseDetail id={b} />; break;
     case 'salabahter': page = <Cheat kind={b as 'ex' | 't'} id={c} />; break;
@@ -49,14 +49,14 @@ export function App() {
   }
   const tab = '/' + (a === 'vjezba' || a === 'salabahter' ? 'vjezbe' : a === 'snimka' || a === 'usporedi' ? 'snimke' : a === 'start' || a === 'checkin' || a === 'postavke' ? '' : a);
   return (
-    <>
-      <div className="app">{page}</div>
+    <div className="shell">
+      <main className="scroller"><div className="app">{page}</div></main>
       <nav className="tabbar noprint">
         {TABS.map((t) => (
           <a key={t.p} href={`#${t.p}`} className={tab === t.p || (t.p === '/' && tab === '/') ? 'on' : ''}><span className="ic">{t.ic}</span>{t.l}</a>
         ))}
       </nav>
       <ToastHost />
-    </>
+    </div>
   );
 }

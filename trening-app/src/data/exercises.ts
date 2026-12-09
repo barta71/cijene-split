@@ -1,7 +1,8 @@
 import type { AnimSpec } from '../anim/figure';
 import { ANK } from '../anim/figure';
+import { EXERCISES2 } from './exercises2';
 
-export type Cat = 'snaga' | 'core' | 'mobilnost' | 'disanje' | 'oporavak' | 'aktivacija';
+export type Cat = 'snaga' | 'core' | 'mobilnost' | 'istezanje' | 'disanje' | 'oporavak' | 'aktivacija';
 export type Load = 'db' | 'kb' | 'bar' | 'bw' | 'band' | 'none';
 export type Mode = 'reps' | 'time' | 'pails';
 
@@ -25,7 +26,7 @@ export interface Exercise {
 }
 
 export const CAT_LABEL: Record<Cat, string> = {
-  snaga: 'Snaga', core: 'Trup', mobilnost: 'Mobilnost', disanje: 'Disanje', oporavak: 'Oporavak', aktivacija: 'Aktivacija',
+  snaga: 'Snaga', core: 'Trup', mobilnost: 'Mobilnost', istezanje: 'Istezanje', disanje: 'Disanje', oporavak: 'Oporavak', aktivacija: 'Aktivacija',
 };
 
 export const JOINTS = ['kuk', 'koljeno', 'gležanj', 'rame', 'lopatice', 'prsni dio', 'vrat', 'trup', 'stopalo', 'aduktori', 'stražnja loža'];
@@ -261,16 +262,16 @@ const A: Record<string, AnimSpec> = {
   },
   hip_90_90: {
     frames: [
-      { hip: [120, 166], t: -90, sw: 11, hw: 7, face: 0, as: 0.6, hand: [140, 140], hand2: [100, 140], th: 15, sh: 100, th2: 170, sh2: 40, ft: 90, ft2: 20 },
-      { hip: [120, 166], t: -90, sw: 11, hw: 7, face: 0, as: 0.6, hand: [140, 140], hand2: [100, 140], th: -55, sh: 80, th2: -125, sh2: 100, ft: 10, ft2: 170 },
-      { hip: [120, 166], t: -90, sw: 11, hw: 7, face: 0, as: 0.6, hand: [140, 140], hand2: [100, 140], th: 10, sh: 140, th2: 165, sh2: 80, ft: 160, ft2: 90 },
+      { hip: [120, 160], t: -90, sw: 11, hw: 7, face: 0, kb2: 1, as: 0.6, hand: [140, 140], hand2: [100, 140], th: 8, sh: 170, th2: 172, sh2: 10, ft: 120, ft2: 60 },
+      { hip: [120, 160], t: -90, sw: 11, hw: 7, face: 0, kb2: 1, as: 0.6, hand: [140, 140], hand2: [100, 140], th: -50, sh: 85, th2: -130, sh2: 95, ft: 10, ft2: 170 },
+      { hip: [120, 160], t: -90, sw: 11, hw: 7, face: 0, kb2: 1, as: 0.6, hand: [140, 140], hand2: [100, 140], th: 172, sh: 10, th2: 8, sh2: 170, ft: 60, ft2: 120 },
     ],
     ms: 1300, hold: [700, 0, 700],
   },
   pails_90_90: {
     frames: [
-      { hip: [120, 166], t: -90, sw: 11, hw: 7, face: 0, as: 0.6, hand: [140, 140], hand2: [100, 140], th: 15, sh: 100, th2: 170, sh2: 40, ft: 90, ft2: 20 },
-      { hip: [128, 166], t: -55, sw: 11, hw: 7, face: 0, as: 0.6, hand: [170, 162], hand2: [150, 168], th: 15, sh: 100, th2: 170, sh2: 40, ft: 90, ft2: 20 },
+      { hip: [120, 160], t: -90, sw: 11, hw: 7, face: 0, kb2: 1, as: 0.6, hand: [140, 140], hand2: [100, 140], th: 8, sh: 170, th2: 172, sh2: 10, ft: 120, ft2: 60 },
+      { hip: [126, 160], t: -60, sw: 11, hw: 7, face: 0, kb2: 1, as: 0.6, hand: [170, 162], hand2: [150, 168], th: 8, sh: 170, th2: 172, sh2: 10, ft: 120, ft2: 60 },
     ],
     ms: 2500, hold: [800, 2500],
   },
@@ -443,7 +444,7 @@ export const EXERCISES: Exercise[] = [
     cues: ['Pogled u pod ~20 cm ispred šaka', 'Laktovi ~45° od tijela', 'Kukovi ne propadaju'],
     mistakes: ['Glava visi ili gleda naprijed', 'Propadanje u križima'],
     neck: 'Najčešća greška: glava "pada" prema podu ili se izvija naprijed. Zamisli da držiš jaje između brade i vrata.',
-    variants: ['Sklekovi na klupi (lakše)', 'Sklekovi s poda', 'Tempo 3-1-1', 'Pauza 2 s dolje', 'Stopala na klupi (teže)'],
+    variants: ['Sklekovi na klupi (lakše)', 'Sklekovi s poda', 'Tempo 3-1-1', 'Pauza 2 s dolje', 'Uski hvat (tricepsi)', 'Stopala na klupi (teže)', 'Stopala na klupi + pauza'],
     alt: ['pushup_incline', 'db_bench_1arm'],
     anim: A.pushup, tempo: '2-1-1',
   },
@@ -802,5 +803,8 @@ export const EXERCISES: Exercise[] = [
     anim: A.childs_pose,
   },
 ];
+
+for (const e of EXERCISES2) if (e.id === 'hamstring_strap') e.anim = A.pails_hamstring;
+EXERCISES.push(...EXERCISES2);
 
 export const EX: Record<string, Exercise> = Object.fromEntries(EXERCISES.map((e) => [e.id, e]));

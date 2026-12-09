@@ -28,8 +28,9 @@ i disk hernijaciji vrata: nema tereta na vratu ni ramenima.
 
 | Kada | Što napraviti |
 |---|---|
-| **Jednom tjedno** | Kartica **Raspored**: za svaki dan tapni *Slobodan / Smjena / Teška smjena / Utakmica / Trening ekipe / Odmor*, a za smjenu i kada je (jutro/popodne/noć). Gumb *Kopiraj ovaj tjedan → sljedeći* ubrzava posao. Gumb *Dodaj u iPhone kalendar* dodaje podsjetnike. |
+| **Jednom tjedno** | Kartica **Kalendar**: tapni **＋** kod dana i dodaj smjenu (gumbi Jutarnja/Popodnevna/Noćna), sport (Pickleball, Padel…), učenje, utakmicu ili obavezu. *Ponavljaj svaki tjedan* doda isto za 2–12 tjedana. App sam zna kakav ti je dan i u **slobodno vrijeme** predloži trening s točnim terminom. Gumb *📅 iPhone* dodaje plan u kalendar s podsjetnicima. |
 | **Ujutro** | Kartica **Danas** → **Check-in** (san, energija, vrat, noge, stres). App izračuna spremnost i predloži dan. |
+| **Treninzi** | Prva faza je **vlastita težina u krugovima** (Tijelo A/B/C): čučnjevi, sklekovi, iskoraci, most, veslanje ručnikom… 3 kruga, 15 s prijelaza, 60 s nakon kruga — zadišeš se. Kad postane lako, u Postavkama prebaci na *S opremom*. Za kukove: **🔓 Kukovi · unlock**; za istezanje (samo zagrijan): **🤸 Istezanje**. Sve treninge nađeš na Danas → *📚 Svi treninzi*. |
 | **Trening** | Tapni **▶ Kreni** → odaberi koliko imaš vremena (15/25/35/45) i energiju → app predloži *Punu / Kratku / Minimalnu* verziju → **Kreni**. |
 | **Tijekom treninga** | Prati animaciju i glas. Nakon serije tapni **✓ Serija gotova** (broj ponavljanja i kg su već upisani, samo ih ispravi ako treba). Odmor kreće sam. Gumb **⚙️ Prilagodi**: lakše/teže, zamjena vježbe, preskakanje. |
 | **Kraj** | Tapni emoji „kako je bilo" → **Spremi**. Sljedeći put app sama predloži težu varijantu ili više kg. |
@@ -45,11 +46,11 @@ i disk hernijaciji vrata: nema tereta na vratu ni ramenima.
 
 ### Kartice
 - **Danas:** prijedlog dana, check-in, dnevni reseti, zadnjih 7 dana.
-- **Raspored:** smjene i utakmice za 3 tjedna, izvoz u kalendar.
-- **Vježbe:** 45 vježbi s **animacijama** (svijetlo = bliža strana, sjena = krajnji položaj), koracima, greškama, napomenom za vrat i progresijom. Gumb 🖨️ **Šalabahter**: kartica za ispis ili PDF (pojedinačna vježba ili cijeli trening).
+- **Kalendar:** smjene, sport, učenje, obaveze po tjednima; slobodni prozori i prijedlog termina za trening; ručna promjena tipa dana; izvoz u iPhone kalendar.
+- **Vježbe:** 81 vježba (vlastita težina, kukovi, istezanje…) s **animacijama** (svijetlo = bliža strana, sjena = krajnji položaj), koracima, greškama, napomenom za vrat i progresijom. Gumb 🖨️ **Šalabahter**: kartica za ispis ili PDF (pojedinačna vježba ili cijeli trening).
 - **Snimke:** snimi svoju seriju (do ~15 s), **uspori** (0.1×–1×), idi kadar po kadar, **uhvati kadar**, pa na njemu **crtaj**, dodaj strelice i tekst, uključi mrežu i **izmjeri kut** (3 tapa). **Usporedba prije/poslije**: klizač, jedna uz drugu ili preklop. Filteri po vrsti, zglobu i vježbi.
 - **Napredak:** niz dana, tjedni ritam, napredak po vježbi (procijenjeni 1RM ili ponavljanja), trend spremnosti i vrata, povijest.
-- **⚙️ Postavke:** oprema, trajanje PAILs/odmora, glas/zvuk, vremena podsjetnika, **backup**.
+- **⚙️ Postavke:** faza (vlastita težina ↔ oprema), buđenje/spavanje, vremena smjena, oprema, trajanje PAILs/odmora, glas/zvuk, vremena podsjetnika, **backup**.
 
 ### 💾 Backup (važno)
 Podaci žive samo na mobitelu. App te **svaki tjedan sama podsjeti** na početnom zaslonu. Tapni **Spremi**, pa na iPhoneu

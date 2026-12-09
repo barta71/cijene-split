@@ -48,7 +48,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
         <p className="small">Program nema teret na vratu ni ramenima (nema čučnja sa šipkom, potiska iznad glave ni slijeganja). Kod svake vježbe piše na što paziti za vrat. Ako se javi <b>trnac, utrnulost ili slabost u ruci</b>, check-in će ti zaustaviti trening.</p>
       </div>
 
-      <button className="btn pri big" onClick={finish}>Spremi i unesi raspored smjena →</button>
+      <button className="btn pri big" onClick={finish}>Spremi i otvori kalendar →</button>
       <p className="tiny" style={{ textAlign: 'center', marginTop: 10 }}>Napomena: app ne zamjenjuje liječnika ni fizioterapeuta.</p>
     </div>
   );

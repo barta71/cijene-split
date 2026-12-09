@@ -273,7 +273,7 @@ function RestView({ r, step, said, onDone, update }: { r: R; step: Extract<Step,
   const nx = r.steps.slice(r.i + 1).find((s) => s.k !== 'rest') as Exclude<Step, { k: 'rest' }> | undefined;
   const once = (k: string, fn: () => void) => { if (!said.has(k)) { said.add(k); fn(); } };
   if (!paused && r.endAt) {
-    once('start', () => speak(`Odmor ${step.sec} sekundi.`));
+    once('start', () => speak(step.sec <= 20 ? `Prijelaz. Sljedeće: ${step.next}.` : `Odmor ${step.sec} sekundi.`));
     const L = Math.ceil(left);
     if (step.sec > 20 && L === 10) once('10', () => speak(`Još deset sekundi. Sljedeće: ${step.next}.`));
     if (L <= 3 && L > 0) once('b' + L, () => beep(880, 90));
@@ -281,7 +281,8 @@ function RestView({ r, step, said, onDone, update }: { r: R; step: Extract<Step,
   }
   return (
     <>
-      <h1 style={{ fontSize: '1.4rem', textAlign: 'center', marginTop: 8 }}>Odmor 😮‍💨</h1>
+      <h1 style={{ fontSize: '1.4rem', textAlign: 'center', marginTop: 8 }}>{step.sec <= 20 ? 'Prijelaz ⚡' : 'Odmor 😮‍💨'}</h1>
+      {step.round && <div className="tiny" style={{ textAlign: 'center' }}>{step.round}</div>}
       <RingTimer left={left} total={step.sec} label={paused ? 'Pauza' : 'diši kroz nos'} />
       <div className="grid3">
         <button className="btn" onClick={toggle}>{paused ? '▶' : '⏸'}</button>
