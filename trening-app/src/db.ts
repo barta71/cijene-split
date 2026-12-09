@@ -32,8 +32,8 @@ export type Shape =
   | { k: 'angle'; c: string; a: [number, number]; b: [number, number]; o: [number, number] }
   | { k: 'text'; c: string; p: [number, number]; s: string };
 
-export type EvType = 'posao' | 'ucenje' | 'sport' | 'utakmica' | 'obaveza' | 'ostalo';
-export interface CalEvent { id?: number; date: string; start: string; end: string; type: EvType; title: string; heavy?: boolean; series?: string }
+export type EvType = 'posao' | 'ucenje' | 'trening' | 'sport' | 'utakmica' | 'obaveza' | 'osobno' | 'ostalo';
+export interface CalEvent { id?: number; date: string; start: string; end: string; type: EvType; title: string; heavy?: boolean; series?: string; note?: string }
 
 /** p = protein, f = vlakna, k = kcal, c = ugljikohidrati, m = masti (c i m opcionalni) */
 export interface MealItem { id?: string; n: string; g: number; p: number; f: number; k: number; c?: number; m?: number }

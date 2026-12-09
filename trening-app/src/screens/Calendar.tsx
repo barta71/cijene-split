@@ -1,22 +1,40 @@
 import { useState } from 'react';
-import { db, useLive, useSettings, type CalEvent, type DayType, type EvType } from '../db';
+import { TimeGrid, eventItems, type GridItem } from '../components/TimeGrid';
+import { db, useLive, useSettings, type CalEvent, type DayType, type EvType, type Meal } from '../db';
 import { TPL } from '../data/sessions';
 import { DAY_EMOJI, DAY_LABEL, plan } from '../engine/planner';
 import { adapt, estimateMin } from '../engine/build';
-import { addEvent, EV_META, fmtIv, freeSlots, suggestSlot, useCalendar, evDur } from '../engine/calendar';
-import { addDays, dayLong, fmtDate, mondayOf, today } from '../lib/util';
+import { addEventDates, EV_META, fmtIv, freeSlots, fromMin, suggestSlot, toMin, useCalendar, evDur } from '../engine/calendar';
+import { addDays, dayLong, dayShort, fmtDate, mondayOf, parse, today } from '../lib/util';
 import { exportIcs } from '../lib/backup';
 import { Chips, Sheet, Toggle, Top, toast } from '../components/ui';
 
 const TYPES = Object.keys(EV_META) as EvType[];
 const SPORTS = ['Pickleball', 'Padel', 'Nogomet', 'Trening ekipe', 'Tenis', 'Trčanje'];
 
-type Draft = Omit<CalEvent, 'id'> & { id?: number; weeks: number };
+type Rep = 'ne' | 'd7' | 'd28' | 'pp4' | 'w4' | 'w8' | 'w12';
+const REP: { v: Rep; l: string }[] = [{ v: 'ne', l: 'Ne' }, { v: 'd7', l: 'Svaki dan 1 tj.' }, { v: 'd28', l: 'Svaki dan 4 tj.' }, { v: 'pp4', l: 'Pon–Pet 4 tj.' }, { v: 'w4', l: 'Tjedno 4 tj.' }, { v: 'w8', l: 'Tjedno 8 tj.' }, { v: 'w12', l: 'Tjedno 12 tj.' }];
+const repDates = (d: string, r: Rep): string[] => {
+  if (r === 'ne') return [d];
+  if (r[0] === 'w') return Array.from({ length: +r.slice(1) }, (_, i) => addDays(d, i * 7));
+  const n = r === 'd7' ? 7 : 28;
+  const all = Array.from({ length: n }, (_, i) => addDays(d, i));
+  return r === 'pp4' ? Array.from({ length: 28 }, (_, i) => addDays(d, i)).filter((x) => { const w = parse(x).getDay(); return w >= 1 && w <= 5; }) : all;
+};
+const DUR: Record<EvType, number> = { posao: 480, ucenje: 120, trening: 60, sport: 90, utakmica: 120, obaveza: 60, osobno: 60, ostalo: 60 };
+type View = 'dan' | 'tjedan' | 'lista';
+
+type Draft = Omit<CalEvent, 'id'> & { id?: number; rep: Rep; fixed?: boolean };
 
 export function CalendarScreen() {
   const t = today();
-  const [wk, setWk] = useState(mondayOf(t));
+  const [d, setD] = useState(t);
+  const [view, setViewS] = useState<View>(() => (localStorage.getItem('calView') as View) || 'dan');
+  const setView = (v: View) => { localStorage.setItem('calView', v); setViewS(v); };
+  const wk = mondayOf(d);
+  const setWk = (w: string) => setD(w === mondayOf(t) ? t : w);
   const end = addDays(wk, 6);
+  const meals = useLive(() => db.meals.where('date').between(wk, end, true, true).toArray(), [wk], [] as Meal[]);
   const s = useSettings();
   const { ev, days, manual } = useCalendar(wk, end);
   const logs = useLive(() => db.logs.where('date').aboveOrEqual(addDays(wk, -30)).toArray(), [wk], []);
@@ -26,17 +44,39 @@ export function CalendarScreen() {
 
   const newEv = (date: string, type: EvType = 'posao') => {
     const [st, en] = type === 'posao' ? s.shiftJ : ['18:00', '19:30'];
-    setDraft({ date, start: st, end: en, type, title: type === 'posao' ? 'Jutarnja smjena' : '', weeks: 1 });
+    setDraft({ date, start: st, end: en, type, title: type === 'posao' ? 'Jutarnja smjena' : '', rep: 'ne' });
+  };
+  /** Tap na prazno mjesto u mreži: novi događaj u to vrijeme. */
+  const newAt = (date: string, min: number) => setDraft({ date, start: fromMin(min), end: fromMin(Math.min(min + 60, 1439)), type: 'obaveza', title: '', rep: 'ne', fixed: true });
+  const fabNew = () => { const n = new Date(); const m = date0 === t ? Math.min((n.getHours() + 1) * 60, 23 * 60) : 9 * 60; newAt(date0, m); };
+  const date0 = view === 'dan' ? d : (d >= wk && d <= end ? d : wk);
+  const sugFor = (date: string) => {
+    if (date < t) return null;
+    const p = plan(date, days, null, logs, s);
+    const tpl = p?.main ? TPL[p.main.key] : null;
+    if (!tpl) return null;
+    const need = estimateMin(adapt(tpl, { variant: 'full', energy: 3 }), s);
+    return { key: p!.main!.key, tpl, need, slot: suggestSlot(date, ev, s, need) };
+  };
+  const gridItems = (date: string): GridItem[] => {
+    const out = eventItems(date, ev, (e) => setDraft({ ...e, rep: 'ne' }));
+    const sg = sugFor(date);
+    if (sg?.slot) out.push({ key: 'sug', a: sg.slot[0], b: sg.slot[1], color: 'var(--acc)', dashed: true, label: <>{sg.tpl.emoji} {sg.tpl.short} <span className="tiny">prijedlog</span></>, sub: `${fmtIv(sg.slot)} · ~${sg.need} min · tapni za start`, onClick: () => { location.hash = `#/start/${sg.key}`; } });
+    for (const m of meals.filter((x) => x.date === date)) {
+      const dt = new Date(m.ts); const a = dt.getHours() * 60 + dt.getMinutes();
+      out.push({ key: `m${m.id}`, a, b: a, color: '', mini: true, label: <>🍽️{view === 'dan' ? ` ${m.note || 'obrok'} · ${Math.round(m.items.reduce((x, i) => x + i.p, 0))} g P` : ''}</>, onClick: () => { location.hash = '#/prehrana'; } });
+    }
+    return out;
   };
 
   const save = async () => {
     if (!draft) return;
-    const { id, weeks, ...e } = draft;
+    const { id, rep, fixed: _f, ...e } = draft;
     const title = e.title.trim() || EV_META[e.type].l;
     if (id) await db.events.put({ ...e, title, id });
-    else await addEvent({ ...e, title }, weeks);
+    else { const ds = repDates(e.date, rep); await addEventDates({ ...e, title }, ds); setDraft(null); toast(ds.length > 1 ? `Dodano ${ds.length}× ✅` : 'Spremljeno ✅'); return; }
     setDraft(null);
-    toast(weeks > 1 && !id ? `Dodano za ${weeks} tjedana ✅` : 'Spremljeno ✅');
+    toast('Spremljeno ✅');
   };
   const del = async (all: boolean) => {
     if (!draft?.id) return;
@@ -62,13 +102,42 @@ export function CalendarScreen() {
   return (
     <div>
       <Top title="Kalendar" back={false} right={<button className="btn sm" onClick={() => exportIcs()}>📅 iPhone</button>} />
-      <p className="small muted" style={{ marginTop: 0 }}>Upiši smjene, sport, učenje i obaveze. App iz toga zna kakav ti je dan i u slobodno vrijeme predlaže trening.</p>
-      <div className="row between" style={{ margin: '6px 0 10px' }}>
-        <button className="btn sm" onClick={() => setWk(addDays(wk, -7))}>‹</button>
-        <button className="btn ghost sm" onClick={() => setWk(mondayOf(t))}><b>{fmtDate(wk)} – {fmtDate(end)}</b>{wk === mondayOf(t) ? ' · ovaj tjedan' : ''}</button>
-        <button className="btn sm" onClick={() => setWk(addDays(wk, 7))}>›</button>
+      <div className="chips" style={{ margin: '0 0 8px' }}>
+        {([['dan', '📅 Dan'], ['tjedan', '🗓️ Tjedan'], ['lista', '📋 Lista']] as [View, string][]).map(([v, l]) => <button key={v} className={`chip ${view === v ? 'on' : ''}`} onClick={() => setView(v)}>{l}</button>)}
+      </div>
+      <div className="row between" style={{ margin: '0 0 8px' }}>
+        <button className="btn sm" onClick={() => setD(addDays(d, view === 'dan' ? -1 : -7))}>‹</button>
+        <button className="btn ghost sm" onClick={() => setD(t)}>
+          {view === 'dan' ? <b style={{ textTransform: 'capitalize' }}>{dayLong(d)} {fmtDate(d)}{d === t ? ' · danas' : ''}</b> : <><b>{fmtDate(wk)} – {fmtDate(end)}</b>{wk === mondayOf(t) ? ' · ovaj tjedan' : ''}</>}
+        </button>
+        <button className="btn sm" onClick={() => setD(addDays(d, view === 'dan' ? 1 : 7))}>›</button>
       </div>
 
+      {view === 'dan' && (
+        <>
+          <div className="row" style={{ gap: 4, marginBottom: 8 }}>
+            {list.map((x) => (
+              <button key={x} className={`chip grow ${x === d ? 'on' : ''}`} style={{ padding: '4px 0', minHeight: 44, flexDirection: 'column', display: 'flex', alignItems: 'center', fontSize: '.72rem', borderColor: x === t ? 'var(--acc)' : undefined }} onClick={() => setD(x)}>
+                <span>{dayShort(x)}</span><b style={{ fontSize: '.95rem' }}>{parse(x).getDate()}</b>
+                <span style={{ height: 6, display: 'flex', gap: 2 }}>{(ev[x] ?? []).slice(0, 3).map((e) => <i key={e.id} style={{ width: 5, height: 5, borderRadius: 3, background: EV_META[e.type].c }} />)}</span>
+              </button>
+            ))}
+          </div>
+          <div className="row between" style={{ marginBottom: 6 }}>
+            <button className="chip" style={{ padding: '3px 8px', minHeight: 28, fontSize: '.75rem' }} onClick={() => setTypeFor(d)}>{DAY_EMOJI[days[d].type]} {DAY_LABEL[days[d].type]}{manual[d] ? ' ✎' : ''}</button>
+            <span className="tiny">Tapni prazno mjesto = novo</span>
+          </div>
+          <TimeGrid dates={[d]} items={{ [d]: gridItems(d) }} today={t} hourPx={56} onTap={newAt} scrollTo={d === t ? Math.max(0, new Date().getHours() * 60 - 120) : toMin(s.wake ?? '07:00')} />
+        </>
+      )}
+
+      {view === 'tjedan' && (
+        <TimeGrid dates={list} items={Object.fromEntries(list.map((x) => [x, gridItems(x)]))} today={t} hourPx={40} onTap={newAt} scrollTo={toMin(s.wake ?? '07:00')}
+          head={(x) => <button style={{ background: 'none', border: 0, color: x === t ? 'var(--acc)' : 'var(--tx)', padding: 0, font: 'inherit' }} onClick={() => { setD(x); setView('dan'); }}><div className="tiny">{dayShort(x)}</div><b>{parse(x).getDate()}</b><div style={{ fontSize: '.7rem' }}>{DAY_EMOJI[days[x].type]}</div></button>} />
+      )}
+
+      {view === 'lista' && <>
+      <p className="small muted" style={{ marginTop: 0 }}>Upiši smjene, sport, učenje i obaveze. App iz toga zna kakav ti je dan i u slobodno vrijeme predlaže trening.</p>
       {list.map((date) => {
         const dp = days[date];
         const evs = ev[date] ?? [];
@@ -88,7 +157,7 @@ export function CalendarScreen() {
             </div>
             <div className="col" style={{ gap: 4, marginTop: 6 }}>
               {evs.map((e) => (
-                <button key={e.id} className="evrow" style={{ borderLeftColor: EV_META[e.type].c }} onClick={() => setDraft({ ...e, weeks: 1 })}>
+                <button key={e.id} className="evrow" style={{ borderLeftColor: EV_META[e.type].c }} onClick={() => setDraft({ ...e, rep: 'ne' })}>
                   <span className="tiny" style={{ width: 82, flexShrink: 0 }}>{e.start}–{e.end}</span>
                   <span>{EV_META[e.type].e} {e.title}{e.heavy ? ' · teško' : ''}</span>
                 </button>
@@ -108,7 +177,10 @@ export function CalendarScreen() {
         );
       })}
 
-      <div className="row wrap" style={{ margin: '4px 0 8px' }}>
+      </>}
+      <button className="fab" aria-label="Novi događaj" onClick={fabNew}>＋</button>
+
+      <div className="row wrap" style={{ margin: '8px 0 8px' }}>
         <button className="btn sm" onClick={copyWeek}>📋 Kopiraj tjedan → sljedeći</button>
         <button className="btn sm" onClick={() => exportIcs()}>📅 Plan treninga u iPhone kalendar</button>
       </div>
@@ -132,7 +204,7 @@ export function CalendarScreen() {
         {draft && (
           <div className="col">
             <h2 style={{ margin: 0 }}>{draft.id ? 'Uredi' : 'Novo'} · {dayLong(draft.date)} {fmtDate(draft.date)}</h2>
-            <Chips<EvType> value={draft.type} onChange={(v) => { if (v === draft.type) return; const [a, b] = v === 'posao' ? s.shiftJ : v === 'ucenje' ? ['17:00', '19:00'] : v === 'obaveza' || v === 'ostalo' ? ['12:00', '13:00'] : ['19:00', '20:30']; setDraft({ ...draft, type: v, title: v === 'posao' ? 'Jutarnja smjena' : '', start: draft.id ? draft.start : a, end: draft.id ? draft.end : b }); }} opts={TYPES.map((k) => ({ v: k, l: `${EV_META[k].e} ${EV_META[k].l}` }))} />
+            <Chips<EvType> value={draft.type} onChange={(v) => { if (v === draft.type) return; const [a, b] = v === 'posao' ? s.shiftJ : v === 'ucenje' ? ['17:00', '19:00'] : v === 'obaveza' || v === 'ostalo' || v === 'osobno' ? ['12:00', '13:00'] : ['19:00', '20:30']; const keep = draft.id || (draft.fixed && v !== 'posao'); setDraft({ ...draft, type: v, title: v === 'posao' ? 'Jutarnja smjena' : '', start: keep ? draft.start : a, end: draft.id ? draft.end : keep ? fromMin(Math.min(toMin(draft.start) + DUR[v], 1439)) : b }); }} opts={TYPES.map((k) => ({ v: k, l: `${EV_META[k].e} ${EV_META[k].l}` }))} />
             {draft.type === 'posao' && (
               <div className="chips">
                 {([['Jutarnja', s.shiftJ], ['Popodnevna', s.shiftP]] as [string, [string, string]][]).map(([l, [a, b]]) => (
@@ -149,14 +221,15 @@ export function CalendarScreen() {
               <label className="small">Od<input className="input" type="time" value={draft.start} onChange={(e) => setDraft({ ...draft, start: e.target.value })} /></label>
               <label className="small">Do<input className="input" type="time" value={draft.end} onChange={(e) => setDraft({ ...draft, end: e.target.value })} /></label>
             </div>
+            <textarea className="input" rows={2} placeholder="Bilješka (neobavezno)" value={draft.note ?? ''} onChange={(e) => setDraft({ ...draft, note: e.target.value || undefined })} />
             <div className="tiny">Trajanje {Math.floor(evDur(draft) / 60)} h {evDur(draft) % 60} min{draft.end <= draft.start ? ' · završava sljedeći dan' : ''}</div>
             {(draft.type === 'posao' || draft.type === 'sport') && (
               <Toggle on={!!draft.heavy} onChange={(v) => setDraft({ ...draft, heavy: v })} label={draft.type === 'posao' ? 'Cijelo vrijeme na nogama / teško' : 'Intenzivno'} hint="Tada app čuva noge i predlaže gornji dio ili oporavak" />
             )}
             {!draft.id && (
               <>
-                <div className="small muted">Ponavljaj svaki tjedan</div>
-                <Chips<number> value={draft.weeks} onChange={(v) => setDraft({ ...draft, weeks: v })} opts={[1, 2, 4, 8, 12].map((n) => ({ v: n, l: n === 1 ? 'Ne' : `${n} tj.` }))} />
+                <div className="small muted">Ponavljaj</div>
+                <Chips<Rep> value={draft.rep} onChange={(v) => setDraft({ ...draft, rep: v })} opts={REP} />
               </>
             )}
             <button className="btn pri big" onClick={save}>Spremi</button>

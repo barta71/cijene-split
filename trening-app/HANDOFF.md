@@ -62,6 +62,7 @@
 
 **Ekrani (`screens/`)**
 - `screens/Nutrition.tsx`: ekran Prehrana, `GeminiCard` (vrh ekrana), `PasteSheet` (textarea rezerva), `MealEditor`, `FoodPicker`, `GoalsSheet` (ima i „Kopiraj upute“), `NutritionCard` (na ekranu Danas), `FavCard` (odjeljak „💾 Spremljeni obroci“ na vrhu ekrana Prehrana, iznad GeminiCard; prikazuje i namirnice: „✓ Pojeo sam“ = jedan tap upiše obrok sada; ✏️ za brisanje). U `MealEditor` gumb „💾 Spremi u Spremljene obroke“ (pita ime).
+- `screens/Calendar.tsx` (ruta `#/raspored`): prikazi **Dan / Tjedan / Lista** (spremljeno u `localStorage.calView`). Dan i Tjedan koriste `components/TimeGrid.tsx` (mreža po satima kao Google Calendar: blokovi s preklapanjem, crvena crta „sad“, prijedlog treninga isprekidano, obroci kao 🍽️ oznake). Tap na prazno = novi događaj u to vrijeme; FAB ＋ dolje desno. Ponavljanje: svaki dan 1/4 tj., Pon–Pet 4 tj., tjedno 4/8/12 (`addEventDates` u `engine/calendar.ts`). Bilješka na događaju (`CalEvent.note`). Novi tipovi događaja: `trening`, `osobno`.
 - Ostali ekrani: Runner (timer, hr glas), Calendar, Today, Library, Media (video, anotacije, kutovi, usporedba), Stats i Settings.
 
 **Pomoćno (`lib/`)**
@@ -75,6 +76,7 @@
 - Playwright skripte s emulacijom iPhonea 13 nad `http://localhost:5173`.
 - Chromium je predinstaliran: `require('playwright')`, bez `playwright install`.
 - Prvo pokretanje: klikni „Spremi i otvori kalendar" (pričekaj ~1 s), zatim radi na `#/prehrana` itd.
+- Kalendar: stupci `data-testid="col-YYYY-MM-DD"`, klik na koordinatu = novi događaj.
 - Gemini tok: „✍️ ručno“ → `data-testid="paste-ta"` → „Učitaj obrok“ → „Spremi obrok“; ili dozvola `clipboard-read` + „Zalijepi odgovor“. Zbroj u editoru: `data-testid="meal-total"`. Spremljeni obrok: gumb `data-testid="fav-ate"`.
 
 ## Konvencije

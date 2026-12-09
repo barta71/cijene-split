@@ -4,9 +4,11 @@ import { addDays } from '../lib/util';
 export const EV_META: Record<EvType, { l: string; e: string; c: string }> = {
   posao: { l: 'Posao / smjena', e: '💼', c: '#f59e0b' },
   ucenje: { l: 'Učenje', e: '📚', c: '#60a5fa' },
+  trening: { l: 'Trening', e: '🏋️', c: '#14b8a6' },
   sport: { l: 'Sport', e: '🏓', c: '#22c55e' },
   utakmica: { l: 'Utakmica', e: '⚽', c: '#ef4444' },
   obaveza: { l: 'Obaveza', e: '📌', c: '#a78bfa' },
+  osobno: { l: 'Osobno / obitelj', e: '🏠', c: '#ec4899' },
   ostalo: { l: 'Ostalo', e: '•', c: '#94a3b8' },
 };
 
@@ -102,6 +104,12 @@ export function effectiveDays(from: string, to: string, ev: Record<string, CalEv
   const out: Record<string, DayPlan> = {};
   for (let d = from; d <= to; d = addDays(d, 1)) out[d] = deriveDay(d, ev, manual[d]);
   return out;
+}
+
+/** Dodaj isti događaj na više datuma (jedna serija). */
+export async function addEventDates(e: Omit<CalEvent, 'id'>, dates: string[]) {
+  const series = dates.length > 1 ? Math.random().toString(36).slice(2, 9) : undefined;
+  await db.events.bulkAdd(dates.map((date) => ({ ...e, date, series })));
 }
 
 export async function addEvent(e: Omit<CalEvent, 'id'>, weeks = 1) {
