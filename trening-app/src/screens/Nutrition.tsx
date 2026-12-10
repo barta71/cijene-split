@@ -340,7 +340,11 @@ function GeminiCard({ s, onPaste, onManual }: { s: Settings; onPaste: () => void
           {openBtn('btn big', undefined, '✨ Gemini ↗')}
           <button className="btn pri big" onClick={onPaste}>📥 Zalijepi odgovor</button>
         </div>
-        <button className="btn ghost sm" style={{ marginTop: 4 }} onClick={onManual}>✍️ Zalijepi ručno</button>
+        <div className="row" style={{ marginTop: 6 }}>
+          <button className="btn sm grow" data-testid="gem-copy" onClick={async () => { await copyPrompt(s); setCopied(true); }}>{copied ? '✓ Upute kopirane' : '📋 Kopiraj upute za Gemini'}</button>
+          <button className="btn ghost sm" onClick={onManual}>✍️ Ručno</button>
+        </div>
+        {copied && <div className="tiny" style={{ marginTop: 4 }}>Zalijepi u Gemini (ili u Gem „Forma“ → Upute), pa slikaj obrok.</div>}
       </div>
     );
   }
