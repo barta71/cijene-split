@@ -3,9 +3,10 @@ import { addDays } from '../lib/util';
 
 export const EV_META: Record<EvType, { l: string; e: string; c: string }> = {
   posao: { l: 'Posao / smjena', e: '💼', c: '#f59e0b' },
+  faks: { l: 'Faks', e: '🎓', c: '#eab308' },
   ucenje: { l: 'Učenje', e: '📚', c: '#60a5fa' },
   trening: { l: 'Trening', e: '🏋️', c: '#14b8a6' },
-  sport: { l: 'Sport', e: '🏓', c: '#22c55e' },
+  sport: { l: 'Termin', e: '🏓', c: '#22c55e' },
   utakmica: { l: 'Utakmica', e: '⚽', c: '#ef4444' },
   obaveza: { l: 'Obaveza', e: '📌', c: '#a78bfa' },
   osobno: { l: 'Osobno / obitelj', e: '🏠', c: '#ec4899' },
@@ -124,4 +125,12 @@ export function useCalendar(from: string, to: string) {
   const manual = Object.fromEntries(arr.map((d) => [d.date, d])) as Record<string, DayPlan>;
   const days = effectiveDays(addDays(from, -8), addDays(to, 1), ev, manual);
   return { ev, days, manual };
+}
+
+/** Popodnevna smjena u petak i subotu traje sat duže (npr. 15–01). */
+export function shiftTimes(date: string, which: 'J' | 'P', s: Settings): [string, string] {
+  if (which === 'J') return s.shiftJ;
+  const wd = new Date(`${date}T12:00`).getDay();
+  const [a, b] = s.shiftP;
+  return wd === 5 || wd === 6 ? [a, fromMin((toMin(b) + 60) % 1440)] : [a, b];
 }
