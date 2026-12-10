@@ -3,6 +3,7 @@ import { db, saveSettings, useSettings, type Settings } from '../db';
 import { backupNow, exportCsv, exportIcs, restoreBackup } from '../lib/backup';
 import { loadAudioCfg, speak, unlockAudio, beepEnd } from '../lib/audio';
 import { Stepper, Toggle, Top, toast } from '../components/ui';
+import { getTheme, setTheme } from '../lib/theme';
 
 export function SettingsScreen() {
   const s = useSettings();
@@ -20,6 +21,7 @@ export function SettingsScreen() {
     <div>
       <Top title="Postavke" />
 
+      <ThemeCard />
       <h2>🎯 Faza treninga</h2>
       <div className="card col">
         <div className="chips">
@@ -120,6 +122,15 @@ export function SettingsScreen() {
         await db.delete(); location.hash = '/'; location.reload();
       }}>🗑 Obriši sve podatke</button>
       <p className="tiny" style={{ textAlign: 'center', marginTop: 16 }}>Forma v1 · sve lokalno na uređaju · ne zamjenjuje liječnika/fizioterapeuta</p>
+    </div>
+  );
+}
+
+function ThemeCard() {
+  const [t, setT] = useState(getTheme());
+  return (
+    <div className="card">
+      <Toggle on={t === 'light'} onChange={(v) => { const n = v ? 'light' : 'dark'; setTheme(n); setT(n); }} label="☀️ Svijetla tema" hint="Isključeno = tamna tema" />
     </div>
   );
 }

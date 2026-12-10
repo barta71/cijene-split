@@ -304,7 +304,7 @@ function GoalsSheet({ open, onClose, s }: { open: boolean; onClose: () => void; 
           <div className="chips" style={{ marginTop: 6 }}>
             {FOODS.filter((f) => f.c === c).map((f) => {
               const no = s.dislikes.includes(f.id);
-              return <button key={f.id} className={`chip ${no ? 'on' : ''}`} style={no ? { background: '#5b2020', borderColor: '#7f1d1d' } : {}} onClick={() => up({ dislikes: no ? s.dislikes.filter((x) => x !== f.id) : [...s.dislikes, f.id] })}>{no ? '🚫 ' : ''}{f.n}</button>;
+              return <button key={f.id} className={`chip ${no ? 'on' : ''}`} style={no ? { background: 'var(--bad-soft)', borderColor: 'var(--bad)', color: 'var(--bad)' } : {}} onClick={() => up({ dislikes: no ? s.dislikes.filter((x) => x !== f.id) : [...s.dislikes, f.id] })}>{no ? '🚫 ' : ''}{f.n}</button>;
             })}
           </div>
         </details>

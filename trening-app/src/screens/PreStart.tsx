@@ -47,7 +47,7 @@ export function PreStart({ tplKey }: { tplKey: string }) {
       </div>
       <div className="grid3">
         {(['full', 'short', 'min'] as Variant[]).map((v) => (
-          <button key={v} className={`card ${variant === v ? 'hero' : ''}`} style={{ margin: 0, textAlign: 'center', cursor: 'pointer', borderColor: variant === v ? 'var(--acc)' : undefined }} onClick={() => setPicked(v)}>
+          <button key={v} className={`card ${variant === v ? (v === 'full' ? 'hero' : 'amber-on') : ''}`} style={{ margin: 0, textAlign: 'center', cursor: 'pointer', borderColor: variant === v && v === 'full' ? 'var(--acc)' : undefined }} onClick={() => setPicked(v)}>
             <div style={{ fontWeight: 700 }}>{VARIANT_LABEL[v]}</div>
             <div className="kpi" style={{ fontSize: '1.4rem' }}>{mins[v]}′</div>
             {v === auto && time !== null && <div className="tiny" style={{ color: 'var(--acc)' }}>preporučeno</div>}

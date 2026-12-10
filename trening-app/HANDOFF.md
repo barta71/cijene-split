@@ -87,7 +87,13 @@
 - Nakon promjene: `npm run build` (osvježava `docs/`), commit, `git push -u origin claude/training-mobility-image-app-of4bd3`.
 - Korisniku na kraju reci: „zatvori i ponovno otvori app (nekad 2×)".
 
+## Tema / boje
+- Sve boje su CSS varijable u `src/styles.css` (`:root` = tamna, `:root[data-theme="light"]` = svijetla). Nove boje dodaj kao varijablu, ne hardkodiraj.
+- Akcent `--acc` (#2DD4BF, tekst na njemu `--acc-ink`); amber `--warn` za PAILs/RAILs, mobilnost/reset i kratki/minimalni mod (`.card.amber-on`, `.badge.warn`, `.btn.amber`). `--vio` je alias na amber. Tinte: `--acc2/--acc-soft/--acc-line`, `--warn-soft/-line`, `--bad-soft/-line` (color-mix). Bez gradijenata.
+- Prekidač „☀️ Svijetla tema“ u Postavkama; `lib/theme.ts` (localStorage `theme`, `applyTheme()` u `main.tsx` mijenja i meta theme-color).
+
 ## Stanje (zadnja sesija)
+- Nova paleta (tamna + svijetla tema) primijenjena.
 - Napravljeno: Spremljeni obroci, datum obroka, kalendar Dan/Tjedan/Lista (TimeGrid), Sheet preko portala (iOS tapovi), Ciljevi + „Spreman za bench“, slagač treninga + Gemini za trening.
 - Otvoreno: korisnik je poslao sliku iOS biranja vremena u obroku bez opisa problema. Ako se javi, pitaj što točno ne radi.
 - Korisnik često vidi staru verziju (PWA cache). Uvijek mu reci da zatvori i ponovno otvori app 2–3×.

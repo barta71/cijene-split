@@ -250,7 +250,7 @@ function TimedView({ r, step, said, onDone, onSkip, update }: { r: R; step: Extr
       if (left <= 0) once('end', () => { beepEnd(); vibrate([80, 60, 80]); setTimeout(() => onDone(step.log ? { exId: step.exId, set: step.set, side: step.side, sec: step.sec, variant: step.variant } : null), 350); });
     }
   }
-  const col = step.phase === 'PAILs' ? 'var(--warn)' : step.phase === 'RAILs' ? 'var(--vio)' : 'var(--acc)';
+  const col = step.phase === 'PAILs' ? 'var(--warn)' : step.phase === 'RAILs' ? 'var(--warn)' : 'var(--acc)';
   return (
     <>
       <ExHeader exId={step.exId} side={step.side} set={step.set} sets={step.phase ? 1 : step.sets} variant={step.variant} />

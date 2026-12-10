@@ -4,8 +4,8 @@ import { db, useLive, type SessionLog } from '../db';
 import { addDays, fmtDate, mondayOf, today, mmss } from '../lib/util';
 import { Top, toast } from '../components/ui';
 
-const C1 = '#0d9488'; // snaga (validirano za tamnu podlogu)
-const C2 = '#8b5cf6'; // reseti/mobilnost
+const C1 = 'var(--acc)'; // snaga
+const C2 = 'var(--warn)'; // reseti/mobilnost
 
 type Pt = { x: string; v: number | null; tip: string };
 
