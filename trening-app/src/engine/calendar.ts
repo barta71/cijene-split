@@ -2,15 +2,15 @@ import { db, useLive, type CalEvent, type DayPlan, type DayType, type EvType, ty
 import { addDays } from '../lib/util';
 
 export const EV_META: Record<EvType, { l: string; e: string; c: string }> = {
-  posao: { l: 'Posao / smjena', e: '💼', c: '#E4E4E7' },
-  faks: { l: 'Faks', e: '🎓', c: '#A1A1AA' },
-  ucenje: { l: 'Učenje', e: '📚', c: '#71717A' },
-  trening: { l: 'Trening', e: '🏋️', c: '#FAFAFA' },
-  sport: { l: 'Termin', e: '🏓', c: '#D4D4D8' },
-  utakmica: { l: 'Utakmica', e: '⚽', c: '#FFFFFF' },
-  obaveza: { l: 'Obaveza', e: '📌', c: '#8E8E98' },
-  osobno: { l: 'Osobno / obitelj', e: '🏠', c: '#A1A1AA' },
-  ostalo: { l: 'Ostalo', e: '•', c: '#71717A' },
+  posao: { l: 'Posao / smjena', e: '💼', c: '#f59e0b' },
+  faks: { l: 'Faks', e: '🎓', c: '#eab308' },
+  ucenje: { l: 'Učenje', e: '📚', c: '#60a5fa' },
+  trening: { l: 'Trening', e: '🏋️', c: '#14b8a6' },
+  sport: { l: 'Termin', e: '🏓', c: '#22c55e' },
+  utakmica: { l: 'Utakmica', e: '⚽', c: '#ef4444' },
+  obaveza: { l: 'Obaveza', e: '📌', c: '#a78bfa' },
+  osobno: { l: 'Osobno / obitelj', e: '🏠', c: '#ec4899' },
+  ostalo: { l: 'Ostalo', e: '•', c: '#94a3b8' },
 };
 
 export const toMin = (hm: string) => { const [h, m] = hm.split(':').map(Number); return h * 60 + (m || 0); };

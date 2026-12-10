@@ -93,15 +93,12 @@
 - Nakon promjene: `npm run build` (osvježava `docs/`), commit, `git push -u origin claude/training-mobility-image-app-of4bd3`.
 - Korisniku na kraju reci: „zatvori i ponovno otvori app (nekad 2×)".
 
-## Tema / boje (monokrom, Dime-stil)
-- Tamna tema: pozadina #050505, kartice #111112/#141416, obrub #222225, tekst #F5F5F5 / #8A8A90 / #6E6E75. Glavni gumb `.btn.pri` i `.chip.on` bijeli (#FFF) s crnim tekstom; ostali gumbi/chipovi prozirni s tankim obrubom. Oblici kao Dime: zaobljeni font (ui-rounded), kartice bez obruba radijusa 24 px, gumbi i chipovi su kapsule, sheet s ručkicom, donja navigacija je plutajuća kapsula, krupni naslovi. Sve je u bloku „Dime-stil“ na dnu `styles.css` (`:root:not([data-theme="light"])`), tabbar proziran s blurom, progress 4 px.
-- Sve boje su CSS varijable u `src/styles.css` (`:root` = tamna crno-siva, `:root[data-theme="light"]` = svijetla siva). Bez zelene/plave/žute; ne hardkodiraj boje.
-- Primarni akcent `--acc` #F4F4F5 s tekstom `--acc-ink` #09090B (glavni gumbi, odabrani chip, aktivni tab). Sekundarni `--sec/--sec-tx/--sec-line` (#2E2E36/#E4E4E7/#3F3F48): PAILs/RAILs, reset, kratki mod (`.card.amber-on`, `.badge.warn`, `.btn.sec`). `--warn/--ok/--bad/--vio` su sad sivi aliasi.
-- Emoji su sivi preko `filter: grayscale(1)` na `.card, .btn, .chip, h1–h3, .tabbar .ic…` (iznimka: kartice s video/canvas/img). Boje kalendara u `EV_META` su nijanse sive (hex, jer TimeGrid dodaje `33` alfu).
-- Prekidač „☀️ Svijetla tema“ u Postavkama; `lib/theme.ts` (localStorage `theme`).
+## Tema / boje (tirkiz/amber — VRIJEDI, korisnik izričito odabrao)
+- Boje: `:root` u `src/styles.css` (tamna: #0E1116 / #171B22 / #1E242E / #2A313D, tekst #F3F6FA / #9AA4B2, akcent `--acc` #2DD4BF s `--acc-ink` #06201D, amber `--warn` #F59E0B za PAILs/RAILs, reset/mobilnost, kratki/min mod). Svijetla tema `:root[data-theme="light"]` (#F8FAFC / #FFFFFF / #0F172A / #0D9488), prekidač u Postavkama, `lib/theme.ts`.
+- Monokrom (crno-siva) i sivi emoji filter su UKLONJENI. Boje kalendara `EV_META` su opet šarene. Ne mijenjaj paletu bez izričitog zahtjeva.
 
 ## Dizajn-sustav „Dime OLED“ (najnovije, vrijedi iznad gornjeg)
-- Na dnu `styles.css` blok „Dime OLED dizajn-sustav“: novi tokeni (`--bg-card, --border, --text-1`…) su aliasi na STARE boje (`--bg2, --line, --tx`…) iz vrha datoteke. Korisnik je tražio da boje ostanu kao prije (#050505 itd.); mijenjani su samo oblici.
+- Na dnu `styles.css` blok „Dime OLED dizajn-sustav“: novi tokeni (`--bg-card, --border, --text-1`…) su aliasi na boje (`--bg2, --line, --tx`…) iz vrha datoteke; oblici Dime ostaju, boje su tirkiz/amber.
 - Komponente po specifikaciji: kartice s obrubom 18 px, hero 20 px, gumbi 12 px (pri 14, big 16, sm kapsula), chip 32 px, badge 6 px, input 46 px, progress 6 px.
 - Tabbar je usidren (docked, 54 px, blur), samo ikone + točkica ispod aktivnog; natpisi skriveni (`font-size:0`), ostali kao `aria-label`. Toast je sad gore.
 
