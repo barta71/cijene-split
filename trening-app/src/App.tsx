@@ -13,6 +13,9 @@ import { MediaScreen, MediaView, Compare } from './screens/Media';
 import { SettingsScreen } from './screens/Settings';
 import { Welcome } from './screens/Welcome';
 import { NutritionScreen } from './screens/Nutrition';
+import { GoalsScreen } from './screens/Goals';
+import { BuilderScreen } from './screens/Builder';
+import { loadCustom } from './lib/custom';
 
 const TABS = [
   { p: '/', ic: '🏠', l: 'Danas' },
@@ -26,7 +29,7 @@ const TABS = [
 export function App() {
   const h = useHash();
   const [ready, setReady] = useState<null | boolean>(null);
-  useEffect(() => { getSettings().then((s) => setReady(s.onboarded)); }, [h]);
+  useEffect(() => { Promise.all([getSettings(), loadCustom()]).then(([s]) => setReady(s.onboarded)); }, [h]);
   useEffect(() => { db.open().catch((e) => alert('Baza se ne može otvoriti: ' + e)); }, []);
   if (ready === null) return null;
   if (!ready && !h.startsWith('/postavke')) return <div className="shell"><main className="scroller"><div className="app"><Welcome onDone={() => setReady(true)} /></div></main></div>;
@@ -46,6 +49,8 @@ export function App() {
     case 'snimke': page = <MediaScreen preEx={b} />; break;
     case 'snimka': page = <MediaView id={Number(b)} />; break;
     case 'usporedi': page = <Compare a={Number(b)} b={Number(c)} />; break;
+    case 'ciljevi': page = <GoalsScreen />; break;
+    case 'slozi': page = <BuilderScreen key={b ?? ''} editKey={b} />; break;
     case 'prehrana': page = <NutritionScreen />; break;
     case 'postavke': page = <SettingsScreen />; break;
     default: page = <Today />;

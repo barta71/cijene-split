@@ -111,7 +111,7 @@ export function Stats() {
 
   return (
     <div>
-      <Top title="Napredak" back={false} />
+      <Top title="Napredak" back={false} right={<a className="btn sm" href="#/ciljevi">🎯 Ciljevi</a>} />
       <div className="grid3">
         <div className="card" style={{ margin: 0, textAlign: 'center' }}><div className="kpi">{streak}🔥</div><div className="tiny">dana zaredom</div></div>
         <div className="card" style={{ margin: 0, textAlign: 'center' }}><div className="kpi">{weekS}</div><div className="tiny">snaga ovaj tj.</div></div>

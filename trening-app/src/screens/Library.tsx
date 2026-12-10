@@ -15,6 +15,10 @@ export function Library() {
   return (
     <div>
       <Top title="Vježbe" back={false} right={<a className="btn sm" href="#/salabahter/t/A">🖨️</a>} />
+      <div className="grid2" style={{ marginBottom: 8 }}>
+        <a className="btn pri" href="#/slozi">🛠️ Složi trening</a>
+        <a className="btn" href="#/ciljevi">🎯 Ciljevi</a>
+      </div>
       <input className="input" placeholder="🔎 Traži (npr. kuk, vrat, girja…)" value={q} onChange={(e) => setQ(e.target.value)} />
       <div style={{ margin: '8px 0' }}>
         <Chips<Cat | 'sve'> scroll value={cat} onChange={setCat} opts={[{ v: 'sve', l: 'Sve' }, ...(Object.keys(CAT_LABEL) as Cat[]).map((c) => ({ v: c, l: CAT_LABEL[c] }))]} />

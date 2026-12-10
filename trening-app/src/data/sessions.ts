@@ -32,7 +32,7 @@ const WARM: Item[] = [
   { ex: 'glute_bridge', role: 'warm', reps: [10, 10] },
 ];
 
-const BW_WARM: Item[] = [
+export const BW_WARM: Item[] = [
   { ex: 'breath_90_90', role: 'warm', sec: 45 },
   { ex: 'cat_cow', role: 'warm', reps: [6, 6] },
   { ex: 'hip_cars', role: 'warm', reps: [2, 2] },

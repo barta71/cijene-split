@@ -158,3 +158,4 @@ ol.steps { margin: 6px 0; padding-left: 22px; } ol.steps li { margin: 4px 0; }
 .tg-now { position: absolute; left: 0; right: 0; height: 2px; background: var(--bad); z-index: 3; pointer-events: none; }
 .tg-now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
 .fab { position: fixed; right: 16px; bottom: calc(80px + var(--safe-b)); width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--acc); color: #04201c; font-size: 1.8rem; font-weight: 700; box-shadow: 0 6px 18px rgba(0,0,0,.4); z-index: 30; }
+.fig.xs { width: 54px; height: 54px; flex: none; border-radius: 8px; }

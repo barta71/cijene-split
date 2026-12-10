@@ -79,7 +79,7 @@ function toItem(o: Record<string, unknown>): MealItem | null {
 }
 
 /** Pokušaj JSON.parse, pa s popravcima (pametni navodnici, zarezi na kraju, ključevi bez navodnika). */
-function tryJson(s: string): unknown {
+export function tryJson(s: string): unknown {
   const fixes = [
     (x: string) => x,
     (x: string) => x.replace(/,\s*([}\]])/g, '$1'),
@@ -90,7 +90,7 @@ function tryJson(s: string): unknown {
 }
 
 /** Svi kandidati za JSON: sadržaj ``` blokova i tekst od prve { ili [ do zadnje } ili ]. */
-function jsonCandidates(t: string): string[] {
+export function jsonCandidates(t: string): string[] {
   const out: string[] = [];
   for (const m of t.matchAll(/```[a-zA-Z]*\s*([\s\S]*?)```/g)) out.push(m[1].trim());
   const a = t.indexOf('{'), b = t.lastIndexOf('}');
