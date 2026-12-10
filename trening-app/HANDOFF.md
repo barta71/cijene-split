@@ -155,3 +155,7 @@
 ## 2026-12-10 (6): točno 4 dijela za sve treninge
 - Korisnik želi SAMO: 1 Zagrijavanje · 2 Mobilnost kukova · 3 Glavni · 4 Istezanje (tim redom). Opća mobilnost (`m`) se više ne nudi u UI (`getSecs`/AddOns je gase); ključevi s `m` i dalje rade zbog kompatibilnosti.
 - Šalabahter za sve ADDON_BASES prikazuje 4 numerirana dijela (✓/○ prema odabiru): sklopivo zagrijavanje, `SecList` mobilnost kukova, „3. Glavni trening“ + kartice, `SecList` istezanje (testid `cs-z/k/g/s`).
+
+## 2026-12-10 (7): Upute na početku treninga
+- `data/guides.ts`: `GUIDE[base] = {kako, opt, fokus}` za svih 14 baza (Hibrid, Krugovi, S opremom). `components/Guide.tsx` prikazuje karticu „📌 Kako se radi ovaj trening“ (fokus podebljan) na PreStart i u Šalabahteru (`data-testid="guide"`).
+- Deploy: korisnik je odobrio slanje na `claude/training-mobility-image-app-of4bd3`; radna grana sesije je `claude/bold-cray-37jzyy`.

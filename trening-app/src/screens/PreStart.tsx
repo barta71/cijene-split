@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Guide } from '../components/Guide';
 import { Figure } from '../anim/figure';
 import { EX } from '../data/exercises';
 import { TPL } from '../data/sessions';
@@ -37,6 +38,7 @@ export function PreStart({ tplKey }: { tplKey: string }) {
     <div>
       <Top title={`${t.emoji} ${t.short}`} />
       <p className="muted small">{t.desc}</p>
+      <Guide tplKey={t.key} />
       <div className="card">
         <h3>⏱️ Koliko imaš vremena?</h3>
         <div className="chips">

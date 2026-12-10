@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Guide } from '../components/Guide';
 import { Figure } from '../anim/figure';
 import { EX, type Exercise } from '../data/exercises';
 import { ADDON_BASES, HIP_MOB, quickFor, rotationFor, splitAddon, STRETCH_FOR, TEMPLATES, TPL, upperFor, type Item } from '../data/sessions';
@@ -84,6 +85,7 @@ function PlanCheat({ id }: { id: string }) {
         <div className="plan-head">
           <h1>{t.title}</h1>
           <p className="muted small">{t.desc}</p>
+          <Guide tplKey={id} />
           <div className="row wrap" style={{ gap: 6 }}><span className="badge acc">~{min} min</span>{MAIN3.includes(id) && <span className="badge">RIR 0–1 · do tehničkog otkaza</span>}</div>
         </div>
 
