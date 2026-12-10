@@ -73,6 +73,7 @@ export function Today() {
         <a className="soft row" href="#/run" style={{ textDecoration: 'none', color: 'var(--tx)' }}>
           <div className="grow small"><b>Nedovršeno:</b> {r.title} <span className="muted">· korak {r.i + 1}/{r.steps.length}</span></div>
           <span className="tiny" style={{ color: 'var(--acc)' }}>Nastavi ›</span>
+          <button className="btn ghost sm" data-testid="runner-discard" aria-label="Izbriši nedovršeni trening" onClick={async (e) => { e.preventDefault(); if (confirm('Izbrisati nedovršeni trening? Ništa se neće spremiti.')) { await db.kv.delete('runner'); toast('Trening obrisan'); } }}>🗑</button>
         </a>
       )}
 

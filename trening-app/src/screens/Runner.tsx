@@ -20,6 +20,8 @@ export function Runner() {
   const [r, setR] = useState<R | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [, force] = useState(0);
+  const [quit, setQuit] = useState(false);
+  const [sure, setSure] = useState(false);
   const said = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -70,7 +72,7 @@ export function Runner() {
     <div className="runner" onClick={unlockAudio}>
       <div className="inner">
         <div className="row between">
-          <button className="btn ghost sm" onClick={exit}>✕ Pauza</button>
+          <button className="btn ghost sm" data-testid="run-exit" onClick={() => { setSure(false); setQuit(true); }}>✕ Izlaz</button>
           <div className="tiny">{r.i + 1}/{total} · {mmss(elapsed)}</div>
           <button className="btn ghost sm" onClick={() => save({ ...r, i: Math.max(0, r.i - 1), endAt: null, pausedLeft: null })} disabled={r.i === 0}>↶</button>
         </div>
@@ -79,6 +81,16 @@ export function Runner() {
         {step.k === 'timed' && <TimedView key={r.i} r={r} step={step} said={said.current} onDone={(log) => advance(false, log ? { sets: [...r.sets, log] } : {})} onSkip={() => advance(true)} update={update} />}
         {step.k === 'rest' && <RestView key={r.i} r={r} step={step} said={said.current} onDone={() => advance(false)} update={update} />}
       </div>
+      <Sheet open={quit} onClose={() => setQuit(false)}>
+        <h3 style={{ marginTop: 0 }}>Izlaz iz treninga</h3>
+        <button className="btn" style={{ width: '100%' }} data-testid="run-later" onClick={exit}>⏸ Nastavi kasnije</button>
+        <button className="btn" style={{ width: '100%', marginTop: 8 }} data-testid="run-finish" onClick={() => { setQuit(false); save({ ...r, i: r.steps.length }); }}>🏁 Završi i spremi ono što sam odradio</button>
+        <button className="btn danger" style={{ width: '100%', marginTop: 8 }} data-testid="run-discard" onClick={() => {
+          if (!sure) { setSure(true); return; }
+          setAwake(false); save(null); toast('Trening obrisan — kao da nisi trenirao'); go('/');
+        }}>{sure ? '⚠️ Sigurno? Tapni opet za brisanje' : '🗑 Izbriši — kao da nisam trenirao'}</button>
+        <p className="tiny" style={{ margin: '8px 2px 0' }}>Brisanje ne sprema ništa: ni serije, ni napredak, ni trening u rotaciji.</p>
+      </Sheet>
     </div>
   );
 }

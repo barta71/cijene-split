@@ -159,3 +159,7 @@
 ## 2026-12-10 (7): Upute na početku treninga
 - `data/guides.ts`: `GUIDE[base] = {kako, opt, fokus}` za svih 14 baza (Hibrid, Krugovi, S opremom). `components/Guide.tsx` prikazuje karticu „📌 Kako se radi ovaj trening“ (fokus podebljan) na PreStart i u Šalabahteru (`data-testid="guide"`).
 - Deploy: korisnik je odobrio slanje na `claude/training-mobility-image-app-of4bd3`; radna grana sesije je `claude/bold-cray-37jzyy`.
+
+## 2026-12-10 (8): Izlaz / brisanje treninga
+- Runner: „✕ Izlaz“ otvara Sheet: ⏸ Nastavi kasnije · 🏁 Završi i spremi · 🗑 Izbriši (2 tapa; briše kv `runner`, ništa ne sprema). Testid `run-exit/run-later/run-finish/run-discard`.
+- Danas: na kartici „Nedovršeno“ gumb 🗑 (`runner-discard`, confirm) briše nedovršeni trening.
