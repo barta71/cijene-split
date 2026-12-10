@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TimeGrid, eventItems, type GridItem } from '../components/TimeGrid';
+import { DayTodos, TodoBoard } from '../components/Todos';
 import { db, useLive, useSettings, type CalEvent, type DayType, type EvType, type Meal } from '../db';
 import { TPL } from '../data/sessions';
 import { DAY_EMOJI, DAY_LABEL, plan } from '../engine/planner';
@@ -23,7 +24,7 @@ const repDates = (d: string, r: Rep): string[] => {
   return r === 'pp4' ? Array.from({ length: 28 }, (_, i) => addDays(d, i)).filter((x) => { const w = parse(x).getDay(); return w >= 1 && w <= 5; }) : all;
 };
 const DUR: Record<EvType, number> = { faks: 180, posao: 480, ucenje: 120, trening: 60, sport: 90, utakmica: 120, obaveza: 60, osobno: 60, ostalo: 60 };
-type View = 'dan' | 'tjedan' | 'lista';
+type View = 'dan' | 'tjedan' | 'lista' | 'zadaci';
 
 type Draft = Omit<CalEvent, 'id'> & { id?: number; rep: Rep; fixed?: boolean };
 
@@ -111,15 +112,16 @@ export function CalendarScreen() {
     <div>
       <Top title="Kalendar" back="/" right={<button className="btn sm" onClick={() => exportIcs()}>📅 iPhone</button>} />
       <div className="chips" style={{ margin: '0 0 8px' }}>
-        {([['dan', '📅 Dan'], ['tjedan', '🗓️ Tjedan'], ['lista', '📋 Lista']] as [View, string][]).map(([v, l]) => <button key={v} className={`chip ${view === v ? 'on' : ''}`} onClick={() => setView(v)}>{l}</button>)}
+        {([['dan', '📅 Dan'], ['tjedan', '🗓️ Tjedan'], ['lista', '📋 Lista'], ['zadaci', '✓ Zadaci']] as [View, string][]).map(([v, l]) => <button key={v} className={`chip ${view === v ? 'on' : ''}`} onClick={() => setView(v)}>{l}</button>)}
       </div>
-      <div className="row between" style={{ margin: '0 0 8px' }}>
+      {view === 'zadaci' && <TodoBoard />}
+      {view !== 'zadaci' && <div className="row between" style={{ margin: '0 0 8px' }}>
         <button className="btn sm" onClick={() => setD(addDays(d, view === 'dan' ? -1 : -7))}>‹</button>
         <button className="btn ghost sm" onClick={() => setD(t)}>
           {view === 'dan' ? <b style={{ textTransform: 'capitalize' }}>{dayLong(d)} {fmtDate(d)}{d === t ? ' · danas' : ''}</b> : <><b>{fmtDate(wk)} – {fmtDate(end)}</b>{wk === mondayOf(t) ? ' · ovaj tjedan' : ''}</>}
         </button>
         <button className="btn sm" onClick={() => setD(addDays(d, view === 'dan' ? 1 : 7))}>›</button>
-      </div>
+      </div>}
 
       {view === 'dan' && (
         <>
@@ -135,6 +137,7 @@ export function CalendarScreen() {
             <button className="chip" style={{ padding: '3px 8px', minHeight: 28, fontSize: '.75rem' }} onClick={() => setTypeFor(d)}>{DAY_EMOJI[days[d].type]} {DAY_LABEL[days[d].type]}{manual[d] ? ' ✎' : ''}</button>
             <span className="tiny">Tapni prazno mjesto = novo</span>
           </div>
+          <DayTodos d={d} />
           <TimeGrid dates={[d]} items={{ [d]: gridItems(d) }} today={t} hourPx={56} onTap={newAt} scrollTo={d === t ? Math.max(0, new Date().getHours() * 60 - 120) : toMin(s.wake ?? '07:00')} />
         </>
       )}
@@ -186,7 +189,7 @@ export function CalendarScreen() {
       })}
 
       </>}
-      {createPortal(<button className="fab" aria-label="Novi događaj" onClick={fabNew}>＋</button>, document.body)}
+      {view !== 'zadaci' && createPortal(<button className="fab" aria-label="Novi događaj" onClick={fabNew}>＋</button>, document.body)}
 
       <div className="row wrap" style={{ margin: '8px 0 8px' }}>
         <button className="btn sm" onClick={copyWeek}>📋 Kopiraj tjedan</button>

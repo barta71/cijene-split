@@ -10,6 +10,7 @@ import { fastStatus, sumMeals, targets } from '../engine/nutrition';
 import { go, toast } from '../components/ui';
 import { AddOns, withAddons } from '../components/AddOns';
 import { NeedCard } from '../components/NutriToday';
+import { DayTodos } from '../components/Todos';
 
 export function useDays(from: string, to: string) {
   const arr = useLive(() => db.days.where('date').between(from, to, true, true).toArray(), [from, to], [] as DayPlan[]);
@@ -70,6 +71,7 @@ export function Today() {
       <ContextPill d={d} type={days[d]?.type ?? 'slobodan'} shift={days[d]?.shift ?? null} />
       <MacroBar d={d} />
       <NeedCard d={d} />
+      <DayTodos d={d} compact />
 
       {r && (
         <a className="soft row" href="#/run" style={{ textDecoration: 'none', color: 'var(--tx)' }}>

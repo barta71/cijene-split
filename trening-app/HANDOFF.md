@@ -117,3 +117,7 @@ Važni kv ključevi: `settings` (migracije preko `sv`, sada 5), `runner`, `fail`
 - `plannedTrain(date, ev)` u engine/calendar.ts; `suggestSlot` ga vraća prvog, pa Danas, Lista i .ics koriste korisnikovo vrijeme. Kad postoji trening-događaj, prijedlog se ne crta.
 - Odrađeni treninzi (`logs`) se crtaju u mreži kao sivi blok „✓ <naziv>“ (kraj = `ts`, trajanje = `durationSec`). Minimalna visina bloka 24 px.
 - 2026-12-10 (11): `.shell` je `position: fixed; inset: 0` — iOS PWA je ostavljao prazninu ispod tab bara (100% visine ne doseže dno u standalone modu).
+
+## 2026-12-10 (12): Zadaci (to-do) u kalendaru
+- `lib/todo.ts`: zadaci u kv `todos` (ulazi u backup, bez promjene sheme): `{id, title, note, date, time, rep, done: datumi, until}`; `rep` = ne · dan · radni (Pon–Pet) · tjedan · dvatj · mjesec · god. `occursOn`, `todosOn`, `overdue` (jednokratni neodrađeni iz prošlosti), `toggleTodo(id, date)` (ponavljajući se kvače po danu), `stopTodo` (završi ponavljanje od danas, povijest ostaje).
+- `components/Todos.tsx`: `TodoBoard` (4. prikaz kalendara „✓ Zadaci“: Kasni, Danas, Sutra, idućih 6 dana bez dnevnih, Ponavljajući), `DayTodos` (u dnevnom prikazu ispod tipa dana; na Danas `compact` = samo ako ima zadataka), `TodoSheet` (naziv, datum, vrijeme, ponavljanje, bilješka, Završi ponavljanje, Obriši). Testid `todo`, `todo-check`, `todo-add`, `todo-title`, `todo-save`.
