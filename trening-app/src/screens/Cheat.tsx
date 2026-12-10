@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Figure } from '../anim/figure';
 import { EX, type Exercise } from '../data/exercises';
-import { quickFor, rotationFor, TEMPLATES, TPL, upperFor, type Item } from '../data/sessions';
+import { ADDON_BASES, HIP_MOB, quickFor, rotationFor, splitAddon, STRETCH_FOR, TEMPLATES, TPL, upperFor, type Item } from '../data/sessions';
 import { Top, go, toast } from '../components/ui';
 import { db, useLive, useSettings, type ExState } from '../db';
 import { LEVELS, badge, hasLadder, levelText, levelUp, setLevel, shiftVariant } from '../lib/ladder';
@@ -62,6 +62,8 @@ function PlanCheat({ id }: { id: string }) {
   if (!t) return null;
   localStorage.setItem('cheatTpl', id);
   const warm = t.items.filter((x) => x.role === 'warm');
+  const hasSecs = ADDON_BASES.includes(id);
+  const secs = splitAddon(runKey);
   const work = t.items.filter((x) => x.role !== 'warm').map((x) => (x.g ? { ...x, sets: t.items.find((y) => y.g === x.g && y.rounds)?.rounds ?? 1 } : x));
   const warmMin = Math.max(1, Math.round(warm.reduce((a, it) => a + (it.sec ?? (it.reps?.[1] ?? 6) * (EX[it.ex]?.perSide ? 12 : 6)), 0) / 60));
   const min = estimateMin(adapt(TPL[runKey] ?? t, { variant: 'full', energy: 3 }), s);
@@ -86,8 +88,8 @@ function PlanCheat({ id }: { id: string }) {
         </div>
 
         {warm.length > 0 && (
-          <details className="acc-block">
-            <summary><span>Zagrijavanje ({warmMin <= 4 ? 4 : warmMin} min)</span><span className="tiny">{warm.length} vježbe</span></summary>
+          <details className="acc-block" data-testid="cs-z">
+            <summary><span>{hasSecs ? `${secs.z ? '✓' : '○'} 1. ` : ''}Zagrijavanje ({warmMin <= 4 ? 4 : warmMin} min)</span><span className="tiny">{warm.length} vježbe</span></summary>
             <div className="warm-list">
               {warm.map((it, i) => { const e = EX[it.ex]; return (
                 <a key={i} className="warm-row" href={`#/vjezba/${it.ex}`}>
@@ -100,7 +102,10 @@ function PlanCheat({ id }: { id: string }) {
           </details>
         )}
 
+        {hasSecs && <SecList id="cs-k" title={`${secs.k ? '✓' : '○'} 2. Mobilnost kukova`} items={HIP_MOB} note="Iza zagrijavanja, prije glavnog dijela — svi smjerovi kuka." />}
+        {hasSecs && <div className="eyebrow" style={{ margin: '14px 2px 6px' }} data-testid="cs-g">{secs.g ? '✓' : '○'} 3. Glavni trening</div>}
         {work.map((it, i) => <WorkCard key={it.ex + i} it={it} n={i + 1} st={stm[it.ex]} />)}
+        {hasSecs && <SecList id="cs-s" title={`${secs.s ? '✓' : '○'} 4. Istezanje`} items={STRETCH_FOR[id].items} note={`Ciljano za ovaj trening: ${STRETCH_FOR[id].what}.`} />}
 
         {MAIN3.includes(id) && <Ladder />}
         {GROUPS[0].keys.includes(id) && <Why />}
@@ -204,6 +209,25 @@ function Why() {
         <p style={{ margin: 0 }}><b>Rješenje:</b> svaki trening ima malo nogu i malo gornjeg dijela, 1–2 radne serije do otkaza. Tijelo dobiva podražaj često, a oporavak stigne između utakmica.</p>
         <p style={{ margin: 0 }}><b>Tjedan:</b> slobodni dani idu po redu A → B → Gornji AB. Na radni dan app predlaže <b>Brzi AB • 25 min</b>. Kad su noge „beton“ od smjene ili nogometa, odradi <b>Gornji AB</b> (gornji dio + core).</p>
         <p className="tiny" style={{ margin: 0 }}>C5–C6: nema potisaka iznad glave, ništa na ramenima ni vratu, nema aksijalne kompresije.</p>
+      </div>
+    </details>
+  );
+}
+
+/** Sklopivi popis vježbi jednog dijela treninga (mobilnost kukova, istezanje). */
+function SecList({ id, title, items, note }: { id: string; title: string; items: Item[]; note: string }) {
+  const s = useSettings();
+  return (
+    <details className="acc-block" data-testid={id}>
+      <summary><span>{title} (~{estimateMin(items, s)} min)</span><span className="tiny">{items.length} vježbi</span></summary>
+      <div className="warm-list">
+        {items.map((it, i) => { const e = EX[it.ex]; if (!e) return null; return (
+          <a key={i} className="warm-row" href={`#/vjezba/${it.ex}`}>
+            <Figure spec={e.anim} frame={e.anim.frames.length > 1 ? 1 : 0} className="fig xs" ghost={false} />
+            <div className="grow"><div className="small" style={{ fontWeight: 600 }}>{e.name}</div><div className="tiny">{dose(it, e)}</div></div>
+          </a>
+        ); })}
+        <div className="tiny" style={{ padding: '4px 2px' }}>{note} Uključi ili isključi dolje u „Dijelovi treninga“.</div>
       </div>
     </details>
   );

@@ -151,3 +151,7 @@
 - Dijelovi: `z m k g s` (k = mobilnost kukova `HIP_MOB`, ide iza opće mobilnosti, prije glavnog). Ključ `<base>~<zmkgs>`; stari `_M` = kukovi. `parseFlags`/`secFlags` u sessions.ts.
 - Šalabahter: gornji segment Hibrid AB / Krugovi / S opremom (`GROUPS` = rotacija + gornji + brzi po fazi), donji tabovi treninga. `PlanCheat` ima `key={id}` (runKey se resetira pri promjeni taba).
 - `lib/ladder.ts` META proširen za vježbe iz BW_* i A/B/C/G/SK (4 stupnja, Lakša/Teža, ✓ Svladano).
+
+## 2026-12-10 (6): točno 4 dijela za sve treninge
+- Korisnik želi SAMO: 1 Zagrijavanje · 2 Mobilnost kukova · 3 Glavni · 4 Istezanje (tim redom). Opća mobilnost (`m`) se više ne nudi u UI (`getSecs`/AddOns je gase); ključevi s `m` i dalje rade zbog kompatibilnosti.
+- Šalabahter za sve ADDON_BASES prikazuje 4 numerirana dijela (✓/○ prema odabiru): sklopivo zagrijavanje, `SecList` mobilnost kukova, „3. Glavni trening“ + kartice, `SecList` istezanje (testid `cs-z/k/g/s`).

@@ -1,5 +1,5 @@
 import { EX } from '../data/exercises';
-import { ADDON_BASES, HIP_MOB, MOB_FOR, SEC_DEFAULT, STRETCH_FOR, TPL, parseFlags, secFlags, secKey, splitAddon, type Secs } from '../data/sessions';
+import { ADDON_BASES, HIP_MOB, SEC_DEFAULT, STRETCH_FOR, TPL, parseFlags, secFlags, secKey, splitAddon, type Secs } from '../data/sessions';
 import { adapt, estimateMin } from '../engine/build';
 import { saveSettings, useSettings } from '../db';
 
@@ -7,7 +7,7 @@ const LS = (b: string) => `secs_${b}`;
 /** Zapamćeni dijelovi treninga (zagrijavanje / mobilnost / glavni / istezanje), po treningu. */
 export function getSecs(base: string): Secs {
   const v = localStorage.getItem(LS(base));
-  if (v !== null) return parseFlags(v);
+  if (v !== null) return { ...parseFlags(v), m: false };
   const old = localStorage.getItem(`addons_${base}`) ?? '';
   return { ...SEC_DEFAULT, k: old.includes('M'), s: old.includes('S') };
 }
@@ -24,12 +24,13 @@ const min = (items: Parameters<typeof estimateMin>[0], s: Parameters<typeof esti
 /** Odabir dijelova treninga: zagrijavanje → mobilnost → glavni trening → istezanje. */
 export function AddOns({ tplKey, onChange, title = 'Dijelovi treninga' }: { tplKey: string; onChange: (key: string) => void; title?: string }) {
   const s = useSettings();
-  const { base, ...cur } = splitAddon(tplKey);
+  const { base, ...cur0 } = splitAddon(tplKey);
+  const cur = { ...cur0, m: false };
   if (!ADDON_BASES.includes(base)) return null;
   const t = TPL[base];
   const warm = t.items.filter((i) => i.role === 'warm');
   const mainOnly = adapt({ ...t, items: t.items.filter((i) => i.role !== 'warm') }, { variant: 'full', energy: 3 });
-  const mob = MOB_FOR(base); const str = STRETCH_FOR[base];
+  const str = STRETCH_FOR[base];
   const set = (p: Partial<Secs>) => {
     const n = { ...cur, ...p };
     if (!secFlags(n)) return; // barem jedan dio
@@ -38,7 +39,6 @@ export function AddOns({ tplKey, onChange, title = 'Dijelovi treninga' }: { tplK
   const nm = (items: typeof warm) => items.map((i) => EX[i.ex]?.name).filter(Boolean).join(' · ');
   const rows: { id: string; k: keyof Secs; title: string; sub: string; m: number; names: string }[] = [
     { id: 'sec-z', k: 'z', title: 'Zagrijavanje', sub: 'Disanje i CARs — priprema vrata i zglobova', m: min(warm, s), names: nm(warm) },
-    { id: 'sec-m', k: 'm', title: 'Mobilnost (cijelo tijelo)', sub: mob.what, m: min(mob.items, s), names: nm(mob.items) },
     { id: 'sec-k', k: 'k', title: 'Mobilnost kukova', sub: 'Svi smjerovi kuka — za golmana i smjene na nogama', m: min(HIP_MOB, s), names: nm(HIP_MOB) },
     { id: 'sec-g', k: 'g', title: 'Glavni trening', sub: t.short.split(' • ')[0], m: min(mainOnly, s), names: nm(mainOnly.filter((i) => i.role !== 'fin')) },
     { id: 'sec-s', k: 's', title: 'Istezanje', sub: str.what, m: min(str.items, s), names: nm(str.items) },
