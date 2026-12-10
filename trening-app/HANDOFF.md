@@ -43,7 +43,7 @@ Donji tab bar (usidren, samo ikone): **Danas · Šalabahter · Prehrana · Napre
 | `#/prehrana` | `Nutrition.tsx` | Spremljeni obroci (jedan tap „✓ Pojeo sam“), Gemini kartica (obrok iz Geminija), ručni unos (`FoodPicker` iz 90 namirnica), `MealEditor` (datum+vrijeme), ciljevi (`GoalsSheet`), ideje za obroke, status posta. |
 | `#/napredak` | `Stats.tsx` | Povijest treninga, statistika, check-in trendovi. |
 | `#/otkaz` | `Fail.tsx` | „Otkaz i progresija“: 10 vježbi s opremom/kg/tempo/serijama, prijedlog sljedećeg koraka, Gemini Sync plana. |
-| `#/vjezbe`, `#/vjezba/<id>` | `Library.tsx` | 81 vježba sa SVG animacijom (`anim/figure.tsx`), varijante, upute. |
+| `#/vjezbe`, `#/vjezba/<id>` | `Library.tsx` | 84 vježbe sa SVG animacijom (`anim/figure.tsx`), varijante, upute. |
 | `#/snimke`, `#/snimka/<id>`, `#/usporedi/<a>/<b>` | `Media.tsx` | Video/slike forme, anotacije (olovka, strelice, kutovi, tekst), usporedba dvije snimke. |
 | `#/ciljevi` | `Goals.tsx` | 16 testova s razinama 🥉🥈🥇, kartica „Spreman za bench?“ (20 sklekova + plank 60 s). |
 | `#/slozi[/<key>]` | `Builder.tsx` | Slagač vlastitog treninga (krug ili serije) + „Pitaj Gemini“ (JSON). Spremljeno u kv `customTpl`, ključevi `U_*`. |
@@ -121,3 +121,8 @@ Važni kv ključevi: `settings` (migracije preko `sv`, sada 5), `runner`, `fail`
 ## 2026-12-10 (12): Zadaci (to-do) u kalendaru
 - `lib/todo.ts`: zadaci u kv `todos` (ulazi u backup, bez promjene sheme): `{id, title, note, date, time, rep, done: datumi, until}`; `rep` = ne · dan · radni (Pon–Pet) · tjedan · dvatj · mjesec · god. `occursOn`, `todosOn`, `overdue` (jednokratni neodrađeni iz prošlosti), `toggleTodo(id, date)` (ponavljajući se kvače po danu), `stopTodo` (završi ponavljanje od danas, povijest ostaje).
 - `components/Todos.tsx`: `TodoBoard` (4. prikaz kalendara „✓ Zadaci“: Kasni, Danas, Sutra, idućih 6 dana bez dnevnih, Ponavljajući), `DayTodos` (u dnevnom prikazu ispod tipa dana; na Danas `compact` = samo ako ima zadataka), `TodoSheet` (naziv, datum, vrijeme, ponavljanje, bilješka, Završi ponavljanje, Obriši). Testid `todo`, `todo-check`, `todo-add`, `todo-title`, `todo-save`.
+
+## 2026-12-10 (13): Jutarnja i popodnevna rutina = vježbe u krevetu
+- Korisnik tražio: rutine samo ležeći u krevetu, 3–4 vježbe, kukovi/aduktori. Nove vježbe (exercises.ts): `bed_legs_wall`, `bed_straddle`, `bed_butterfly` (anim = legs_up_wall).
+- `R_MORNING` „Jutro u krevetu“: noge uza zid 60 s → raširene noge 60 s → leptir na leđima 60 s → rotacija u ležanju 30 s/str.
+- `R_SHIFT` „Popodne u krevetu · noge gore“: noge uza zid 120 s → raširene noge 60 s → figura 4 40 s/str → sretna beba 45 s. Planner je sad nudi **svaki dan** (radni dan: „odmah poslije smjene“).

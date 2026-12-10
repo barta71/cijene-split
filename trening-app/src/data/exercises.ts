@@ -802,6 +802,34 @@ export const EXERCISES: Exercise[] = [
     neck: 'Čelo na jastuku ako vrat osjeti pritisak.',
     anim: A.childs_pose,
   },
+  // ---- u krevetu (jutarnja / popodnevna rutina) ----
+  {
+    id: 'bed_legs_wall', name: 'Noge uza zid — u krevetu', cat: 'oporavak', joints: ['kuk', 'trup', 'gležanj'], load: 'none', mode: 'time',
+    goal: 'Budi tijelo bez napora (ujutro) ili spušta oteklinu iz nogu nakon smjene.',
+    steps: ['Lezi poprijeko na krevet, stražnjica što bliže zidu.', 'Ispruži noge gore uza zid, koljena mekana.', 'Ruke na trbuhu: udah na nos 4 s, izdah 6–8 s.'],
+    cues: ['Potpuno opušteno', 'Izdah dulji od udaha'],
+    mistakes: ['Guranje stražnjice na silu do zida — par cm dalje je OK'],
+    neck: 'Tanak jastuk ispod glave, brada lagano uvučena — vrat ništa ne radi.',
+    anim: A.legs_up_wall,
+  },
+  {
+    id: 'bed_straddle', name: 'Raširene noge uza zid (aduktori)', cat: 'istezanje', joints: ['aduktori', 'kuk'], load: 'none', mode: 'time',
+    goal: 'Polako otvara aduktore i kukove — golmanski raskorak bez opterećenja.',
+    steps: ['Iz položaja nogu uza zid pusti noge da polako kliznu u širinu (V).', 'Težina nogu radi istezanje — ne guraj rukama.', 'Na zadnjih 15 s lagano stisni pete prema zidu 5 s pa opusti (dublje).'],
+    cues: ['Samo blago vučenje, bez boli', 'Dugi izdasi'],
+    mistakes: ['Previše široko odmah — kreni uže i pusti da gravitacija radi'],
+    neck: 'Glava na jastuku, ramena opuštena.',
+    anim: A.legs_up_wall,
+  },
+  {
+    id: 'bed_butterfly', name: 'Leptir na leđima (uza zid)', cat: 'istezanje', joints: ['aduktori', 'kuk'], load: 'none', mode: 'time',
+    goal: 'Unutarnja strana bedara i prepone — nježnije od sjedećeg leptira, leđa i vrat se odmaraju.',
+    steps: ['Lezi, noge uza zid pa savij koljena: tabani zajedno, rubovi stopala na zidu.', 'Koljena pusti da padaju van (može i ruke lagano na unutarnju stranu bedara).', 'Bez zida: isto, tabani zajedno na krevetu.'],
+    cues: ['Križa ostaje na krevetu', 'Pusti, nemoj tiskati'],
+    mistakes: ['Pritiskanje koljena rukama na silu'],
+    neck: 'Glava na jastuku.',
+    anim: A.legs_up_wall,
+  },
 ];
 
 for (const e of EXERCISES2) if (e.id === 'hamstring_strap') e.anim = A.pails_hamstring;

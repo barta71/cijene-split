@@ -101,7 +101,7 @@ export async function exportIcs() {
     const p = plan(date, days, null, logs, s);
     const free = freeSlots(date, evm, s);
     const m0 = free[0]?.[0] ?? toMin(s.morningTime);
-    add(date, m0, m0 + 6, '🌅 Jutarnji reset (5 min)', 'Otvori Forma app → Danas.', 'morning');
+    add(date, m0, m0 + 6, '🌅 Jutro u krevetu (6 min)', 'Otvori Forma app → Danas.', 'morning');
     if (p.main) {
       const t = TPL[p.main.key];
       const need = estimateMin(adapt(t, { variant: 'full', energy: 3 }), s);

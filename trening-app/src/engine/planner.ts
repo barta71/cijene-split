@@ -72,8 +72,8 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
 
   // dnevni reseti prema rasporedu
   const training = main && TPL[main.key]?.kind === 'snaga';
-  blocks.unshift({ key: 'R_MORNING', when: shift === 'jutro' ? 'prije smjene (skraćeno)' : 'ujutro', optional: !!training && shift !== 'popodne', note: training ? 'Zagrijavanje treninga ionako sadrži CARs i disanje' : undefined });
-  if (d === 'smjena' || d === 'teska') blocks.push({ key: 'R_SHIFT', when: 'odmah poslije smjene' });
+  blocks.unshift({ key: 'R_MORNING', when: shift === 'jutro' ? 'po buđenju, u krevetu (prije smjene)' : 'po buđenju, u krevetu', optional: !!training && shift !== 'popodne' });
+  blocks.push({ key: 'R_SHIFT', when: d === 'smjena' || d === 'teska' ? 'odmah poslije smjene, u krevetu' : 'u krevetu' });
   if (checkin && checkin.neck >= 2) {
     blocks.push({ key: 'NECK', when: 'bilo kada' });
     warnings.push('Vrat danas "javlja" — izbjegni sve što je neugodno, radi Njegu vrata.');
