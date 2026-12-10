@@ -111,7 +111,7 @@ export async function exportIcs() {
       add(date, a, a + need, `${t.emoji} ${t.title}`, `${p.reasons.join(' ')}\nKad: ${p.main.when}`, 'main');
     }
     const ev0 = toMin(s.sleep ?? s.eveningTime) - 30;
-    add(date, ev0, ev0 + 6, '🌙 Večernje gašenje (5 min)', 'Disanje i opuštanje prije spavanja.', 'evening');
+    add(date, ev0, ev0 + 6, '🌙 Večer u krevetu (6 min)', 'Leptir, figura 4, rotacija, noge uza zid.', 'evening');
   }
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Forma//HR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Forma trening', ...ev, 'END:VCALENDAR'].join('\r\n');
   await shareOrDownload(new Blob([ics], { type: 'text/calendar' }), `forma-plan-${today()}.ics`);

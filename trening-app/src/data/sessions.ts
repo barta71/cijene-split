@@ -314,13 +314,13 @@ export const TEMPLATES: Template[] = [
     ],
   },
   {
-    key: 'R_EVENING', title: 'Večernje gašenje', short: 'Večer', kind: 'reset', emoji: '🌙',
-    desc: 'Rotacija prsnog dijela, dječji položaj, box disanje, fiziološki uzdasi — za san.',
+    key: 'R_EVENING', title: 'Večer u krevetu', short: 'Večer', kind: 'reset', emoji: '🌙',
+    desc: 'Prije spavanja, u krevetu: leptir, figura 4, rotacija, noge uza zid s dugim izdahom — ~6 min.',
     items: [
-      { ex: 'open_book', role: 'mob', reps: [5, 5] },
-      { ex: 'childs_pose', role: 'mob', sec: 60 },
-      { ex: 'box_breath', role: 'mob', sec: 120 },
-      { ex: 'phys_sigh', role: 'mob', sec: 60 },
+      { ex: 'bed_butterfly', role: 'mob', sec: 60 },
+      { ex: 'figure4', role: 'mob', sec: 40 },
+      { ex: 'lying_twist', role: 'mob', sec: 30 },
+      { ex: 'bed_legs_wall', role: 'mob', sec: 90 },
     ],
   },
   {

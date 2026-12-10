@@ -126,3 +126,4 @@ Važni kv ključevi: `settings` (migracije preko `sv`, sada 5), `runner`, `fail`
 - Korisnik tražio: rutine samo ležeći u krevetu, 3–4 vježbe, kukovi/aduktori. Nove vježbe (exercises.ts): `bed_legs_wall`, `bed_straddle`, `bed_butterfly` (anim = legs_up_wall).
 - `R_MORNING` „Jutro u krevetu“: noge uza zid 60 s → raširene noge 60 s → leptir na leđima 60 s → rotacija u ležanju 30 s/str.
 - `R_SHIFT` „Popodne u krevetu · noge gore“: noge uza zid 120 s → raširene noge 60 s → figura 4 40 s/str → sretna beba 45 s. Planner je sad nudi **svaki dan** (radni dan: „odmah poslije smjene“).
+- Korisnik pojasnio: misli na „Dnevni reseti“ na Danas — SVI reseti su u krevetu. `R_EVENING` „Večer u krevetu“: leptir na leđima 60 s → figura 4 40 s/str → rotacija 30 s/str → noge uza zid 90 s. Dnevni reseti = Jutro · Popodne · Večer.
