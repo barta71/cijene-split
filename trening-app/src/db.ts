@@ -33,7 +33,7 @@ export type Shape =
   | { k: 'text'; c: string; p: [number, number]; s: string };
 
 export type EvType = 'posao' | 'faks' | 'ucenje' | 'trening' | 'sport' | 'utakmica' | 'obaveza' | 'osobno' | 'ostalo';
-export interface CalEvent { id?: number; date: string; start: string; end: string; type: EvType; title: string; heavy?: boolean; series?: string; note?: string }
+export interface CalEvent { id?: number; date: string; start: string; end: string; type: EvType; title: string; heavy?: boolean; series?: string; note?: string; /** predložak treninga za događaj tipa 'trening' */ tpl?: string }
 
 /** p = protein, f = vlakna, k = kcal, c = ugljikohidrati, m = masti (c i m opcionalni) */
 export interface MealItem { id?: string; n: string; g: number; p: number; f: number; k: number; c?: number; m?: number }

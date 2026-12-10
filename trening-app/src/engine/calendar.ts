@@ -61,7 +61,14 @@ export function freeSlots(date: string, ev: Record<string, CalEvent[]>, s: Setti
 export const fmtIv = ([a, b]: Iv) => `${fromMin(a)}–${fromMin(b)}`;
 
 /** Najbolji termin za trening od `need` minuta. Preferira poslijepodne/predvečer i ne neposredno prije sporta. */
+/** Trening koji je korisnik sam stavio u kalendar (događaj tipa 'trening') — ima prednost pred prijedlogom. */
+export function plannedTrain(date: string, ev: Record<string, CalEvent[]>): Iv | null {
+  const e = (ev[date] ?? []).filter((x) => x.type === 'trening').sort((a, b) => a.start.localeCompare(b.start))[0];
+  return e ? [toMin(e.start), toMin(e.start) + evDur(e)] : null;
+}
 export function suggestSlot(date: string, ev: Record<string, CalEvent[]>, s: Settings, need: number): Iv | null {
+  const planned = plannedTrain(date, ev);
+  if (planned) return planned;
   const free = freeSlots(date, ev, s);
   const fits = free.filter(([a, b]) => b - a >= need);
   if (!fits.length) {

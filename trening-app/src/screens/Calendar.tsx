@@ -5,7 +5,7 @@ import { db, useLive, useSettings, type CalEvent, type DayType, type EvType, typ
 import { TPL } from '../data/sessions';
 import { DAY_EMOJI, DAY_LABEL, plan } from '../engine/planner';
 import { adapt, estimateMin } from '../engine/build';
-import { shiftTimes, addEventDates, EV_META, fmtIv, freeSlots, fromMin, suggestSlot, toMin, useCalendar, evDur } from '../engine/calendar';
+import { plannedTrain, shiftTimes, addEventDates, EV_META, fmtIv, freeSlots, fromMin, suggestSlot, toMin, useCalendar, evDur } from '../engine/calendar';
 import { addDays, dayLong, dayShort, fmtDate, mondayOf, parse, today } from '../lib/util';
 import { exportIcs } from '../lib/backup';
 import { Chips, Sheet, Toggle, Top, toast } from '../components/ui';
@@ -42,6 +42,7 @@ export function CalendarScreen() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const faks = useLive(async () => ((await db.kv.get('faksNames'))?.value as string[]) ?? [], [], [] as string[]);
   const [typeFor, setTypeFor] = useState<string | null>(null);
+  const [sug, setSug] = useState<null | { date: string; key: string; start: string; need: number }>(null);
   const list = Array.from({ length: 7 }, (_, i) => addDays(wk, i));
 
   const newEv = (date: string, type: EvType = 'posao') => {
@@ -63,7 +64,11 @@ export function CalendarScreen() {
   const gridItems = (date: string): GridItem[] => {
     const out = eventItems(date, ev, (e) => setDraft({ ...e, rep: 'ne' }));
     const sg = sugFor(date);
-    if (sg?.slot) out.push({ key: 'sug', a: sg.slot[0], b: sg.slot[1], color: 'var(--acc)', dashed: true, label: <>{sg.tpl.emoji} {sg.tpl.short} <span className="tiny">prijedlog</span></>, sub: `${fmtIv(sg.slot)} · ~${sg.need} min · tapni za start`, onClick: () => { location.hash = `#/start/${sg.key}`; } });
+    if (sg?.slot && !plannedTrain(date, ev)) out.push({ key: 'sug', a: sg.slot[0], b: sg.slot[1], color: 'var(--acc)', dashed: true, label: <>{sg.tpl.emoji} {sg.tpl.short} <span className="tiny">prijedlog</span></>, sub: `${fmtIv(sg.slot)} · ~${sg.need} min · tapni za vrijeme`, onClick: () => setSug({ date, key: sg.key, start: fromMin(sg.slot![0]), need: sg.need }) });
+    for (const l of logs.filter((x) => x.date === date)) {
+      const e = new Date(l.ts); const b = e.getHours() * 60 + e.getMinutes(); const a = Math.max(0, b - Math.max(15, Math.round(l.durationSec / 60)));
+      out.push({ key: `l${l.id}`, a, b: Math.max(b, a + 15), color: '#8A8A8A', label: <>✓ {l.title}</>, sub: `odrađeno · ${Math.round(l.durationSec / 60)} min`, onClick: () => { location.hash = '#/napredak'; } });
+    }
     for (const m of meals.filter((x) => x.date === date)) {
       const dt = new Date(m.ts); const a = dt.getHours() * 60 + dt.getMinutes();
       out.push({ key: `m${m.id}`, a, b: a, color: '', mini: true, label: <>🍽️{view === 'dan' ? ` ${m.note || 'obrok'} · ${Math.round(m.items.reduce((x, i) => x + i.p, 0))} g P` : ''}</>, onClick: () => { location.hash = '#/prehrana'; } });
@@ -203,6 +208,22 @@ export function CalendarScreen() {
         )}
       </Sheet>
 
+      <Sheet open={!!sug} onClose={() => setSug(null)}>
+        {sug && TPL[sug.key] && (
+          <div className="col" data-testid="sug-sheet">
+            <h2 style={{ margin: 0 }}>{TPL[sug.key].emoji} {TPL[sug.key].short} · {dayLong(sug.date)} {fmtDate(sug.date)}</h2>
+            <div className="small muted">~{sug.need} min. Odaberi kad ćeš trenirati — prijedlog se pretvara u tvoj termin u kalendaru.</div>
+            <label className="small">Početak<input className="input" type="time" data-testid="sug-time" value={sug.start} onChange={(e) => e.target.value && setSug({ ...sug, start: e.target.value })} /></label>
+            <button className="btn pri big" data-testid="sug-save" onClick={async () => {
+              const a = toMin(sug.start);
+              await db.events.add({ date: sug.date, start: sug.start, end: fromMin(Math.min(a + sug.need, 1439)), type: 'trening', title: TPL[sug.key].short, tpl: sug.key });
+              setSug(null); toast(`Trening u ${sug.start} ✅`);
+            }}>🕐 Spremi vrijeme</button>
+            {sug.date === t && <button className="btn big" onClick={() => { location.hash = `#/start/${sug.key}`; }}>▶ Kreni sad</button>}
+          </div>
+        )}
+      </Sheet>
+
       <Sheet open={!!draft} onClose={() => setDraft(null)}>
         {draft && (
           <div className="col">
@@ -242,6 +263,7 @@ export function CalendarScreen() {
               </>
             )}
             <button className="btn pri big" onClick={save}>Spremi</button>
+            {draft.tpl && TPL[draft.tpl] && <button className="btn big" onClick={() => { location.hash = `#/start/${draft.tpl}`; }}>▶ Kreni sad</button>}
             {draft.id && (
               <div className="grid2">
                 <button className="btn" onClick={() => del(false)}>🗑️ Obriši</button>

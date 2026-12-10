@@ -111,3 +111,8 @@ Važni kv ključevi: `settings` (migracije preko `sv`, sada 5), `runner`, `fail`
 - **⚡ Brzo od oka** (`QuickSheet` u Nutrition.tsx, `quick-open`, `qk-<id>`, `qk-save`): 8 vrsta × ½/1/2 porcije, vrijednosti iz prosječne namirnice; `Meal.src = 'brzo'`, stavke bez `id`.
 - **Traka posta** (`FastStrip`, `fstrip`, `eat-win`, `adj-plus/minus`): 00–24, smjena iznad, Danas/Sutra, ručni pomak ±1 h po danu u kv `eatAdj` (date → min). `eatWindow(date, ev, s, adj)` vraća i `fastBefore`/`short`; kad post prije prozora < `fastH` → „⚠️ Skraćeni post zbog smjene (X h)“ (`short-fast`), ne nudi nemoguće vrijeme.
 - **Vlakna i voda** (`ScheduleCard`, `sched`): vlakna u 3 točke kroz prozor, voda svaka 2 h od buđenja (`nutriSchedule`, `waterTarget` = kg×35 ml / 250, inače 10); brojač čaša kv `water` (date → čaše). Gumb `nutri-ics` → `exportNutriIcs()` u backup.ts: 7 dana, 4 podsjetnika/dan, sve s prefiksom **[Forma]**, kalendar „Forma prehrana“.
+
+## 2026-12-10 (10): Kalendar — vrijeme treninga + odrađeno
+- Tap na isprekidani prijedlog treninga u kalendaru otvara Sheet (`sug-sheet`, `sug-time`, `sug-save`): biraš početak → sprema se događaj `type: 'trening'` s `CalEvent.tpl` = ključ predloška. U uređivanju takvog događaja je gumb „▶ Kreni sad“.
+- `plannedTrain(date, ev)` u engine/calendar.ts; `suggestSlot` ga vraća prvog, pa Danas, Lista i .ics koriste korisnikovo vrijeme. Kad postoji trening-događaj, prijedlog se ne crta.
+- Odrađeni treninzi (`logs`) se crtaju u mreži kao sivi blok „✓ <naziv>“ (kraj = `ts`, trajanje = `durationSec`). Minimalna visina bloka 24 px.

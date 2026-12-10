@@ -53,7 +53,7 @@ export function TimeGrid({ dates, items, today, hourPx, onTap, head, scrollTo }:
                 const h = ((it.b - it.a) / 60) * H;
                 return (
                   <button key={it.key} className={`tg-ev ${it.dashed ? 'dash' : ''}`}
-                    style={{ top: (it.a / 60) * H, height: Math.max(h - 2, 16), left: `calc(${(col / n) * 100}% + 1px)`, width: `calc(${100 / n}% - 3px)`, borderLeftColor: it.color, background: it.dashed ? 'transparent' : `${it.color}33` }}
+                    style={{ top: (it.a / 60) * H, height: Math.max(h - 2, 24), left: `calc(${(col / n) * 100}% + 1px)`, width: `calc(${100 / n}% - 3px)`, borderLeftColor: it.color, background: it.dashed ? 'transparent' : `${it.color}33` }}
                     onClick={(e) => { e.stopPropagation(); it.onClick?.(); }}>
                     <div className="tg-t" style={{ fontSize: wide ? '.82rem' : '.62rem' }}>{it.label}</div>
                     {wide && h > 34 && it.sub && <div className="tiny">{it.sub}</div>}
