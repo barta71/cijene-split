@@ -63,7 +63,7 @@ export function App() {
       <main className="scroller"><div className="app">{page}</div></main>
       <nav className="tabbar noprint">
         {TABS.map((t) => (
-          <a key={t.p} href={`#${t.p}`} className={tab === t.p || (t.p === '/' && tab === '/') ? 'on' : ''}><span className="ic">{t.ic}</span>{t.l}</a>
+          <a key={t.p} aria-label={t.l} href={`#${t.p}`} className={tab === t.p || (t.p === '/' && tab === '/') ? 'on' : ''}><span className="ic">{t.ic}</span>{t.l}</a>
         ))}
       </nav>
       <ToastHost />
