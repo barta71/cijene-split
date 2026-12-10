@@ -32,7 +32,7 @@ export type Shape =
   | { k: 'angle'; c: string; a: [number, number]; b: [number, number]; o: [number, number] }
   | { k: 'text'; c: string; p: [number, number]; s: string };
 
-export type EvType = 'posao' | 'ucenje' | 'trening' | 'sport' | 'utakmica' | 'obaveza' | 'osobno' | 'ostalo';
+export type EvType = 'posao' | 'faks' | 'ucenje' | 'trening' | 'sport' | 'utakmica' | 'obaveza' | 'osobno' | 'ostalo';
 export interface CalEvent { id?: number; date: string; start: string; end: string; type: EvType; title: string; heavy?: boolean; series?: string; note?: string }
 
 /** p = protein, f = vlakna, k = kcal, c = ugljikohidrati, m = masti (c i m opcionalni) */
@@ -64,8 +64,8 @@ export const DEFAULT_SETTINGS: Settings = {
   morningTime: '07:00', eveningTime: '21:30', trainTime: '18:00',
   weeklyTarget: 3, lastBackup: 0, onboarded: false,
   phase: 'bw', wake: '07:00', sleep: '23:00',
-  shiftJ: ['06:00', '14:00'], shiftP: ['14:00', '22:00'],
-  sv: 3,
+  shiftJ: ['07:00', '15:00'], shiftP: ['15:00', '00:00'],
+  sv: 4,
   kg: 0, cm: 0, age: 0, protPerKg: 1.8, fiberT: 35,
   fastH: 12, fastShift: true, eatStart: '08:00', dislikes: ['tuna_k', 'brokula'], geminiSetup: false,
 };
@@ -96,6 +96,11 @@ export async function getSettings(): Promise<Settings> {
   if (r && (raw.sv ?? 1) < 2) {
     // v2: kraći odmori, počinjemo s tjelesnom težinom
     Object.assign(raw, { restMain: 60, restAcc: 40, passiveSec: 60, phase: 'bw', sv: 2 });
+    await db.kv.put({ key: 'settings', value: raw });
+  }
+  if (r && (raw.sv ?? 1) < 4) {
+    // v4: smjene jutro 07–15, popodne 15–00 (pet/sub do 01)
+    Object.assign(raw, { shiftJ: ['07:00', '15:00'], shiftP: ['15:00', '00:00'], sv: 4 });
     await db.kv.put({ key: 'settings', value: raw });
   }
 

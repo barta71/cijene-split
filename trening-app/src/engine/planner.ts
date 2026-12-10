@@ -3,9 +3,9 @@ import { rotationFor, TPL, upperFor } from '../data/sessions';
 import { addDays, diffDays, mondayOf } from '../lib/util';
 
 export const DAY_LABEL: Record<DayType, string> = {
-  slobodan: 'Slobodan', smjena: 'Smjena', teska: 'Teška smjena', utakmica: 'Utakmica', ekipa: 'Trening ekipe', odmor: 'Odmor',
+  slobodan: 'Slobodan', smjena: 'Smjena', teska: 'Teška smjena', utakmica: 'Utakmica', ekipa: 'Termin', odmor: 'Odmor',
 };
-export const DAY_EMOJI: Record<DayType, string> = { slobodan: '🟢', smjena: '🟡', teska: '🟠', utakmica: '⚽', ekipa: '🧤', odmor: '💤' };
+export const DAY_EMOJI: Record<DayType, string> = { slobodan: '🟢', smjena: '🟡', teska: '🟠', utakmica: '⚽', ekipa: '🏓', odmor: '💤' };
 
 export function readiness(c?: CheckIn | null): number | null {
   if (!c) return null;

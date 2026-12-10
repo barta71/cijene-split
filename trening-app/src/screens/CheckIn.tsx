@@ -36,7 +36,7 @@ export function CheckInScreen() {
         <Scale value={c.sleepQ} onChange={(v) => up({ sleepQ: v })} opts={F5} />
       </div>
       <div className="card"><h3>⚡ Energija</h3><Scale value={c.energy} onChange={(v) => up({ energy: v })} opts={F5} /></div>
-      <div className="card"><h3>🦵 Umor nogu (smjena/utakmica)</h3><Scale value={c.legs} onChange={(v) => up({ legs: v })} opts={TIRED} /></div>
+      <div className="card"><h3>🦵 Umor nogu (smjena/termin)</h3><Scale value={c.legs} onChange={(v) => up({ legs: v })} opts={TIRED} /></div>
       <div className="card"><h3>🛟 Vrat</h3><Scale value={c.neck} onChange={(v) => up({ neck: v })} opts={NECK} /></div>
       <div className="card"><h3>🤕 Upala mišića / ukočenost</h3><Scale value={c.sore} onChange={(v) => up({ sore: v })} opts={TIRED} /></div>
       <div className="card"><h3>🧠 Stres</h3><Scale value={c.stress} onChange={(v) => up({ stress: v })} opts={TIRED} /></div>
