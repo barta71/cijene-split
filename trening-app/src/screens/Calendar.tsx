@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { TimeGrid, eventItems, type GridItem } from '../components/TimeGrid';
 import { db, useLive, useSettings, type CalEvent, type DayType, type EvType, type Meal } from '../db';
 import { TPL } from '../data/sessions';
@@ -178,7 +179,7 @@ export function CalendarScreen() {
       })}
 
       </>}
-      <button className="fab" aria-label="Novi događaj" onClick={fabNew}>＋</button>
+      {createPortal(<button className="fab" aria-label="Novi događaj" onClick={fabNew}>＋</button>, document.body)}
 
       <div className="row wrap" style={{ margin: '8px 0 8px' }}>
         <button className="btn sm" onClick={copyWeek}>📋 Kopiraj tjedan → sljedeći</button>

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 export function useHash() {
   const [h, setH] = useState(location.hash.slice(1) || '/');
@@ -52,10 +53,12 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
 
 export function Sheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
   if (!open) return null;
-  return (
+  // Portal u <body>: na iOS-u fixed element unutar skrolajućeg .scroller zna krivo primati tapove
+  return createPortal(
     <div className="sheet-bg" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>{children}</div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
