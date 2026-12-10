@@ -166,6 +166,7 @@ export function NutritionScreen() {
 function MealEditor({ init, comment, loading, s, onClose }: { init: Meal; comment?: string; loading?: boolean; s: Settings; onClose: () => void }) {
   const [items, setItems] = useState<MealItem[]>(init.items);
   const [time, setTime] = useState(hhmm(init.ts));
+  const [date, setDate] = useState(init.date);
   const [picking, setPicking] = useState(init.items.length === 0 && !loading && init.src !== 'gemini');
   useEffect(() => { setItems(init.items); }, [init.items]);
   const st = sumItems(items);
@@ -179,8 +180,8 @@ function MealEditor({ init, comment, loading, s, onClose }: { init: Meal; commen
   const save = async () => {
     if (!items.length) { toast('Dodaj barem jednu namirnicu'); return; }
     const [h, m] = time.split(':').map(Number);
-    const dt = new Date(`${init.date}T00:00`); dt.setHours(h || 0, m || 0);
-    const meal: Meal = { ...init, items, ts: dt.getTime() };
+    const dt = new Date(`${date}T00:00`); dt.setHours(h || 0, m || 0);
+    const meal: Meal = { ...init, date, items, ts: dt.getTime() };
     if (meal.id) await db.meals.put(meal); else await db.meals.add(meal);
     if (meal.src === 'gemini' && !s.geminiSetup) await saveSettings({ geminiSetup: true });
     toast(`Spremljeno ✅ +${Math.round(st.p)} g proteina`); onClose();
@@ -210,7 +211,10 @@ function MealEditor({ init, comment, loading, s, onClose }: { init: Meal; commen
 
       <div className="card row between" style={{ marginTop: 10 }}>
         <div className="small" data-testid="meal-total"><b>Ukupno:</b> P {r1(st.p)} g · V {r1(st.f)} g · {Math.round(st.k)} kcal{st.hasCM && <div className="tiny">UH {r1(st.c)} g · masti {r1(st.m)} g</div>}</div>
-        <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} style={{ width: 100 }} />
+        <div className="col" style={{ gap: 4 }}>
+          <input className="input" type="date" data-testid="meal-date" max={today()} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} style={{ width: 140 }} />
+          <input className="input" type="time" value={time} onChange={(e) => setTime(e.target.value)} style={{ width: 140 }} />
+        </div>
       </div>
       <div className="row" style={{ gap: 8 }}>
         {init.id && <button className="btn danger" onClick={async () => { if (confirm('Obrisati obrok?')) { await db.meals.delete(init.id!); onClose(); } }}>🗑</button>}
