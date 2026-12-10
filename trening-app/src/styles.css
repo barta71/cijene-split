@@ -1,14 +1,14 @@
 :root {
-  --bg: #09090B; --bg2: #121215; --bg3: #1C1C21; --line: #27272D; --tx: #FAFAFA; --tx2: #8E8E98; --tx3: #6B6B74;
-  --acc: #F4F4F5; --acc-ink: #09090B;
-  --sec: #2E2E36; --sec-tx: #E4E4E7; --sec-line: #3F3F48;
-  --warn: var(--sec-tx); --warn-ink: var(--bg); --bad: #D4D4D8; --ok: #FAFAFA; --vio: var(--sec-tx);
-  --acc2: #2E2E36; --acc-soft: #1C1C21; --acc-line: #52525B;
-  --warn-soft: var(--sec); --warn-line: var(--sec-line); --bad-soft: #1C1C21; --bad-line: #52525B;
-  --fig-bg: #121215; --shade: rgba(0,0,0,.6);
-  --fig-near: #FAFAFA; --fig-far: #71717A; --fig-torso: #E4E4E7; --fig-head: #1C1C21; --fig-joint: #09090B; --fig-ghost: #8E8E98;
-  --floor: #1C1C21; --mat: #27272D; --prop: #52525B; --weight: #A1A1AA;
-  --r: 16px; --safe-b: env(safe-area-inset-bottom); --safe-t: env(safe-area-inset-top);
+  --bg: #050505; --bg2: #111112; --bg3: #141416; --line: #222225; --tx: #F5F5F5; --tx2: #8A8A90; --tx3: #6E6E75;
+  --acc: #FFFFFF; --acc-ink: #050505;
+  --sec: #1A1A1D; --sec-tx: #F5F5F5; --sec-line: #2A2A2E;
+  --warn: var(--sec-tx); --warn-ink: var(--bg); --bad: #D4D4D8; --ok: #F5F5F5; --vio: var(--sec-tx);
+  --acc2: #1A1A1D; --acc-soft: #141416; --acc-line: #3A3A3F;
+  --warn-soft: var(--sec); --warn-line: var(--sec-line); --bad-soft: #141416; --bad-line: #3A3A3F;
+  --fig-bg: #0B0B0C; --shade: rgba(0,0,0,.6);
+  --fig-near: #FAFAFA; --fig-far: #71717A; --fig-torso: #E4E4E7; --fig-head: #141416; --fig-joint: #050505; --fig-ghost: #8E8E98;
+  --floor: #141416; --mat: #222225; --prop: #52525B; --weight: #A1A1AA;
+  --r: 18px; --safe-b: env(safe-area-inset-bottom); --safe-t: env(safe-area-inset-top);
   color-scheme: dark;
 }
 :root[data-theme="light"] {
@@ -184,3 +184,18 @@ ol.steps { margin: 6px 0; padding-left: 22px; } ol.steps li { margin: 4px 0; }
 /* Akcent 2: izometrija, mobilnost/reset, brzi mod */
 .card.amber-on { border-color: var(--sec-line) !important; background: var(--sec) !important; color: var(--sec-tx); }
 .tabbar a.on { font-weight: 700; }
+
+/* Dime-stil: mirni dark minimalizam (tamna tema) */
+:root:not([data-theme="light"]) .card { background: var(--bg2); border-color: var(--line); }
+:root:not([data-theme="light"]) .card.hero { background: var(--bg3); border-color: var(--line); }
+:root:not([data-theme="light"]) .btn { background: transparent; border-color: var(--sec-line); color: var(--tx); }
+:root:not([data-theme="light"]) .btn.pri { background: #FFFFFF; color: #050505; border-color: #FFFFFF; }
+:root:not([data-theme="light"]) .btn.sec, :root:not([data-theme="light"]) .btn.amber { background: var(--sec); }
+:root:not([data-theme="light"]) .chip { background: transparent; border-color: var(--sec-line); color: var(--tx2); }
+:root:not([data-theme="light"]) .chip.on { background: #FFFFFF; color: #050505; border-color: #FFFFFF; }
+:root:not([data-theme="light"]) .input { background: var(--bg2); border-color: var(--line); }
+:root:not([data-theme="light"]) .badge { background: transparent; border-color: var(--line); }
+.tabbar { background: color-mix(in srgb, var(--bg) 88%, transparent); border-top-color: color-mix(in srgb, var(--line) 60%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.tabbar a .ic { opacity: .45; }
+.progress { height: 4px; background: var(--line); border-radius: 2px; }
+.progress > div { background: var(--tx); }
