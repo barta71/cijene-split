@@ -94,7 +94,7 @@
 - Korisniku na kraju reci: „zatvori i ponovno otvori app (nekad 2×)".
 
 ## Tema / boje (monokrom, Dime-stil)
-- Tamna tema: pozadina #050505, kartice #111112/#141416, obrub #222225, tekst #F5F5F5 / #8A8A90 / #6E6E75. Glavni gumb `.btn.pri` i `.chip.on` bijeli (#FFF) s crnim tekstom; ostali gumbi/chipovi prozirni s tankim obrubom. Override-i na dnu `styles.css` (`:root:not([data-theme="light"])`), tabbar proziran s blurom, progress 4 px.
+- Tamna tema: pozadina #050505, kartice #111112/#141416, obrub #222225, tekst #F5F5F5 / #8A8A90 / #6E6E75. Glavni gumb `.btn.pri` i `.chip.on` bijeli (#FFF) s crnim tekstom; ostali gumbi/chipovi prozirni s tankim obrubom. Oblici kao Dime: zaobljeni font (ui-rounded), kartice bez obruba radijusa 24 px, gumbi i chipovi su kapsule, sheet s ručkicom, donja navigacija je plutajuća kapsula, krupni naslovi. Sve je u bloku „Dime-stil“ na dnu `styles.css` (`:root:not([data-theme="light"])`), tabbar proziran s blurom, progress 4 px.
 - Sve boje su CSS varijable u `src/styles.css` (`:root` = tamna crno-siva, `:root[data-theme="light"]` = svijetla siva). Bez zelene/plave/žute; ne hardkodiraj boje.
 - Primarni akcent `--acc` #F4F4F5 s tekstom `--acc-ink` #09090B (glavni gumbi, odabrani chip, aktivni tab). Sekundarni `--sec/--sec-tx/--sec-line` (#2E2E36/#E4E4E7/#3F3F48): PAILs/RAILs, reset, kratki mod (`.card.amber-on`, `.badge.warn`, `.btn.sec`). `--warn/--ok/--bad/--vio` su sad sivi aliasi.
 - Emoji su sivi preko `filter: grayscale(1)` na `.card, .btn, .chip, h1–h3, .tabbar .ic…` (iznimka: kartice s video/canvas/img). Boje kalendara u `EV_META` su nijanse sive (hex, jer TimeGrid dodaje `33` alfu).

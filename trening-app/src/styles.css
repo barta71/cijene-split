@@ -185,17 +185,64 @@ ol.steps { margin: 6px 0; padding-left: 22px; } ol.steps li { margin: 4px 0; }
 .card.amber-on { border-color: var(--sec-line) !important; background: var(--sec) !important; color: var(--sec-tx); }
 .tabbar a.on { font-weight: 700; }
 
-/* Dime-stil: mirni dark minimalizam (tamna tema) */
-:root:not([data-theme="light"]) .card { background: var(--bg2); border-color: var(--line); }
-:root:not([data-theme="light"]) .card.hero { background: var(--bg3); border-color: var(--line); }
-:root:not([data-theme="light"]) .btn { background: transparent; border-color: var(--sec-line); color: var(--tx); }
+/* ===== Dime-stil: oblici + boje cijele aplikacije ===== */
+html, body { font-family: ui-rounded, 'SF Pro Rounded', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+:root { --r: 24px; }
+.app { padding: 14px 16px 32px; }
+h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.03em; }
+h2 { font-size: 1.25rem; font-weight: 750; letter-spacing: -0.01em; margin: 22px 0 10px; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+.topbar { margin-bottom: 14px; }
+.topbar h1 { font-size: 1.9rem !important; }
+.topbar .back, .topbar .btn.sm { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--bg3); border: 0; }
+.kpi { font-size: 2.4rem; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+
+/* površine: bez obruba, samo mekane tamne plohe */
+.card, .item, .excard, .stepper, .input, .scale button, .sheet, .daystrip .d .dot, .badge { border-color: transparent !important; }
+.card { border-radius: var(--r); padding: 18px; margin: 12px 0; }
+.item { border-radius: 20px; padding: 14px 16px; gap: 14px; }
+.item .em { width: 44px; height: 44px; border-radius: 50%; background: var(--bg3); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.excard { border-radius: 20px; }
+.list { gap: 10px; }
+.input { border-radius: 16px; min-height: 50px; padding: 12px 16px; }
+.stepper { border-radius: 20px; }
+.sheet { border-radius: 28px 28px 0 0; padding: 10px 18px calc(22px + var(--safe-b)); }
+.sheet::before { content: ''; display: block; width: 38px; height: 5px; border-radius: 3px; background: var(--sec-line); margin: 0 auto 14px; }
+.fig { border-radius: 20px; } .media-grid .m, .canvas-wrap, .cmp { border-radius: 16px; }
+.note { border-radius: 16px; border-left: 0; padding: 12px 14px; }
+
+/* gumbi i chipovi: kapsule */
+.btn { border-radius: 999px; min-height: 48px; padding: 12px 20px; font-weight: 650; }
+.btn.big { border-radius: 999px; min-height: 58px; font-size: 1.1rem; }
+.btn.sm { border-radius: 999px; min-height: 36px; padding: 6px 14px; }
+.chip { border-radius: 999px; padding: 8px 16px; min-height: 38px; font-weight: 600; }
+.chips { gap: 8px; }
+.badge { padding: 4px 10px; font-weight: 600; }
+.scale button { border-radius: 18px; }
+.toast { border-radius: 999px; border: 0; background: var(--tx); color: var(--bg); font-weight: 650; padding: 12px 20px; }
+
+/* tamna tema: boje */
+:root:not([data-theme="light"]) .card, :root:not([data-theme="light"]) .item, :root:not([data-theme="light"]) .excard { background: #111112; }
+:root:not([data-theme="light"]) .card.hero { background: #141416; }
+:root:not([data-theme="light"]) .btn { background: #141416; border: 1px solid #222225; color: var(--tx); }
+:root:not([data-theme="light"]) .btn.ghost { background: transparent; border-color: transparent; }
 :root:not([data-theme="light"]) .btn.pri { background: #FFFFFF; color: #050505; border-color: #FFFFFF; }
-:root:not([data-theme="light"]) .btn.sec, :root:not([data-theme="light"]) .btn.amber { background: var(--sec); }
-:root:not([data-theme="light"]) .chip { background: transparent; border-color: var(--sec-line); color: var(--tx2); }
-:root:not([data-theme="light"]) .chip.on { background: #FFFFFF; color: #050505; border-color: #FFFFFF; }
-:root:not([data-theme="light"]) .input { background: var(--bg2); border-color: var(--line); }
-:root:not([data-theme="light"]) .badge { background: transparent; border-color: var(--line); }
-.tabbar { background: color-mix(in srgb, var(--bg) 88%, transparent); border-top-color: color-mix(in srgb, var(--line) 60%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-.tabbar a .ic { opacity: .45; }
-.progress { height: 4px; background: var(--line); border-radius: 2px; }
-.progress > div { background: var(--tx); }
+:root:not([data-theme="light"]) .btn.sec, :root:not([data-theme="light"]) .btn.amber { background: #1A1A1D; border-color: #1A1A1D; }
+:root:not([data-theme="light"]) .chip { background: #141416; border-color: transparent; color: var(--tx2); }
+:root:not([data-theme="light"]) .chip.on { background: #FFFFFF; color: #050505; }
+:root:not([data-theme="light"]) .input, :root:not([data-theme="light"]) .stepper { background: #141416; }
+:root:not([data-theme="light"]) .badge { background: #1A1A1D; color: var(--tx2); }
+:root:not([data-theme="light"]) .badge.acc, :root:not([data-theme="light"]) .badge.ok { color: var(--tx); }
+:root:not([data-theme="light"]) .sheet { background: #111112; }
+:root:not([data-theme="light"]) .item .em { background: #1A1A1D; }
+
+/* donja navigacija: plutajuća kapsula */
+.tabbar { margin: 0 14px calc(8px + var(--safe-b)); padding: 8px 6px; border-radius: 30px; border: 1px solid var(--line) !important; background: color-mix(in srgb, var(--bg2) 92%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.tabbar a { font-size: .6rem; gap: 3px; padding: 4px 0; border-radius: 22px; }
+.tabbar a .ic { font-size: 1.3rem; opacity: .4; }
+.tabbar a.on { color: var(--tx); }
+.tabbar a.on .ic { opacity: 1; }
+.fab { bottom: calc(96px + var(--safe-b)); box-shadow: none; }
+.progress { height: 6px; background: #1A1A1D; border-radius: 999px; }
+.progress > div { background: var(--tx); border-radius: 999px; }
+:root[data-theme="light"] .progress { background: var(--bg3); }
