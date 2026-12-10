@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Figure } from '../anim/figure';
 import { EX, type Exercise } from '../data/exercises';
-import { TEMPLATES, TPL, type Item } from '../data/sessions';
+import { quickFor, rotationFor, TEMPLATES, TPL, upperFor, type Item } from '../data/sessions';
 import { Top, go, toast } from '../components/ui';
 import { db, useLive, useSettings, type ExState } from '../db';
 import { LEVELS, badge, hasLadder, levelText, levelUp, setLevel, shiftVariant } from '../lib/ladder';
@@ -38,10 +38,17 @@ export function Cheat({ kind, id }: { kind: 'ex' | 't'; id?: string }) {
       </div>
     );
   }
-  return <PlanCheat id={id && TPL[id] ? id : (localStorage.getItem('cheatTpl') ?? 'FB_A')} />;
+  const pid = id && TPL[id] ? id : (localStorage.getItem('cheatTpl') ?? 'FB_A');
+  return <PlanCheat key={pid} id={pid} />;
 }
 
-const MAIN3 = ['FB_A', 'FB_B', 'FB_X', 'FB_K'];
+/** Prozori po fazi: Hibrid AB, Krugovi (vlastita težina), S opremom — svaki s istim uređivanjem. */
+const GROUPS = (['hibrid', 'bw', 'oprema'] as const).map((ph) => ({
+  ph, label: ph === 'hibrid' ? 'Hibrid AB' : ph === 'bw' ? 'Krugovi' : 'S opremom',
+  keys: [...new Set([...rotationFor(ph), upperFor(ph), quickFor(ph)])],
+}));
+const MAIN3 = GROUPS.flatMap((g) => g.keys);
+const tabName = (k: string) => { const n = TPL[k].short.split(' • ')[0].replace(/^(Trening|Krug|Snaga) /, ''); return n[0].toUpperCase() + n.slice(1); };
 
 const dose = (it: Item, e: Exercise) => e.mode === 'pails' ? 'Pasivno 90 s → (PAILs 10 s · RAILs 10 s · opusti 15 s) × 2' :
   `${it.sets ?? 1} × ${it.sec ? it.sec + ' s' : it.reps ? (it.reps[0] === it.reps[1] ? it.reps[0] : it.reps[0] + '–' + it.reps[1]) : ''}${e.perSide ? ' / strana' : ''}`;
@@ -63,8 +70,11 @@ function PlanCheat({ id }: { id: string }) {
     <div>
       <div className="noprint">
         <Top title="Šalabahter" back={false} right={<button className="btn sm" aria-label="Ispiši" onClick={() => print()}>🖨️</button>} />
-        <div className="seg" role="tablist">
-          {MAIN3.map((k) => <a key={k} role="tab" className={k === id ? 'on' : ''} href={`#/salabahter/t/${k}`}>{TPL[k].short}</a>)}
+        <div className="seg" role="tablist" style={{ marginBottom: 8 }} data-testid="cheat-groups">
+          {GROUPS.map((g) => <a key={g.ph} role="tab" className={g.keys.includes(id) || (g.ph === 'hibrid' && !MAIN3.includes(id)) ? 'on' : ''} href={`#/salabahter/t/${g.keys[0]}`}>{g.label}</a>)}
+        </div>
+        <div className="seg" role="tablist" style={{ overflowX: 'auto', maxWidth: '100%' }} data-testid="cheat-tabs">
+          {(GROUPS.find((g) => g.keys.includes(id)) ?? GROUPS[0]).keys.map((k) => <a key={k} role="tab" className={k === id ? 'on' : ''} href={`#/salabahter/t/${k}`} style={{ whiteSpace: 'nowrap' }}>{tabName(k)}</a>)}
         </div>
       </div>
 
@@ -93,7 +103,7 @@ function PlanCheat({ id }: { id: string }) {
         {work.map((it, i) => <WorkCard key={it.ex + i} it={it} n={i + 1} st={stm[it.ex]} />)}
 
         {MAIN3.includes(id) && <Ladder />}
-        {MAIN3.includes(id) && <Why />}
+        {GROUPS[0].keys.includes(id) && <Why />}
 
         <div className="noprint" style={{ marginTop: 16 }}>
           <AddOns tplKey={runKey} onChange={setRunKey} />

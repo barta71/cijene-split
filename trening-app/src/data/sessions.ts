@@ -383,7 +383,7 @@ export const TEMPLATES: Template[] = [
 
 export const TPL: Record<string, Template> = Object.fromEntries(TEMPLATES.map((t) => [t.key, t]));
 // ---- Dodaci za Trening A / B / Gornji AB / Brzi AB: mobilnost kukova (~10 min) i istezanje onoga što se radilo ----
-const MOB_HIPS: Item[] = [
+export const HIP_MOB: Item[] = [
   { ex: 'standing_hip_cars', role: 'fin', reps: [3, 3] },
   { ex: 'hip_90_90', role: 'fin', reps: [8, 8] },
   { ex: 'lift_offs', role: 'fin', reps: [5, 5] },
@@ -455,10 +455,11 @@ Object.assign(STRETCH_FOR, {
   A: STRETCH_FOR.FB_A, B: STRETCH_FOR.FB_B, C: C_STRETCH, G: STRETCH_FOR.FB_X, SK: STRETCH_FOR.FB_K,
 });
 export const ADDON_BASES = ['FB_A', 'FB_B', 'FB_X', 'FB_K', 'BW_A', 'BW_B', 'BW_C', 'BW_U', 'BW_K', 'A', 'B', 'C', 'G', 'SK'];
-/** Dijelovi treninga: z = zagrijavanje, m = mobilnost, g = glavni trening, s = istezanje. */
-export interface Secs { z: boolean; m: boolean; g: boolean; s: boolean }
-export const SEC_DEFAULT: Secs = { z: true, m: false, g: true, s: false };
-const secFlags = (c: Secs) => (c.z ? 'z' : '') + (c.m ? 'm' : '') + (c.g ? 'g' : '') + (c.s ? 's' : '');
+/** Dijelovi treninga: z = zagrijavanje, m = mobilnost (cijelo tijelo), k = mobilnost kukova, g = glavni trening, s = istezanje. */
+export interface Secs { z: boolean; m: boolean; k: boolean; g: boolean; s: boolean }
+export const SEC_DEFAULT: Secs = { z: true, m: false, k: false, g: true, s: false };
+export const secFlags = (c: Secs) => (c.z ? 'z' : '') + (c.m ? 'm' : '') + (c.k ? 'k' : '') + (c.g ? 'g' : '') + (c.s ? 's' : '');
+export const parseFlags = (f: string): Secs => ({ z: f.includes('z'), m: f.includes('m'), k: f.includes('k'), g: f.includes('g'), s: f.includes('s') });
 /** Ključ treninga s odabranim dijelovima: FB_A (zagrijavanje + glavni) ili FB_A~zmgs. */
 export const secKey = (base: string, c: Secs) => {
   const f = secFlags(c);
@@ -466,14 +467,14 @@ export const secKey = (base: string, c: Secs) => {
 };
 /** Stari ključevi (FB_A_M/_S/_MS) i novi (FB_A~zmgs) → bazni trening + dijelovi. */
 export const splitAddon = (key: string): Secs & { base: string } => {
-  const n = key.match(/^(.+)~([zmgs]+)$/);
-  if (n && ADDON_BASES.includes(n[1])) return { base: n[1], z: n[2].includes('z'), m: n[2].includes('m'), g: n[2].includes('g'), s: n[2].includes('s') };
+  const n = key.match(/^(.+)~([zmkgs]+)$/);
+  if (n && ADDON_BASES.includes(n[1])) return { base: n[1], ...parseFlags(n[2]) };
   const o = key.match(/^(.+)_(M|S|MS)$/);
-  if (o && ADDON_BASES.includes(o[1])) return { base: o[1], z: true, m: o[2].includes('M'), g: true, s: o[2].includes('S') };
+  if (o && ADDON_BASES.includes(o[1])) return { base: o[1], ...SEC_DEFAULT, k: o[2].includes('M'), s: o[2].includes('S') };
   return { base: key, ...SEC_DEFAULT };
 };
 /** FB_A_M = + mobilnost, FB_A_S = + istezanje, FB_A_MS = oboje (stari ključevi, ostaju zbog povijesti). */
-export const addonKey = (base: string, m: boolean, st: boolean) => secKey(base, { z: true, m, g: true, s: st });
+export const addonKey = (base: string, k: boolean, st: boolean) => secKey(base, { ...SEC_DEFAULT, k, s: st });
 
 // ---- Mobilnost nakon zagrijavanja: cijelo tijelo (prsni dio, ramena, gležnjevi, kukovi), ne samo kukovi ----
 const MOB_FULL: Item[] = [
@@ -496,7 +497,7 @@ export const MOB_FOR = (base: string) => (UPPER_BASES.includes(base)
   ? { what: 'prsni dio, lopatice, ramena + malo kukova', items: MOB_UPPER }
   : { what: 'prsni dio, lopatice, gležnjevi, kukovi', items: MOB_FULL });
 
-const MOB10: Template = { key: 'MOB10', title: 'Mobilnost kukova · 10 min', short: 'Kukovi 10′', kind: 'mobilnost', emoji: '🔓', desc: 'CARs, 90/90 s podizanjem, žaba, kozački, duboki čučanj, avion, leptir.', items: MOB_HIPS.map((i) => ({ ...i, role: 'mob' as const })) };
+const MOB10: Template = { key: 'MOB10', title: 'Mobilnost kukova · 10 min', short: 'Kukovi 10′', kind: 'mobilnost', emoji: '🔓', desc: 'CARs, 90/90 s podizanjem, žaba, kozački, duboki čučanj, avion, leptir.', items: HIP_MOB.map((i) => ({ ...i, role: 'mob' as const })) };
 TEMPLATES.push(MOB10); TPL.MOB10 = MOB10;
 /** Samostalno: mobilnost i istezanje za dan odmora (torakalni dio + kukovi + opće istezanje). */
 export const MOB_ONLY = 'MOBST';
@@ -507,7 +508,7 @@ const MOBST: Template = {
     { ex: 'cat_cow', role: 'mob', reps: [6, 6] },
     { ex: 'open_book', role: 'mob', reps: [5, 5] },
     { ex: 'thread_needle', role: 'mob', reps: [5, 5] },
-    ...MOB_HIPS.map((i) => ({ ...i, role: 'mob' as const })),
+    ...HIP_MOB.map((i) => ({ ...i, role: 'mob' as const })),
     { ex: 'couch_stretch', role: 'mob', sec: 40 },
     { ex: 'hamstring_strap', role: 'mob', sec: 40 },
     { ex: 'doorway_pec', role: 'mob', sec: 30 },
@@ -519,19 +520,20 @@ for (const b of ADDON_BASES) {
   const t = TPL[b];
   const warm = t.items.filter((i) => i.role === 'warm');
   const main = t.items.filter((i) => i.role !== 'warm');
-  for (let n = 1; n < 16; n++) {
-    const c: Secs = { z: !!(n & 1), m: !!(n & 2), g: !!(n & 4), s: !!(n & 8) };
+  for (let n = 1; n < 32; n++) {
+    const c: Secs = { z: !!(n & 1), m: !!(n & 2), k: !!(n & 4), g: !!(n & 8), s: !!(n & 16) };
     const k = secKey(b, c);
     if (k === b) continue;
-    const parts = [c.z && 'zagrijavanje', c.m && 'mobilnost', c.g && 'glavni', c.s && 'istezanje'].filter(Boolean).join(' + ');
+    const parts = [c.z && 'zagrijavanje', c.m && 'mobilnost', c.k && 'kukovi', c.g && 'glavni', c.s && 'istezanje'].filter(Boolean).join(' + ');
     const name = t.short.split(' • ')[0];
     TPL[k] = {
       ...t, key: k, kind: c.g ? t.kind : 'mobilnost',
       title: `${t.title.split(' · ')[0]} · ${parts}`,
-      short: c.g ? name + (c.m ? ' + mobilnost' : '') + (c.s ? ' + istezanje' : '') + (c.z ? '' : ' (bez zagrij.)') : `${name}: ${parts}`,
+      short: c.g ? name + (c.m ? ' + mobilnost' : '') + (c.k ? ' + kukovi' : '') + (c.s ? ' + istezanje' : '') + (c.z ? '' : ' (bez zagrij.)') : `${name}: ${parts}`,
       items: [
         ...(c.z ? warm : []),
         ...(c.m ? MOB_FOR(b).items.map((i) => ({ ...i, addon: true })) : []),
+        ...(c.k ? HIP_MOB.map((i) => ({ ...i, role: 'mob' as const, addon: true })) : []),
         ...(c.g ? main : []),
         ...(c.s ? STRETCH_FOR[b].items.map((i) => ({ ...i, role: 'fin' as const, addon: true })) : []),
       ],

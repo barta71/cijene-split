@@ -1,5 +1,5 @@
 import { EX } from '../data/exercises';
-import { ADDON_BASES, MOB_FOR, SEC_DEFAULT, STRETCH_FOR, TPL, secKey, splitAddon, type Secs } from '../data/sessions';
+import { ADDON_BASES, HIP_MOB, MOB_FOR, SEC_DEFAULT, STRETCH_FOR, TPL, parseFlags, secFlags, secKey, splitAddon, type Secs } from '../data/sessions';
 import { adapt, estimateMin } from '../engine/build';
 import { saveSettings, useSettings } from '../db';
 
@@ -7,13 +7,11 @@ const LS = (b: string) => `secs_${b}`;
 /** Zapamćeni dijelovi treninga (zagrijavanje / mobilnost / glavni / istezanje), po treningu. */
 export function getSecs(base: string): Secs {
   const v = localStorage.getItem(LS(base));
-  if (v !== null) return { z: v.includes('z'), m: v.includes('m'), g: v.includes('g'), s: v.includes('s') };
+  if (v !== null) return parseFlags(v);
   const old = localStorage.getItem(`addons_${base}`) ?? '';
-  return { ...SEC_DEFAULT, m: old.includes('M'), s: old.includes('S') };
+  return { ...SEC_DEFAULT, k: old.includes('M'), s: old.includes('S') };
 }
-export function setSecs(base: string, c: Secs) {
-  localStorage.setItem(LS(base), (c.z ? 'z' : '') + (c.m ? 'm' : '') + (c.g ? 'g' : '') + (c.s ? 's' : ''));
-}
+export function setSecs(base: string, c: Secs) { localStorage.setItem(LS(base), secFlags(c)); }
 /** Ključ za pokretanje treninga sa zapamćenim dijelovima (FB_A → FB_A~zmgs…). */
 export function withAddons(key: string) {
   const { base } = splitAddon(key);
@@ -34,13 +32,14 @@ export function AddOns({ tplKey, onChange, title = 'Dijelovi treninga' }: { tplK
   const mob = MOB_FOR(base); const str = STRETCH_FOR[base];
   const set = (p: Partial<Secs>) => {
     const n = { ...cur, ...p };
-    if (!n.z && !n.m && !n.g && !n.s) return; // barem jedan dio
+    if (!secFlags(n)) return; // barem jedan dio
     setSecs(base, n); onChange(secKey(base, n));
   };
   const nm = (items: typeof warm) => items.map((i) => EX[i.ex]?.name).filter(Boolean).join(' · ');
   const rows: { id: string; k: keyof Secs; title: string; sub: string; m: number; names: string }[] = [
     { id: 'sec-z', k: 'z', title: 'Zagrijavanje', sub: 'Disanje i CARs — priprema vrata i zglobova', m: min(warm, s), names: nm(warm) },
-    { id: 'sec-m', k: 'm', title: 'Mobilnost', sub: mob.what, m: min(mob.items, s), names: nm(mob.items) },
+    { id: 'sec-m', k: 'm', title: 'Mobilnost (cijelo tijelo)', sub: mob.what, m: min(mob.items, s), names: nm(mob.items) },
+    { id: 'sec-k', k: 'k', title: 'Mobilnost kukova', sub: 'Svi smjerovi kuka — za golmana i smjene na nogama', m: min(HIP_MOB, s), names: nm(HIP_MOB) },
     { id: 'sec-g', k: 'g', title: 'Glavni trening', sub: t.short.split(' • ')[0], m: min(mainOnly, s), names: nm(mainOnly.filter((i) => i.role !== 'fin')) },
     { id: 'sec-s', k: 's', title: 'Istezanje', sub: str.what, m: min(str.items, s), names: nm(str.items) },
   ];

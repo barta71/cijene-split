@@ -146,3 +146,8 @@
 - Dijelovi treninga: ključ `<base>~<zmgs>` (z zagrijavanje, m mobilnost, g glavni, s istezanje); `secKey`/`splitAddon` u sessions.ts, stari `_M/_S/_MS` su aliasi. Bez `g` → kind `mobilnost` (ne pomiče rotaciju). Redoslijed: zagrijavanje → mobilnost (`role: 'mob'`, `MOB_FOR`: cijelo tijelo, za gornje dane prsni/ramena) → glavni → istezanje (`STRETCH_FOR`). `adapt`/`adaptCircuit` drže `mob` odmah nakon zagrijavanja.
 - `components/AddOns.tsx`: 4 prekidača (`sec-z/m/g/s`), pamti u localStorage `secs_<base>`; koristi se na Danas, PreStart, Šalabahter.
 - Odmor: `Settings.restPct` (default 60 %), `restSec()` u build.ts skalira sve odmore (i u `estimateMin`). Izbor `RestPick` (Kratko 40 / 60 / 80 / Puno 100) na Danas i u Postavkama.
+
+## 2026-12-10 (5): Mobilnost kukova kao 5. dio + Šalabahter za sve faze
+- Dijelovi: `z m k g s` (k = mobilnost kukova `HIP_MOB`, ide iza opće mobilnosti, prije glavnog). Ključ `<base>~<zmkgs>`; stari `_M` = kukovi. `parseFlags`/`secFlags` u sessions.ts.
+- Šalabahter: gornji segment Hibrid AB / Krugovi / S opremom (`GROUPS` = rotacija + gornji + brzi po fazi), donji tabovi treninga. `PlanCheat` ima `key={id}` (runKey se resetira pri promjeni taba).
+- `lib/ladder.ts` META proširen za vježbe iz BW_* i A/B/C/G/SK (4 stupnja, Lakša/Teža, ✓ Svladano).

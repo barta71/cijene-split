@@ -32,6 +32,30 @@ const META: Record<string, Meta> = {
     up: 'var', pauseAt: '',
     timed: ['Više ponavljanja: 6 → 10 guranja po 5 s', 'Sporije: 3 s postupno pojačavaj pritisak', 'Dulje držanje: 8–10 s maksimalnog pritiska', 'Teža varijanta: ruke u „Y“ ili leđnjaci u „W“'],
   },
+  // ---- Krugovi (vlastita težina) ----
+  air_squat: { up: 'var', pauseAt: 'dno čučnja' },
+  sl_glute_bridge: { up: 'var', pauseAt: 'kukovi gore, gluteus stisnut' },
+  towel_row: { up: 'var', pauseAt: 'prsa prema ručniku, lopatice stisnute' },
+  reverse_lunge: { up: 'kg', pauseAt: 'stražnje koljeno tik iznad poda' },
+  step_up: { up: 'var', pauseAt: 'gore na klupi, kuk ispružen' },
+  bench_dip: { up: 'var', pauseAt: 'dno, ramena dolje od ušiju' },
+  prone_ytw: { up: 'var', pauseAt: 'ruke gore, lopatice stisnute' },
+  reverse_crunch: { up: 'var', pauseAt: 'kukovi podignuti s poda' },
+  cossack: { up: 'var', pauseAt: 'dno bočnog čučnja' },
+  dead_bug: { up: 'var', pauseAt: 'ruka i noga ispružene, donja leđa na podu' },
+  plank: { up: 'var', pauseAt: '', timed: ['Produlji izdržaj 30 → 60 s', 'Jače: stisni gluteus i trbuh 100 %, diši kroz nos', 'Podizanje ruke ili noge 2 s, naizmjence', 'Teža varijanta'] },
+  side_plank: { up: 'var', pauseAt: '', timed: ['Produlji izdržaj 20 → 45 s po strani', 'Kukovi više, gluteus stisnut cijelo vrijeme', 'Podizanje gornje noge 2 s', 'Teža varijanta'] },
+  shoulder_taps: { up: 'var', pauseAt: '', timed: ['Produlji 30 → 45 s', 'Sporije, kukovi se ne ljuljaju', 'Stopala uža', 'Teža varijanta'] },
+  // ---- S opremom ----
+  bench_press: { up: 'kg', pauseAt: 'šipka dva prsta iznad prsa' },
+  split_squat: { up: 'kg', pauseAt: 'dno, stražnje koljeno blizu poda' },
+  hip_thrust: { up: 'var', pauseAt: 'kukovi gore, gluteus stisnut' },
+  kb_swing: { up: 'var', pauseAt: 'vrh zamaha, gluteus stisnut' },
+  band_row: { up: 'var', pauseAt: 'laktovi iza tijela' },
+  db_bench_1arm: { up: 'kg', pauseAt: 'bučica uz prsa' },
+  band_pullapart: { up: 'var', pauseAt: 'traka uz prsa' },
+  ham_curl_towel: { up: 'var', pauseAt: 'pete uz gluteus' },
+  suitcase_carry: { up: 'var', pauseAt: '', timed: ['Produlji nošenje 30 → 45 s', 'Sporije hodanje, ramena ravna', 'Svakih 5 koraka 2 s na jednoj nozi', 'Teža girja ili bučica'] },
 };
 export const hasLadder = (exId: string) => !!META[exId];
 
