@@ -29,7 +29,7 @@ export function SettingsScreen() {
           <button className={`chip ${s.phase === 'bw' ? 'on' : ''}`} onClick={() => up({ phase: 'bw' })}>🔥 Vlastita težina (krugovi)</button>
           <button className={`chip ${s.phase === 'oprema' ? 'on' : ''}`} onClick={() => up({ phase: 'oprema' })}>🏋️ S opremom (girja, bučica, šipka)</button>
         </div>
-        <p className="tiny" style={{ margin: 0 }}>Ekran Danas uvijek nudi Trening A, Trening B, Gornji AB i Brzi AB • 25 min (radni dan → Brzi AB, slobodan dan → sljedeći po redu). Vlastita težina: čučnjevi, sklekovi, iskoraci… u krugovima s kratkim prijelazima (zadišeš se). Kad lako radiš 3 kruga po 20+ sklekova i 25 čučnjeva, prebaci na opremu.</p>
+        <p className="tiny" style={{ margin: 0 }}>Ekran Danas nudi treninge odabrane faze: na radni dan brzi trening od 25 min, na slobodan dan sljedeći po redu. Uz svaki trening možeš dodati mobilnost i istezanje. Vlastita težina: čučnjevi, sklekovi, iskoraci… u krugovima s kratkim prijelazima (zadišeš se). Kad lako radiš 3 kruga po 20+ sklekova i 25 čučnjeva, prebaci na opremu.</p>
       </div>
 
       <h2>🕒 Dan i smjene</h2>

@@ -1,5 +1,5 @@
 import type { CheckIn, DayPlan, DayType, SessionLog, Settings } from '../db';
-import { HYBRID_ROTATION, MOB_ONLY, SHORT_KEY, splitAddon, TPL } from '../data/sessions';
+import { MOB_ONLY, OPT_DESC, quickFor, rotationFor, splitAddon, TPL, upperFor } from '../data/sessions';
 import { addDays, diffDays, mondayOf } from '../lib/util';
 
 export const DAY_LABEL: Record<DayType, string> = {
@@ -24,9 +24,11 @@ export interface Plan {
 
 export function plan(date: string, days: Record<string, DayPlan>, checkin: CheckIn | null | undefined, logs: SessionLog[], s: Settings, slotIn?: string): Plan {
   let slot = slotIn;
-  // Danas uvijek nudi 4 opcije: Trening A, Trening B, Gornji AB, Brzi AB • 25 min.
-  const ROT = HYBRID_ROTATION;
-  const G = 'FB_X';
+  // Opcije po fazi: Hibrid (A, B, Gornji AB, Brzi AB), Krugovi (A, B, C, gornji, Brzi krug), S opremom (A, B, C, Gornji + trup, Brza snaga).
+  const ROT = rotationFor(s.phase);
+  const G = upperFor(s.phase);
+  const Q = quickFor(s.phase);
+  const rotTxt = ROT.map((k) => TPL[k].short.replace(/^(Trening|Krug|Snaga) /, '')).join(' → ');
   const lastMob = logs.filter((l) => (l.key === 'MOB' || l.key === 'HIPS') && l.date <= date).sort((a, b) => b.ts - a.ts)[0];
   const MOBK = lastMob?.key === 'HIPS' ? 'MOB' : 'HIPS';
   const trainWhen = (sh: DayPlan['shift']) => slot ?? whenByShift(sh);
@@ -76,9 +78,9 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
     mainAlt = ['R_SHIFT', G];
     reasons.push(`Spremnost ${score}% — danas oporavak umjesto snage. Napredak dolazi iz oporavka.`);
   } else if (work && !legsTight && tom !== 'utakmica') {
-    main = { key: SHORT_KEY, when: trainWhen(shift) };
+    main = { key: Q, when: trainWhen(shift) };
     mainAlt = [G, MOB_ONLY];
-    reasons.push(`Radni dan: Brzi AB • 25 min — skraćeni AB, cijelo tijelo u supersetovima. ${TPL[nextKey].short} ostaje na redu za slobodan dan.`);
+    reasons.push(`Radni dan: ${TPL[Q].short} — skraćena verzija, cijelo tijelo. ${TPL[nextKey].short} ostaje na redu za slobodan dan.`);
   } else if (legsTight) {
     main = { key: G, when: trainWhen(shift), note: 'Noge odmaraju' };
     mainAlt = [MOBK, 'R_SHIFT'];
@@ -96,7 +98,7 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
     // slobodan dan: sljedeći puni trening po redu (A → B → Gornji AB)
     main = { key: nextKey, when: trainWhen(shift) };
     mainAlt = [G, MOB_ONLY];
-    reasons.push(`Slobodan dan: ${TPL[nextKey].short} je na redu (${ROT.map((k) => TPL[k].short.replace('Trening ', '')).join(' → ')}).`);
+    reasons.push(`Slobodan dan: ${TPL[nextKey].short} je na redu (${rotTxt}).`);
     if (lastDays < 2) reasons.push('Snaga je bila jučer — ako se osjećaš umorno, odaberi „Samo mobilnost / istezanje“.');
     else if (weekCount >= s.weeklyTarget) reasons.push(`Tjedni cilj (${s.weeklyTarget}×) je već ispunjen — trening je bonus.`);
     else if (lastDays < 99) reasons.push(`Zadnja snaga prije ${lastDays} ${lastDays === 1 ? 'dan' : 'dana'}.`);
@@ -123,18 +125,17 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
     const lastAgo = lastRot ? diffDays(date, lastRot.date) : null;
     const ago = (n: number | null) => (n === null ? '' : n === 0 ? ' (danas)' : ` (prije ${n} ${n === 1 ? 'dan' : 'dana'})`);
     const rotWhy = (k: string) => {
-      if (k === nextKey) return lastRot ? `Na redu za slobodan dan — zadnji je bio ${TPL[splitAddon(lastRot.key).base].short}${ago(lastAgo)}.` : 'Na redu za slobodan dan — početak rotacije A → B → Gornji AB.';
+      if (k === nextKey) return lastRot ? `Na redu za slobodan dan — zadnji je bio ${TPL[splitAddon(lastRot.key).base].short}${ago(lastAgo)}.` : `Na redu za slobodan dan — početak rotacije ${rotTxt}.`;
       if (lastRot && splitAddon(lastRot.key).base === k) return `Bio je zadnji${ago(lastAgo)} — idući put.`;
-      return 'Puni trening — po redu A → B → Gornji AB.';
+      return `Po redu: ${rotTxt}.`;
     };
-    options.push({ key: 'FB_A', why: 'Puni trening: čučanj · sklekovi · veslanje. ' + (legsNo ? `Ne danas: ${legsWhy}.` : rotWhy('FB_A')), avoid: legsNo });
-    options.push({ key: 'FB_B', why: 'Puni trening: hinge · uski sklek · face pull · most. ' + (legsNo ? `Ne danas: ${legsWhy}.` : rotWhy('FB_B')), avoid: legsNo });
-    options.push({ key: G, why: 'Gornji dio tijela i core, noge odmaraju. ' + (legsNo ? `Dobar izbor danas: ${legsWhy}.` : rotWhy(G)) });
-    options.push({ key: SHORT_KEY, why: work ? `Radni dan: skraćeni AB, gotovo za 25 min${shift === 'jutro' ? ' — poslije smjene i obroka' : shift === 'popodne' ? ' — ujutro prije smjene' : ''}.` : 'Skraćeni AB za dane kad si na poslu ili imaš samo 25 min.', avoid: legsNo });
+    for (const k of ROT.filter((k) => k !== G)) options.push({ key: k, why: `${OPT_DESC[k] ?? ''} ` + (legsNo ? `Ne danas: ${legsWhy}.` : rotWhy(k)), avoid: legsNo });
+    options.push({ key: G, why: 'Gornji dio tijela i core, noge odmaraju. ' + (legsNo ? `Dobar izbor danas: ${legsWhy}.` : ROT.includes(G) ? rotWhy(G) : 'Kad su noge umorne od smjene ili nogometa.') });
+    options.push({ key: Q, why: work ? `Radni dan: skraćena verzija, gotovo za 25 min${shift === 'jutro' ? ' — poslije smjene i obroka' : shift === 'popodne' ? ' — ujutro prije smjene' : ''}.` : 'Skraćena verzija za dane kad si na poslu ili imaš samo 25 min.', avoid: legsNo });
     if (training && main) options.forEach((o) => { o.rec = o.key === main!.key; });
     if (!options.some((o) => o.rec) && !doneToday && d !== 'odmor' && d !== 'utakmica' && !checkin?.redFlag) {
       // glavni prijedlog nije snaga — ipak označi najpametniju opciju ako netko želi trenirati
-      const best = legsNo ? G : work ? SHORT_KEY : nextKey;
+      const best = legsNo ? G : work ? Q : nextKey;
       options.forEach((o) => { o.rec = o.key === best; });
     }
     options.sort((a, b) => Number(!!b.rec) - Number(!!a.rec) || Number(!!a.avoid) - Number(!!b.avoid));

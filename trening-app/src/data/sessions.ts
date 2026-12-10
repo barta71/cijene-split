@@ -107,6 +107,22 @@ export const TEMPLATES: Template[] = [
     ],
   },
   {
+    key: 'BW_K', title: 'Brzi krug · 25 min', short: 'Brzi krug • 25 min', kind: 'snaga', emoji: '⏱️',
+    desc: 'Za radni dan: vlastita težina u 25 min. Dva para × 3 kruga s kratkim prijelazima (zadišeš se), pa kratki trup. Bez ičega na vratu.',
+    items: [
+      { ex: 'breath_90_90', role: 'warm', sec: 45 },
+      { ex: 'cat_cow', role: 'warm', reps: [6, 6] },
+      { ex: 'hip_cars', role: 'warm', reps: [2, 2] },
+      { ex: 'shoulder_cars', role: 'warm', reps: [2, 2] },
+      { ex: 'air_squat', role: 'main', reps: [15, 25], v: 0, lower: true, g: 1, rounds: 3, groupRest: 60, rest: 15 },
+      { ex: 'pushup', role: 'main', reps: [8, 20], v: 1, g: 1, rest: 15 },
+      { ex: 'reverse_lunge', role: 'main', reps: [8, 12], v: 0, lower: true, g: 2, rounds: 3, groupRest: 60, rest: 15 },
+      { ex: 'towel_row', role: 'acc', reps: [10, 15], v: 0, g: 2, rest: 15 },
+      { ex: 'plank', role: 'core', sec: 30, v: 0, g: 3, rounds: 1, groupRest: 0, rest: 15 },
+      { ex: 'dead_bug', role: 'core', reps: [6, 6], v: 1, g: 3, rest: 0 },
+    ],
+  },
+  {
     key: 'BW_A', title: 'Tijelo A · čučanj + sklek (krug)', short: 'Krug A', kind: 'snaga', emoji: '🔥',
     desc: 'Vlastita težina, kružno: čučnjevi, sklekovi, jednonožni most, veslanje ručnikom, plank. Kratki prijelazi — zadišeš se. Završava 90/90 PAILs/RAILs.',
     items: [
@@ -199,6 +215,22 @@ export const TEMPLATES: Template[] = [
       { ex: 'sphinx', role: 'mob', sec: 40 },
       { ex: 'lying_twist', role: 'mob', sec: 30 },
       { ex: 'childs_pose', role: 'mob', sec: 45 },
+    ],
+  },
+  {
+    key: 'SK', title: 'Brza snaga · 25 min', short: 'Brza snaga • 25 min', kind: 'snaga', emoji: '⏱️',
+    desc: 'Za radni dan: s opremom u 25 min. Dva para (supersetovi) × 2 kruga, svaka serija do tehničkog otkaza, pa stražnje rame i bočni plank. Bez potisaka iznad glave.',
+    items: [
+      { ex: 'breath_90_90', role: 'warm', sec: 45 },
+      { ex: 'cat_cow', role: 'warm', reps: [6, 6] },
+      { ex: 'hip_cars', role: 'warm', reps: [2, 2] },
+      { ex: 'shoulder_cars', role: 'warm', reps: [2, 2] },
+      { ex: 'goblet_squat', role: 'main', reps: [6, 10], kg: 12, v: 1, lower: true, g: 1, rounds: 2, groupRest: 90, rest: 45 },
+      { ex: 'bench_press', role: 'main', reps: [6, 10], v: 1, g: 1, rest: 45 },
+      { ex: 'kb_swing', role: 'main', reps: [12, 15], v: 1, lower: true, g: 2, rounds: 2, groupRest: 90, rest: 45 },
+      { ex: 'db_row', role: 'acc', reps: [8, 12], kg: 12, g: 2, rest: 45 },
+      { ex: 'band_pullapart', role: 'acc', reps: [15, 25], g: 3, rounds: 1, groupRest: 0, rest: 20 },
+      { ex: 'side_plank', role: 'core', sec: 30, v: 1, g: 3, rest: 0 },
     ],
   },
   {
@@ -406,10 +438,29 @@ export const STRETCH_FOR: Record<string, { what: string; items: Item[] }> = {
     ],
   },
 };
-export const ADDON_BASES = ['FB_A', 'FB_B', 'FB_X', 'FB_K'];
+// Krugovi (vlastita težina) i S opremom koriste iste ciljane rutine istezanja
+const C_STRETCH = {
+  what: 'aduktori, gluteus, stražnja loža, gornja leđa',
+  items: [
+    { ex: 'butterfly', role: 'fin', sec: 45 },
+    { ex: 'pigeon', role: 'fin', sec: 45 },
+    { ex: 'hamstring_strap', role: 'fin', sec: 40 },
+    { ex: 'figure4', role: 'fin', sec: 30 },
+    { ex: 'thread_needle', role: 'fin', reps: [5, 5] },
+    { ex: 'childs_pose', role: 'fin', sec: 45 },
+  ] as Item[],
+};
+Object.assign(STRETCH_FOR, {
+  BW_A: STRETCH_FOR.FB_A, BW_B: STRETCH_FOR.FB_A, BW_C: C_STRETCH, BW_U: STRETCH_FOR.FB_X, BW_K: STRETCH_FOR.FB_K,
+  A: STRETCH_FOR.FB_A, B: STRETCH_FOR.FB_B, C: C_STRETCH, G: STRETCH_FOR.FB_X, SK: STRETCH_FOR.FB_K,
+});
+export const ADDON_BASES = ['FB_A', 'FB_B', 'FB_X', 'FB_K', 'BW_A', 'BW_B', 'BW_C', 'BW_U', 'BW_K', 'A', 'B', 'C', 'G', 'SK'];
 /** FB_A_M = + mobilnost kukova, FB_A_S = + istezanje, FB_A_MS = oboje */
 export const addonKey = (base: string, m: boolean, st: boolean) => base + (m || st ? '_' + (m ? 'M' : '') + (st ? 'S' : '') : '');
-export const splitAddon = (key: string) => { const m = key.match(/^(FB_[ABXK])(?:_(M?)(S?))?$/); return m ? { base: m[1], m: !!m[2], s: !!m[3] } : { base: key, m: false, s: false }; };
+export const splitAddon = (key: string) => {
+  const m = key.match(/^(.+)_(M|S|MS)$/);
+  return m && ADDON_BASES.includes(m[1]) ? { base: m[1], m: m[2].includes('M'), s: m[2].includes('S') } : { base: key, m: false, s: false };
+};
 const MOB10: Template = { key: 'MOB10', title: 'Mobilnost kukova · 10 min', short: 'Kukovi 10′', kind: 'mobilnost', emoji: '🔓', desc: 'CARs, 90/90 s podizanjem, žaba, kozački, duboki čučanj, avion, leptir.', items: MOB_HIPS.map((i) => ({ ...i, role: 'mob' as const })) };
 TEMPLATES.push(MOB10); TPL.MOB10 = MOB10;
 /** Samostalno: mobilnost i istezanje za dan odmora (torakalni dio + kukovi + opće istezanje). */
@@ -446,7 +497,16 @@ export const STRENGTH_ROTATION = ['A', 'B', 'C'];
 export const BW_ROTATION = ['BW_A', 'BW_B', 'BW_C'];
 /** Slobodni dani: Trening A → Trening B → Gornji AB, pa ispočetka. Radni dan: Brzi AB • 25 min. */
 export const HYBRID_ROTATION = ['FB_A', 'FB_B', 'FB_X'];
-export const rotationFor = (phase?: string) => (phase === 'oprema' ? STRENGTH_ROTATION : phase === 'bw' ? BW_ROTATION : HYBRID_ROTATION);
+/** Krugovi i S opremom: A → B → C na slobodne dane, gornji dio posebno. */
+export const rotationFor = (phase?: string): string[] => (phase === 'oprema' ? STRENGTH_ROTATION : phase === 'bw' ? BW_ROTATION : HYBRID_ROTATION);
 /** Brzi AB • 25 min: skraćeni AB za radne dane. */
 export const SHORT_KEY = 'FB_K';
 export const upperFor = (phase?: string) => (phase === 'oprema' ? 'G' : phase === 'bw' ? 'BW_U' : 'FB_X');
+/** Brzi trening od 25 min za radni dan, po fazi. */
+export const quickFor = (phase?: string) => (phase === 'oprema' ? 'SK' : phase === 'bw' ? 'BW_K' : SHORT_KEY);
+/** Kratki opis opcije na ekranu Danas. */
+export const OPT_DESC: Record<string, string> = {
+  FB_A: 'Puni trening: čučanj · sklekovi · veslanje.', FB_B: 'Puni trening: hinge · uski sklek · face pull · most.',
+  BW_A: 'Krug: čučnjevi · sklekovi · most · veslanje.', BW_B: 'Krug: iskoraci · step-up · propadanja · Y-T-W.', BW_C: 'Krug: bočno i eksplozivno — za golmana.',
+  A: 'Snaga: goblet · bench · RDL · veslanje.', B: 'Snaga: zamasi · bugarski · hip thrust · trake.', C: 'Snaga: bočno, jedna noga — za golmana.',
+};

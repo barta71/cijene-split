@@ -136,3 +136,7 @@
 - Radni dan (`smjena` ili `teska`) → glavni prijedlog Brzi AB, osim ako su noge zategnute ili je sutra utakmica (tada Gornji AB). Slobodan dan → sljedeći po redu; „snaga jučer“ / „tjedni cilj ispunjen“ su sad samo napomene, ne mijenjaju prijedlog.
 - Novi predložak `MOBST` (`MOB_ONLY`) „Samo mobilnost / istezanje“ (torakalni dio + MOB_HIPS + opće istezanje); glavni prijedlog za dan `odmor`, i zadnja opcija u popisu na Danas (`opt-MOBST`).
 - Hero na Danas: jedan prekidač „Mobilnost i istezanje“ (`data-testid="add-mobstr"`) = oba dodatka (M+S) za odabrani trening; trajanje u naslovu se odmah ažurira, Kreni pokreće `<base>_MS`. Dijeli localStorage `addons_<base>` s AddOns.
+
+## 2026-12-10 (3): Danas po fazi (Krugovi / S opremom isto kao Hibrid)
+- Planner opet gleda `s.phase`: `rotationFor` (Hibrid A→B→Gornji AB; Krugovi BW_A→B→C; Oprema A→B→C), `upperFor`, novi `quickFor` (Hibrid `FB_K`, Krugovi `BW_K` „Brzi krug • 25 min“, Oprema `SK` „Brza snaga • 25 min“). Radni dan → quick, slobodan → sljedeći po redu. Opisi opcija u `OPT_DESC`.
+- Dodaci (mobilnost + istezanje) za sve: `ADDON_BASES` uključuje BW_A/B/C/U/K i A/B/C/G/SK; `STRETCH_FOR` za njih (dijele FB setove + `C_STRETCH` za C). `splitAddon` je generički (`<base>_M|S|MS`, base mora biti u ADDON_BASES).
