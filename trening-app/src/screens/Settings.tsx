@@ -5,6 +5,7 @@ import { backupNow, exportCsv, exportIcs, restoreBackup } from '../lib/backup';
 import { loadAudioCfg, speak, unlockAudio, beepEnd } from '../lib/audio';
 import { Stepper, Toggle, Top, toast } from '../components/ui';
 import { getTheme, setTheme } from '../lib/theme';
+import { getTbPad, setTbPad, viewportInfo } from '../lib/viewport';
 
 export function SettingsScreen() {
   const s = useSettings();
@@ -110,6 +111,8 @@ export function SettingsScreen() {
         <button className="btn" onClick={() => exportCsv()}>📊 Izvoz CSV</button>
       </div>
 
+      <TabBarCard />
+
       <h2>📲 Instalacija na iPhone</h2>
       <div className="card small">
         <ol className="steps">
@@ -137,5 +140,21 @@ function ThemeCard() {
     <div className="card">
       <Toggle on={t === 'light'} onChange={(v) => { const n = v ? 'light' : 'dark'; setTheme(n); setT(n); }} label="☀️ Svijetla tema" hint="Isključeno = tamna tema" />
     </div>
+  );
+}
+
+function TabBarCard() {
+  const [pad, setPad] = useState(getTbPad());
+  const [info, setInfo] = useState('');
+  useEffect(() => setInfo(viewportInfo()), [pad]);
+  return (
+    <>
+      <h2>📱 Donji izbornik</h2>
+      <div className="card small">
+        <p>Razmak ispod izbornika (na iPhoneu s početnog zaslona). Manje = izbornik niže.</p>
+        <Stepper value={pad} min={0} max={40} step={2} label="px" onChange={(v) => { setPad(v); setTbPad(v); }} />
+        <p className="tiny muted">{info}</p>
+      </div>
+    </>
   );
 }

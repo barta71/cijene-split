@@ -130,3 +130,4 @@ Važni kv ključevi: `settings` (migracije preko `sv`, sada 5), `runner`, `fail`
 
 ## 2026-12-10 (14): Tab bar na samom dnu (iOS PWA)
 - Korisnik i dalje vidio prazninu ispod tab bara (~47 pt = visina gornje safe-area → iOS skrati prozor). `lib/viewport.ts` (`initViewport()` u main.tsx, samo standalone): sakrij/pokaži `#root` za ponovno mjerenje (pri pokretanju, povratku u app, nakon tipkovnice), `--vgap` = screen − innerHeight; uz `html[data-vshort]` tab bar ne dodaje safe-area razmak. Ako i dalje ne valja — pitaj za novi screenshot.
+- (15) iPhone 15 Pro (393×852). U PWA tab bar više ne dodaje safe-area razmak: `padding-bottom: var(--tb-pad)` (default 12 px, kv nije — localStorage `tbPad`). Postavke → „📱 Donji izbornik“: stepper 0–40 px + dijagnostika (ekran/prozor/donji rub/PWA) — ako i dalje ne valja, traži screenshot te kartice.

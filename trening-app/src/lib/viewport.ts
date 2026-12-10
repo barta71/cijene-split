@@ -34,6 +34,7 @@ function fix() {
 export function initViewport() {
   if (!standalone()) return;
   document.documentElement.setAttribute('data-standalone', '');
+  setTbPad(getTbPad());
   measure();
   const later = () => { setTimeout(fix, 150); setTimeout(fix, 600); };
   later();
@@ -45,4 +46,24 @@ export function initViewport() {
     const t = e.target as HTMLElement | null;
     if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) later();
   });
+}
+
+// Razmak ispod donjeg izbornika u PWA (px) — korisnik ga može fino podesiti u Postavkama.
+export const TB_PAD_DEFAULT = 12;
+export function getTbPad(): number {
+  const v = Number(localStorage.getItem('tbPad'));
+  return localStorage.getItem('tbPad') !== null && Number.isFinite(v) ? v : TB_PAD_DEFAULT;
+}
+export function setTbPad(v: number) {
+  localStorage.setItem('tbPad', String(v));
+  document.documentElement.style.setProperty('--tb-pad', `${v}px`);
+}
+export function viewportInfo() {
+  const sb = getComputedStyle(document.documentElement).getPropertyValue('--safe-b');
+  const probe = document.createElement('div');
+  probe.style.cssText = `position:fixed;bottom:0;height:${sb || '0px'};width:1px;visibility:hidden`;
+  document.body.appendChild(probe);
+  const safe = probe.getBoundingClientRect().height;
+  probe.remove();
+  return `ekran ${screen.width}×${screen.height} · prozor ${innerWidth}×${innerHeight} · donji rub ${Math.round(safe)} · ${standalone() ? 'PWA' : 'Safari'}`;
 }
