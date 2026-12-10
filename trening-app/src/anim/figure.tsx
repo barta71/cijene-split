@@ -190,14 +190,14 @@ function Props({ s, props }: { s: Solved; props: Prop[] }) {
             return <rect key={i} x={p.x} y={20} width={6} height={FLOOR - 20} fill="var(--prop)" opacity={0.6} />;
           case 'band': {
             const a = anchorPt(s, p.from), b = anchorPt(s, p.to);
-            return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#f5d90a" strokeWidth={3} strokeLinecap="round" />;
+            return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="var(--tx)" strokeWidth={3} strokeLinecap="round" />;
           }
           case 'roller': {
             const c = anchorPt(s, p.at);
-            return <circle key={i} cx={c[0]} cy={c[1]} r={9} fill="#3b82f6" opacity={0.85} />;
+            return <circle key={i} cx={c[0]} cy={c[1]} r={9} fill="var(--tx2)" opacity={0.85} />;
           }
           case 'ball':
-            return <circle key={i} cx={p.at[0]} cy={p.at[1]} r={8} fill="#e5e7eb" />;
+            return <circle key={i} cx={p.at[0]} cy={p.at[1]} r={8} fill="var(--tx2)" />;
           case 'kb': {
             const hs = p.at === 'hands' ? [lerpV(s.hnd, s.hnd2, 0.5)] : [p.at === 'hand' ? s.hnd : s.hnd2];
             return hs.map((h, j) => (

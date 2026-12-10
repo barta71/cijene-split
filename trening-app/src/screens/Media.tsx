@@ -190,7 +190,7 @@ function VideoView({ m }: { m: Media }) {
   );
 }
 
-const COLORS = ['#2dd4bf', '#f59e0b', '#f87171', '#ffffff'];
+const COLORS = ['#ffffff', '#a1a1aa', '#52525b', '#09090b'];
 type Tool = 'pen' | 'line' | 'arrow' | 'angle' | 'text';
 const TOOLS: { v: Tool; l: string }[] = [{ v: 'angle', l: '📐 Kut' }, { v: 'line', l: '╱ Linija' }, { v: 'arrow', l: '➜ Strelica' }, { v: 'pen', l: '✏️ Olovka' }, { v: 'text', l: 'T Tekst' }];
 
@@ -206,7 +206,7 @@ function drawShapes(ctx: CanvasRenderingContext2D, shapes: Shape[], W: number, H
     ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = Math.max(1, W / 800);
     for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo((W * i) / 6, 0); ctx.lineTo((W * i) / 6, H); ctx.stroke(); }
     for (let i = 1; i < 8; i++) { ctx.beginPath(); ctx.moveTo(0, (H * i) / 8); ctx.lineTo(W, (H * i) / 8); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(45,212,191,.7)'; ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+    ctx.strokeStyle = 'rgba(250,250,250,.6)'; ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
   }
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const s of shapes) {

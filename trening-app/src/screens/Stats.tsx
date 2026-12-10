@@ -5,7 +5,7 @@ import { addDays, fmtDate, mondayOf, today, mmss } from '../lib/util';
 import { Top, toast } from '../components/ui';
 
 const C1 = 'var(--acc)'; // snaga
-const C2 = 'var(--warn)'; // reseti/mobilnost
+const C2 = 'var(--tx2)'; // reseti/mobilnost
 
 type Pt = { x: string; v: number | null; tip: string };
 

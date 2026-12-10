@@ -90,7 +90,7 @@ export function NutritionScreen() {
 
       <div className="card">
         <Bar l="🥩 Protein" v={tot.p} t={T.p} u="g" col="var(--acc)" />
-        <Bar l="🌾 Vlakna" v={tot.f} t={T.f} u="g" col="#a3e635" />
+        <Bar l="🌾 Vlakna" v={tot.f} t={T.f} u="g" col="var(--tx2)" />
         <div className="row between tiny" style={{ marginTop: 8 }}>
           <span>🔥 {Math.round(tot.k)} kcal{T.k ? ` / ~${T.k}` : ''}</span><span>cilj proteina: {T.pNote}</span>
         </div>
@@ -146,7 +146,7 @@ export function NutritionScreen() {
               <button key={x} className="grow col" style={{ alignItems: 'center', gap: 2, background: 'none', border: 0, color: 'var(--tx)', padding: 0 }} onClick={() => setD(x)}>
                 <div className="row" style={{ gap: 2, alignItems: 'flex-end', height: 64 }}>
                   <div style={{ width: 9, height: `${Math.min(1, st.p / T.p) * 64}px`, background: 'var(--acc)', borderRadius: 3 }} />
-                  <div style={{ width: 9, height: `${Math.min(1, st.f / T.f) * 64}px`, background: '#a3e635', borderRadius: 3 }} />
+                  <div style={{ width: 9, height: `${Math.min(1, st.f / T.f) * 64}px`, background: 'var(--tx2)', borderRadius: 3 }} />
                 </div>
                 <span className="tiny" style={{ fontWeight: x === d ? 800 : 400 }}>{dayShort(x)}</span>
               </button>
@@ -407,7 +407,7 @@ export function NutritionCard() {
       <div className="tiny">{fs.sub}</div>
       <div className="grid2" style={{ marginTop: 6 }}>
         <div className="tiny">🥩 {Math.round(tot.p)}/{T.p} g<div className="progress"><div style={{ width: `${Math.min(100, tot.p / T.p * 100)}%` }} /></div></div>
-        <div className="tiny">🌾 {Math.round(tot.f)}/{T.f} g<div className="progress"><div style={{ width: `${Math.min(100, tot.f / T.f * 100)}%`, background: '#a3e635' }} /></div></div>
+        <div className="tiny">🌾 {Math.round(tot.f)}/{T.f} g<div className="progress"><div style={{ width: `${Math.min(100, tot.f / T.f * 100)}%`, background: 'var(--tx2)' }} /></div></div>
       </div>
     </a>
   );
