@@ -75,6 +75,12 @@
   - ako je `id` iz `FOODS`, emoji i „često“ se vežu uz namirnicu, ali se koriste Geminijeve vrijednosti.
 - `lib/backup.ts`: ZIP backup koji uključuje `meals` (stari `aiKey` izbacuje); zatim CSV i ICS izvoz.
 
+**Otkaz i progresija** (`#/otkaz`, gumb na Danas i Vježbe)
+- `lib/fail.ts`: stanje u kv `fail` = `{ex: FEx[], log: FLog[], status}` (ulazi u backup). `FEx`: oprema `eq` bw/db/kb/band, `kg`, `reps`, tempo `ecc`-`pause`-X-0, `sets`, `variant` + `ladder`, `day` A/B. `DEFAULT_EX` = 10 vježbi bez zgibova/dipsa, vrat-sigurno.
+- `suggest()`: vrh raspona + čista forma + RIR≤1 → spuštanje do 4 s → pauza do 2 s → +`dbStep` kg (do `dbMaxKg`, tempo reset) → teža varijanta. 2× ispod min → korak natrag.
+- Gemini: `geminiExport()` (tekst + traženi JSON `{changes, add, remove, comment}`), `parseGeminiPlan()` (koristi `jsonCandidates/tryJson` iz `lib/gemini.ts`), `applyPlan()`.
+- `screens/Fail.tsx`: kartica stanja (umor, smjena, utakmica, bol), Gemini Sync (testid `gem-copy`, `gem-paste`, `gem-ta`, `gem-plan`, `gem-apply`), kartica po vježbi (`fx-<id>`, `log`, `sug`), EditSheet.
+
 ## Kako se testiralo
 - Playwright skripte s emulacijom iPhonea 13 nad `http://localhost:5173`.
 - Chromium je predinstaliran: `require('playwright')`, bez `playwright install`.
@@ -96,6 +102,7 @@
 ## Stanje (zadnja sesija)
 - Monokromatska crno-siva paleta (tamna + svijetla) primijenjena.
 - Napravljeno: Spremljeni obroci, datum obroka, kalendar Dan/Tjedan/Lista (TimeGrid), Sheet preko portala (iOS tapovi), Ciljevi + „Spreman za bench“, slagač treninga + Gemini za trening.
+- Dodano: „Otkaz i progresija“ + Gemini Sync za trening.
 - Otvoreno: korisnik je poslao sliku iOS biranja vremena u obroku bez opisa problema. Ako se javi, pitaj što točno ne radi.
 - Korisnik često vidi staru verziju (PWA cache). Uvijek mu reci da zatvori i ponovno otvori app 2–3×.
 

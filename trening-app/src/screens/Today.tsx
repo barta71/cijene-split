@@ -72,6 +72,8 @@ export function Today() {
         </div>
       )}
 
+      <a className="btn pri big" href="#/otkaz" style={{ margin: '6px 0' }}>💥 Otkaz i progresija</a>
+
       <a className="card" href="#/raspored" style={{ display: 'block', textDecoration: 'none', color: 'var(--tx)', padding: 10 }}>
         <div className="row between"><b>{DAY_EMOJI[dayType]} {DAY_LABEL[dayType]}{shift ? ` · ${shift === 'jutro' ? 'jutarnja' : 'popodnevna'}` : ''}</b><span className="tiny">kalendar ›</span></div>
         {todayEv.length ? (

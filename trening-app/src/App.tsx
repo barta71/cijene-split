@@ -15,6 +15,7 @@ import { Welcome } from './screens/Welcome';
 import { NutritionScreen } from './screens/Nutrition';
 import { GoalsScreen } from './screens/Goals';
 import { BuilderScreen } from './screens/Builder';
+import { FailScreen } from './screens/Fail';
 import { loadCustom } from './lib/custom';
 
 const TABS = [
@@ -49,13 +50,14 @@ export function App() {
     case 'snimke': page = <MediaScreen preEx={b} />; break;
     case 'snimka': page = <MediaView id={Number(b)} />; break;
     case 'usporedi': page = <Compare a={Number(b)} b={Number(c)} />; break;
+    case 'otkaz': page = <FailScreen />; break;
     case 'ciljevi': page = <GoalsScreen />; break;
     case 'slozi': page = <BuilderScreen key={b ?? ''} editKey={b} />; break;
     case 'prehrana': page = <NutritionScreen />; break;
     case 'postavke': page = <SettingsScreen />; break;
     default: page = <Today />;
   }
-  const tab = '/' + (a === 'vjezba' || a === 'salabahter' ? 'vjezbe' : a === 'snimka' || a === 'usporedi' ? 'snimke' : a === 'start' || a === 'checkin' || a === 'postavke' ? '' : a);
+  const tab = '/' + (a === 'vjezba' || a === 'salabahter' ? 'vjezbe' : a === 'otkaz' ? 'vjezbe' : a === 'snimka' || a === 'usporedi' ? 'snimke' : a === 'start' || a === 'checkin' || a === 'postavke' ? '' : a);
   return (
     <div className="shell">
       <main className="scroller"><div className="app">{page}</div></main>
