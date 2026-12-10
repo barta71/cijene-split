@@ -248,3 +248,86 @@ h3 { font-size: 15px; font-weight: 600; line-height: 1.3; }
 .sheet { background: var(--bg-card); border: 0; border-top: 1px solid var(--border-strong); border-radius: 24px 24px 0 0; padding: 12px 20px calc(24px + var(--safe-b)); }
 .sheet::before { content: ""; display: block; width: 36px; height: 4px; margin: 0 auto 16px; border-radius: var(--radius-pill); background: var(--border-strong); }
 .toast { top: calc(12px + var(--safe-t)); bottom: auto; padding: 10px 18px; background: var(--bg-card-elevated); color: var(--text-1); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+/* ===== Redizajn 2026-12: Home „jedan ekran — tri zone“ + Šalabahter ===== */
+:root { --shadow-1: 0 1px 2px rgba(0,0,0,.35), 0 6px 20px rgba(0,0,0,.25); --shadow-2: 0 2px 6px rgba(0,0,0,.4), 0 14px 36px rgba(0,0,0,.3); --hair: color-mix(in srgb, var(--line) 55%, transparent); }
+:root[data-theme="light"] { --shadow-1: 0 1px 2px rgba(15,23,42,.06), 0 6px 20px rgba(15,23,42,.06); --shadow-2: 0 2px 6px rgba(15,23,42,.06), 0 14px 36px rgba(15,23,42,.10); }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.eyebrow.acc { color: var(--acc); }
+.iconbtn { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-card); box-shadow: var(--shadow-1); text-decoration: none; font-size: 17px; }
+
+.home { display: flex; flex-direction: column; gap: 17px; padding-top: 4px; }
+.home h1 { margin: 2px 0 0; }
+.ctx-pill { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-radius: 999px; background: var(--bg-card); box-shadow: var(--shadow-1); color: var(--text-1); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+a.chip { text-decoration: none; }
+.ctx-pill > .grow { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ctx-pill .dot-sep { color: var(--text-3); margin: 0 2px; }
+.ctx-pill .chev, .rrow .chev { color: var(--text-3); font-size: 18px; line-height: 1; }
+.macrobar { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 2px 4px; text-decoration: none; color: var(--text-1); }
+.mbar-l { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--text-2); margin-bottom: 6px; }
+.mbar-l b { color: var(--text-1); font-variant-numeric: tabular-nums; font-size: 13px; }
+.thin { height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--tx3) 28%, transparent); overflow: hidden; }
+.thin > div { height: 100%; border-radius: 99px; background: var(--acc); transition: width .3s; }
+.thin > div.fiber { background: var(--ok); }
+.soft { padding: 12px 16px; border-radius: 16px; background: var(--bg-card); box-shadow: var(--shadow-1); }
+.warnline { background: var(--warn-soft); color: var(--text-1); }
+
+.focus { padding: 20px; border-radius: 24px; background: var(--bg-card); box-shadow: var(--shadow-2); }
+.focus-div { height: 1px; background: var(--hair); margin: 16px -20px; }
+.focus-title { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; margin-top: 6px; }
+.focus .btn.big { min-height: 56px; font-size: 17px; border-radius: 18px; }
+.chip.subtle { background: transparent; border-color: var(--hair); color: var(--text-2); }
+.qc { display: flex; flex-direction: column; gap: 10px; }
+.qc-row { display: flex; align-items: center; gap: 10px; }
+.qc-l { font-size: 13px; font-weight: 600; color: var(--text-2); min-width: 82px; }
+.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--bg-card-elevated); }
+.seg > a, .seg > button { appearance: none; border: 0; background: transparent; color: var(--text-2); font-weight: 650; font-size: 14px; padding: 8px 14px; border-radius: 9px; text-decoration: none; text-align: center; cursor: pointer; }
+.seg > .on { background: var(--bg-card); color: var(--text-1); box-shadow: var(--shadow-1); }
+.seg > .on.warn { color: var(--warn); }
+.seg.sm > button { min-width: 34px; padding: 6px 10px; font-size: 13px; }
+.section-h { font-size: 13px; font-weight: 700; color: var(--text-2); margin: 4px 4px -8px; }
+.rlist { border-radius: 18px; background: var(--bg-card); box-shadow: var(--shadow-1); overflow: hidden; }
+.rrow { display: flex; align-items: center; gap: 10px; padding: 14px 16px; text-decoration: none; color: var(--text-1); font-size: 14px; }
+.rrow + .rrow { border-top: 1px solid var(--hair); }
+.rrow.done { opacity: .5; }
+
+/* tab bar: 4 ikone s kratkim labelama */
+.tabbar a { font-size: 10px; font-weight: 600; gap: 3px; flex-direction: column; }
+.tabbar a .ic { opacity: .55; display: flex; } .tabbar a.on .ic { opacity: 1; }
+.tabbar a .lbl { font-size: 10px; letter-spacing: .01em; }
+.tabbar a.on::after { display: none; }
+.tabbar { height: calc(58px + var(--safe-b)); }
+
+/* Šalabahter */
+.seg[role="tablist"] { display: flex; width: 100%; margin-bottom: 18px; }
+.seg[role="tablist"] > a { flex: 1; }
+.plan { display: flex; flex-direction: column; gap: 14px; }
+.plan-head h1 { font-size: 22px; margin: 0 0 4px; }
+.plan-head p { margin: 0 0 10px; }
+.acc-block { border-radius: 18px; background: var(--bg-card); box-shadow: var(--shadow-1); padding: 0 16px; }
+.acc-block > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 0; font-weight: 650; cursor: pointer; }
+.acc-block > summary::-webkit-details-marker { display: none; }
+.acc-block > summary::after { content: '›'; color: var(--text-3); font-size: 20px; transition: transform .2s; margin-left: 6px; }
+.acc-block[open] > summary::after { transform: rotate(90deg); }
+.acc-block > summary > span:first-child { flex: 1; }
+.warm-list { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; }
+.warm-row { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-1); }
+.fig.xs { width: 54px; height: 44px; flex: none; }
+.wcard { border-radius: 20px; background: var(--bg-card); box-shadow: var(--shadow-1); padding: 16px; }
+.wfig { flex: none; width: 92px; }
+.wfig .fig { width: 92px; height: auto; }
+.wname { font-weight: 700; font-size: 16px; line-height: 1.25; margin-bottom: 2px; }
+.steps4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 14px; }
+.steps4 button { appearance: none; border: 0; border-radius: 10px; padding: 7px 2px 6px; background: var(--bg-card-elevated); color: var(--text-3); display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer; }
+.steps4 button b { font-size: 14px; }
+.steps4 button span { font-size: 10px; font-weight: 600; }
+.steps4 button.done { color: var(--acc); background: var(--acc-soft); }
+.steps4 button.on { background: var(--acc); color: var(--acc-ink); }
+.lvl-text { margin-top: 10px; color: var(--text-1); }
+.wcard .more { appearance: none; background: none; border: 0; padding: 10px 0 0; color: var(--text-3); font-size: 12px; font-weight: 600; cursor: pointer; }
+.ladder-list { margin: 0; padding: 0 0 4px 18px; display: grid; gap: 6px; }
+@media print {
+  .wcard, .acc-block, .focus { box-shadow: none; border: 1px solid #ddd; background: #fff; color: #111; break-inside: avoid; }
+  .acc-block:not([open]) > *:not(summary) { display: block; }
+  .steps4 button.on { background: #0f766e; color: #fff; }
+}

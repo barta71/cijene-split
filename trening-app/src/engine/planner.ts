@@ -69,6 +69,10 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
     main = { key: MOBK, when: 'kad ti paše' };
     mainAlt = ['R_SHIFT', G];
     reasons.push(`Spremnost ${score}% — danas oporavak umjesto snage. Napredak dolazi iz oporavka.`);
+  } else if (checkin && checkin.legs >= 4) {
+    main = { key: G, when: trainWhen(shift), note: 'Noge odmaraju' };
+    mainAlt = [MOBK, 'R_SHIFT'];
+    reasons.push('Noge su zategnute — danas gornji dio, noge odmaraju.');
   } else if (tom === 'utakmica') {
     main = { key: G, when: trainWhen(shift), note: 'Bez opterećenja nogu' };
     mainAlt = [MOBK];
@@ -89,7 +93,7 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
   } else {
     main = { key: nextKey, when: trainWhen(shift) };
     mainAlt = [G, MOBK];
-    reasons.push(`${TPL[nextKey].short} je na redu (rotacija ${ROT.map((k) => TPL[k].short).join(' → ')}).`);
+    reasons.push(`${TPL[nextKey].short} je na redu (${ROT.map((k) => TPL[k].short.replace('Trening ', '')).join(' → ')}).`);
     if (d === 'smjena') reasons.push('Dan sa smjenom: ako fali vremena, odaberi "Kratka" (~25 min).');
     if (lastDays < 99) reasons.push(`Zadnja snaga prije ${lastDays} ${lastDays === 1 ? 'dan' : 'dana'}.`);
   }

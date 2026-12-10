@@ -65,7 +65,7 @@ export function MediaScreen({ preEx }: { preEx?: string }) {
 
   return (
     <div>
-      <Top title="Snimke" back={false} right={<button className={`btn sm ${cmp ? 'pri' : ''}`} onClick={() => setCmp(cmp ? null : [])}>⇆ Usporedi</button>} />
+      <Top title="Snimke" back="/salabahter" right={<button className={`btn sm ${cmp ? 'pri' : ''}`} onClick={() => setCmp(cmp ? null : [])}>⇆ Usporedi</button>} />
       <div className="grid2">
         <button className="btn pri" onClick={() => vidRef.current?.click()}>📹 Snimi video</button>
         <button className="btn" onClick={() => imgRef.current?.click()}>🖼️ Slika / foto</button>

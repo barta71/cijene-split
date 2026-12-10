@@ -81,6 +81,14 @@
 - Gemini: `geminiExport()` (tekst + traženi JSON `{changes, add, remove, comment}`), `parseGeminiPlan()` (koristi `jsonCandidates/tryJson` iz `lib/gemini.ts`), `applyPlan()`.
 - `screens/Fail.tsx`: kartica stanja (umor, smjena, utakmica, bol), Gemini Sync (testid `gem-copy`, `gem-paste`, `gem-ta`, `gem-plan`, `gem-apply`), kartica po vježbi (`fx-<id>`, `log`, `sug`), EditSheet.
 
+## Redizajn 2026-12 (Šalabahter + Danas)
+- Novi predlošci `FB_A` (Trening A), `FB_B` (Trening B), `FB_X` (Gornji BW ekspres) u `data/sessions.ts`; zagrijavanje `FB_WARM` (4 min). Faza `hibrid` (default, migracija `sv: 5`) → rotacija A↔B, `upperFor` = `FB_X`. Stari BW_* preimenovani u „Krug A/B/C“.
+- Nove vježbe u `exercises2.ts`: `diamond_pushup`, `band_face_pull`, `back_ext_floor`, `elbow_press`, `loaded_bridge`. Varijante za goblet/sklek/veslanje/RDL preimenovane (bez tempo/pauza varijanti — to su sad stupnjevi).
+- `lib/ladder.ts`: „Ljestve opterećenja“ 1 Volumen · 2 Tempo · 3 Pauza · 4 Poluga/kg; stupanj u `ExState.lvl` (exstate, ulazi u backup). `levelUp` s 4. → +1 kg (do 15) ili teža varijanta i natrag na 1.
+- `screens/Cheat.tsx`: `#/salabahter` (zadnji viđeni ili FB_A): segment A/B/Gornji BW, sklopivo zagrijavanje, kartice s badgeom, 4 stupnja, − Lakša / Teža +, „✓ Svladano“; linkovi na Otkaz, Vježbe, Snimke, Ciljeve; „Ostali treninzi“ sklopivo.
+- `screens/Today.tsx`: kontekst pill (tip dana/smjena + prozor za jelo → kalendar), traka proteini/vlakna (→ prehrana), Hero kartica s brzim check-inom (Energija 1–5, Vrat & noge OK/Zategnuto = legs 4 → planner daje Gornji BW), jedan „▶ Kreni“ + čipovi. Planner: `checkin.legs >= 4` → gornji dio.
+- Tab bar: Danas, Šalabahter, Prehrana, Napredak (SVG ikone + labele). Kalendar preko pilla, Vježbe/Snimke iz Šalabahtera.
+
 ## Kako se testiralo
 - Playwright skripte s emulacijom iPhonea 13 nad `http://localhost:5173`.
 - Chromium je predinstaliran: `require('playwright')`, bez `playwright install`.

@@ -104,7 +104,7 @@ export function CalendarScreen() {
 
   return (
     <div>
-      <Top title="Kalendar" back={false} right={<button className="btn sm" onClick={() => exportIcs()}>📅 iPhone</button>} />
+      <Top title="Kalendar" back="/" right={<button className="btn sm" onClick={() => exportIcs()}>📅 iPhone</button>} />
       <div className="chips" style={{ margin: '0 0 8px' }}>
         {([['dan', '📅 Dan'], ['tjedan', '🗓️ Tjedan'], ['lista', '📋 Lista']] as [View, string][]).map(([v, l]) => <button key={v} className={`chip ${view === v ? 'on' : ''}`} onClick={() => setView(v)}>{l}</button>)}
       </div>

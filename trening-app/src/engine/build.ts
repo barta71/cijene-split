@@ -168,7 +168,7 @@ export function progress(exId: string, sets: SessionLog['sets'], reps: [number, 
   const [lo, hi] = reps ?? [8, 12];
   const allTop = my.every((x) => (x.reps ?? 0) >= hi && (x.rir ?? 2) >= 1);
   const anyFail = my.some((x) => x.reps !== undefined && x.reps < lo);
-  let next: ExState = { exId, kg, variant, updated: Date.now() };
+  let next: ExState = { ...cur, exId, kg, variant, updated: Date.now() };
   if (my[0].sec !== undefined) {
     // vremenske vježbe: ako je odrađeno cijelo vrijeme 2× zaredom → sljedeća varijanta
     const prevOk = cur?.okCount ?? 0;

@@ -39,7 +39,8 @@ export interface CalEvent { id?: number; date: string; start: string; end: strin
 export interface MealItem { id?: string; n: string; g: number; p: number; f: number; k: number; c?: number; m?: number }
 export interface Meal { id?: number; date: string; ts: number; items: MealItem[]; photo?: string; src: 'foto' | 'rucno' | 'ideja' | 'gemini'; note?: string }
 
-export interface ExState { exId: string; kg?: number; variant: number; updated: number; okCount?: number }
+/** lvl = stupanj na „Ljestvama opterećenja“ (1 volumen · 2 tempo · 3 pauza · 4 poluga/kilaža). */
+export interface ExState { exId: string; kg?: number; variant: number; updated: number; okCount?: number; lvl?: number }
 
 export interface Settings {
   dbMaxKg: number; dbStep: number; kbKg: number; barKg: number;
@@ -47,7 +48,7 @@ export interface Settings {
   passiveSec: number; restMain: number; restAcc: number;
   morningTime: string; eveningTime: string; trainTime: string;
   weeklyTarget: number; lastBackup: number; onboarded: boolean;
-  phase: 'bw' | 'oprema'; wake: string; sleep: string;
+  phase: 'hibrid' | 'bw' | 'oprema'; wake: string; sleep: string;
   shiftJ: [string, string]; shiftP: [string, string];
   sv: number;
   // prehrana
@@ -63,9 +64,9 @@ export const DEFAULT_SETTINGS: Settings = {
   passiveSec: 60, restMain: 60, restAcc: 40,
   morningTime: '07:00', eveningTime: '21:30', trainTime: '18:00',
   weeklyTarget: 3, lastBackup: 0, onboarded: false,
-  phase: 'bw', wake: '07:00', sleep: '23:00',
+  phase: 'hibrid', wake: '07:00', sleep: '23:00',
   shiftJ: ['07:00', '15:00'], shiftP: ['15:00', '00:00'],
-  sv: 4,
+  sv: 5,
   kg: 0, cm: 0, age: 0, protPerKg: 1.8, fiberT: 35,
   fastH: 12, fastShift: true, eatStart: '08:00', dislikes: ['tuna_k', 'brokula'], geminiSetup: false,
 };
@@ -101,6 +102,11 @@ export async function getSettings(): Promise<Settings> {
   if (r && (raw.sv ?? 1) < 4) {
     // v4: smjene jutro 07–15, popodne 15–00 (pet/sub do 01)
     Object.assign(raw, { shiftJ: ['07:00', '15:00'], shiftP: ['15:00', '00:00'], sv: 4 });
+    await db.kv.put({ key: 'settings', value: raw });
+  }
+  if (r && (raw.sv ?? 1) < 5) {
+    // v5: hibridni Full Body A/B + Gornji BW ekspres
+    Object.assign(raw, { phase: 'hibrid', sv: 5 });
     await db.kv.put({ key: 'settings', value: raw });
   }
 

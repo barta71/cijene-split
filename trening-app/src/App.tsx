@@ -18,13 +18,12 @@ import { BuilderScreen } from './screens/Builder';
 import { FailScreen } from './screens/Fail';
 import { loadCustom } from './lib/custom';
 
+const I = (d: string) => <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 const TABS = [
-  { p: '/', ic: '🏠', l: 'Danas' },
-  { p: '/raspored', ic: '🗓️', l: 'Kalendar' },
-  { p: '/prehrana', ic: '🥗', l: 'Prehrana' },
-  { p: '/vjezbe', ic: '📚', l: 'Vježbe' },
-  { p: '/snimke', ic: '🎥', l: 'Snimke' },
-  { p: '/napredak', ic: '📈', l: 'Napredak' },
+  { p: '/', ic: I('M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5'), l: 'Danas' },
+  { p: '/salabahter', ic: I('M9 4h6v3H9zM7 5.5H5.5V21h13V5.5H17M9 12h6M9 16h4'), l: 'Šalabahter' },
+  { p: '/prehrana', ic: I('M12 21c-4-2-7-6-7-11a7 7 0 0 1 14 0c0 5-3 9-7 11zM12 21V10'), l: 'Prehrana' },
+  { p: '/napredak', ic: I('M4 20V10M10 20V4M16 20v-7M22 20H2'), l: 'Napredak' },
 ];
 
 export function App() {
@@ -42,7 +41,7 @@ export function App() {
     case 'raspored': page = <CalendarScreen />; break;
     case 'vjezbe': page = <Library />; break;
     case 'vjezba': page = <ExerciseDetail id={b} />; break;
-    case 'salabahter': page = <Cheat kind={b as 'ex' | 't'} id={c} />; break;
+    case 'salabahter': page = <Cheat key={(b ?? '') + (c ?? '')} kind={b === 'ex' ? 'ex' : 't'} id={c} />; break;
     case 'start': page = <PreStart tplKey={b} />; break;
     case 'run': return <><Runner /><ToastHost /></>;
     case 'checkin': page = <CheckInScreen />; break;
@@ -57,13 +56,14 @@ export function App() {
     case 'postavke': page = <SettingsScreen />; break;
     default: page = <Today />;
   }
-  const tab = '/' + (a === 'vjezba' || a === 'salabahter' ? 'vjezbe' : a === 'otkaz' ? 'vjezbe' : a === 'snimka' || a === 'usporedi' ? 'snimke' : a === 'start' || a === 'checkin' || a === 'postavke' ? '' : a);
+  const TRAIN = ['salabahter', 'vjezbe', 'vjezba', 'otkaz', 'snimke', 'snimka', 'usporedi', 'ciljevi', 'slozi'];
+  const tab = TRAIN.includes(a) ? '/salabahter' : a === 'prehrana' ? '/prehrana' : a === 'napredak' ? '/napredak' : '/';
   return (
     <div className="shell">
       <main className="scroller"><div className="app">{page}</div></main>
       <nav className="tabbar noprint">
         {TABS.map((t) => (
-          <a key={t.p} aria-label={t.l} href={`#${t.p}`} className={tab === t.p || (t.p === '/' && tab === '/') ? 'on' : ''}><span className="ic">{t.ic}</span>{t.l}</a>
+          <a key={t.p} aria-label={t.l} href={`#${t.p}`} className={tab === t.p ? 'on' : ''}><span className="ic">{t.ic}</span><span className="lbl">{t.l}</span></a>
         ))}
       </nav>
       <ToastHost />

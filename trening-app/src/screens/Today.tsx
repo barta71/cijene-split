@@ -1,12 +1,13 @@
-import { db, useLive, useSettings, type DayPlan, type DayType } from '../db';
-import { rotationFor, TEMPLATES, TPL } from '../data/sessions';
-import { DAY_EMOJI, DAY_LABEL, plan } from '../engine/planner';
+import { useEffect, useState } from 'react';
+import { db, useLive, useSettings, type CheckIn, type DayPlan, type DayType, type Meal } from '../db';
+import { rotationFor, TPL, upperFor } from '../data/sessions';
+import { DAY_EMOJI, DAY_LABEL, plan, readiness } from '../engine/planner';
 import { adapt, estimateMin } from '../engine/build';
-import { addDays, dayLong, dayShort, fmtDate, today } from '../lib/util';
+import { addDays, dayLong, fmtDate, today } from '../lib/util';
 import { backupNow } from '../lib/backup';
-import { EV_META, fmtIv, freeSlots, suggestSlot, useCalendar } from '../engine/calendar';
+import { fmtIv, suggestSlot, useCalendar, useEvents } from '../engine/calendar';
+import { fastStatus, sumMeals, targets } from '../engine/nutrition';
 import { go, toast } from '../components/ui';
-import { NutritionCard } from './Nutrition';
 
 export function useDays(from: string, to: string) {
   const arr = useLive(() => db.days.where('date').between(from, to, true, true).toArray(), [from, to], [] as DayPlan[]);
@@ -31,136 +32,144 @@ export function Today() {
   const mainMin = p0.main ? estimateMin(adapt(TPL[p0.main.key], { variant: 'full', energy: 3 }), s) : 0;
   const slot = p0.main && TPL[p0.main.key].kind === 'snaga' ? suggestSlot(d, ev, s, mainMin) : null;
   const p = slot ? plan(d, days, checkin, logs, s, `${fmtIv(slot)} (slobodan termin)`) : p0;
-  const todayEv = ev[d] ?? [];
-  const free = freeSlots(d, ev, s);
-  const dayType = days[d]?.type ?? 'slobodan';
-  const shift = days[d]?.shift ?? null;
   const doneKeys = new Set(logs.filter((l) => l.date === d).map((l) => l.key));
-  const week = Array.from({ length: 7 }, (_, i) => addDays(d, i - 6));
   const backupDue = logs.length > 0 && Date.now() - s.lastBackup > 7 * 864e5;
   const r = runner?.value as { title: string; i: number; steps: unknown[] } | undefined;
+  const mins = (k: string) => estimateMin(adapt(TPL[k], { variant: 'full', energy: 3 }), s);
+  const manual = [...rotationFor(s.phase).slice(0, 2), upperFor(s.phase)];
 
-  const Block = ({ k, when, note, optional }: { k: string; when: string; note?: string; optional?: boolean }) => {
+  const Block = ({ k, when }: { k: string; when: string }) => {
     const t = TPL[k]; const done = doneKeys.has(k);
     return (
-      <a className={`item ${done ? 'done' : ''}`} href={`#/start/${k}`}>
-        <div className="em">{done ? '✅' : t.emoji}</div>
-        <div className="grow">
-          <div style={{ fontWeight: 650 }}>{t.title}</div>
-          <div className="tiny">{when} · ~{estimateMin(adapt(t, { variant: 'full', energy: 3 }), s)} min{optional ? ' · opcionalno' : ''}</div>
-          {note && <div className="tiny">{note}</div>}
-        </div>
-        <span className="muted">›</span>
+      <a className={`rrow ${done ? 'done' : ''}`} href={`#/start/${k}`}>
+        <span className="grow"><b>{t.short}</b> <span className="muted">· {when}</span></span>
+        <span className="tiny">{done ? '✓' : `${mins(k)} min`}</span>
       </a>
     );
   };
 
   return (
-    <div>
+    <div className="home">
       <div className="row between">
         <div>
-          <div className="tiny" style={{ textTransform: 'uppercase', letterSpacing: '.08em' }}>{dayLong(d)}, {fmtDate(d)}</div>
+          <div className="eyebrow">{dayLong(d)}, {fmtDate(d)}</div>
           <h1>Danas</h1>
         </div>
-        <a className="btn ghost sm" href="#/postavke" aria-label="Postavke">⚙️</a>
+        <a className="iconbtn" href="#/postavke" aria-label="Postavke">⚙️</a>
       </div>
+
+      <ContextPill d={d} type={days[d]?.type ?? 'slobodan'} shift={days[d]?.shift ?? null} />
+      <MacroBar d={d} />
 
       {r && (
-        <div className="card hero row">
-          <div className="grow"><b>Nedovršeno:</b> {r.title}<div className="tiny">korak {r.i + 1}/{r.steps.length}</div></div>
-          <a className="btn pri" href="#/run">Nastavi ▶</a>
-        </div>
-      )}
-
-      <a className="btn big" href="#/otkaz" style={{ margin: '6px 0' }}>💥 Otkaz i progresija</a>
-
-      <a className="card" href="#/raspored" style={{ display: 'block', textDecoration: 'none', color: 'var(--tx)', padding: 10 }}>
-        <div className="row between"><b>{DAY_EMOJI[dayType]} {DAY_LABEL[dayType]}{shift ? ` · ${shift === 'jutro' ? 'jutarnja' : 'popodnevna'}` : ''}</b><span className="tiny">kalendar ›</span></div>
-        {todayEv.length ? (
-          <div className="col" style={{ gap: 3, marginTop: 6 }}>
-            {todayEv.map((e) => <div key={e.id} className="small"><span className="tiny">{e.start}–{e.end}</span> {EV_META[e.type].e} {e.title}</div>)}
-          </div>
-        ) : <div className="tiny" style={{ marginTop: 4 }}>Nema upisanih obaveza. Tapni da dodaš smjenu, sport, učenje…</div>}
-        {free.length > 0 && <div className="tiny" style={{ marginTop: 6 }}>🟢 Slobodno: {free.map(fmtIv).join(' · ')}</div>}
-      </a>
-
-      <NutritionCard />
-
-      {!checkin ? (
-        <a className="card row" href="#/checkin" style={{ textDecoration: 'none', color: 'var(--tx)' }}>
-          <div style={{ fontSize: 28 }}>📝</div>
-          <div className="grow"><b>Check-in · 20 sekundi</b><div className="tiny">San, energija, vrat, noge — app prema tome prilagodi dan.</div></div>
-          <span className="btn pri sm">Kreni</span>
-        </a>
-      ) : (
-        <a className="card row" href="#/checkin" style={{ textDecoration: 'none', color: 'var(--tx)' }}>
-          <Ring v={p.score ?? 0} />
-          <div className="grow"><b>Spremnost {p.score}%</b><div className="tiny">San {checkin.sleepH} h · energija {checkin.energy}/5 · vrat {checkin.neck}/4 · noge {checkin.legs}/5</div></div>
-          <span className="tiny">uredi</span>
+        <a className="soft row" href="#/run" style={{ textDecoration: 'none', color: 'var(--tx)' }}>
+          <div className="grow small"><b>Nedovršeno:</b> {r.title} <span className="muted">· korak {r.i + 1}/{r.steps.length}</span></div>
+          <span className="tiny" style={{ color: 'var(--acc)' }}>Nastavi ›</span>
         </a>
       )}
 
-      {p.warnings.map((w, i) => <div key={i} className="card warn small">⚠️ {w}</div>)}
+      {p.warnings.map((w, i) => <div key={i} className="soft warnline small">{w}</div>)}
 
-      {p.main ? (
-        <div className="card hero">
-          <div className="tiny" style={{ textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--acc)' }}>Prijedlog za danas</div>
-          <h2 style={{ margin: '4px 0' }}>{TPL[p.main.key].emoji} {TPL[p.main.key].title}</h2>
-          <div className="small muted">{TPL[p.main.key].desc}</div>
-          <ul className="clean small">{p.reasons.map((x, i) => <li key={i}>{x}</li>)}</ul>
-          <div className="tiny">⏰ Kad: {p.main.when}{p.main.note ? ` · ${p.main.note}` : ''}</div>
-          <div className="row" style={{ marginTop: 10 }}>
-            <button className="btn pri big" onClick={() => go(`/start/${p.main!.key}`)}>
-              {doneKeys.has(p.main.key) ? '✅ Odrađeno · ponovi' : `▶ Kreni · ~${estimateMin(adapt(TPL[p.main.key], { variant: 'full', energy: 3 }), s)} min`}
+      <div className="focus" data-testid="hero">
+        <QuickCheck d={d} c={checkin ?? undefined} />
+        <div className="focus-div" />
+        {p.main ? (
+          <>
+            <div className="eyebrow acc">Prijedlog za danas</div>
+            <div className="focus-title" data-testid="hero-title">{TPL[p.main.key].short} · ~{mins(p.main.key)} min</div>
+            <div className="small muted" style={{ marginTop: 4 }}>{p.reasons[0]}{p.main.when && p.main.when !== 'kad ti paše' ? ` · ${p.main.when}` : ''}</div>
+            <button className="btn pri big" style={{ marginTop: 16 }} data-testid="kreni" onClick={() => go(`/start/${p.main!.key}`)}>
+              {doneKeys.has(p.main.key) ? '✓ Odrađeno · ponovi' : '▶ Kreni'}
             </button>
-          </div>
-          {p.mainAlt.length > 0 && (
-            <div className="row wrap" style={{ marginTop: 8 }}>
-              <span className="tiny">Ili:</span>
-              {p.mainAlt.map((k) => <a key={k} className="chip" href={`#/start/${k}`}>{TPL[k].emoji} {TPL[k].short}</a>)}
-            </div>
-          )}
+          </>
+        ) : (
+          <div className="focus-title" style={{ fontSize: 20 }}>{p.reasons[0]}</div>
+        )}
+        <div className="chips" style={{ marginTop: 14, justifyContent: 'center' }}>
+          {manual.filter((k) => k !== p.main?.key).map((k) => <a key={k} className="chip subtle" href={`#/start/${k}`}>{TPL[k].short}</a>)}
+          <a className="chip subtle" href={`#/salabahter/t/${p.main && manual.includes(p.main.key) ? p.main.key : manual[0]}`}>Šalabahter</a>
         </div>
-      ) : (
-        <div className="card hero"><b>🎉 {p.reasons[0]}</b></div>
-      )}
-
-      <h2>Dnevni reseti</h2>
-      <div className="list">{p.blocks.map((b) => <Block key={b.key} k={b.key} when={b.when} note={b.note} optional={b.optional} />)}</div>
-
-      <details className="card" style={{ padding: 10 }}>
-        <summary style={{ fontWeight: 650, cursor: 'pointer' }}>📚 Svi treninzi — odaberi sam</summary>
-        {([['Snaga · vlastita težina', (k: string) => k.startsWith('BW_')], ['Snaga · s opremom', (k: string) => ['A', 'B', 'C', 'G'].includes(k)], ['Mobilnost i istezanje', (k: string) => ['HIPS', 'MOB', 'STRETCH', 'NECK'].includes(k)], ['Reseti i oporavak', (k: string) => k.startsWith('R_') || k.startsWith('MATCH')]] as [string, (k: string) => boolean][]).map(([l, f]) => (
-          <div key={l}>
-            <div className="tiny" style={{ margin: '10px 0 4px', textTransform: 'uppercase', letterSpacing: '.06em' }}>{l}{l.includes('vlastita') && rotationFor(s.phase)[0] === 'BW_A' ? ' · tvoja faza' : l.includes('opremom') && s.phase === 'oprema' ? ' · tvoja faza' : ''}</div>
-            <div className="list">{TEMPLATES.filter((t) => f(t.key)).map((t) => <Block key={t.key} k={t.key} when={t.short} />)}</div>
-          </div>
-        ))}
-      </details>
-
-      <h2>Zadnjih 7 dana</h2>
-      <div className="card">
-        <div className="daystrip">
-          {week.map((x) => {
-            const l = logs.filter((q) => q.date === x);
-            const st = l.some((q) => q.kind === 'snaga'); const mo = l.length > 0;
-            return (
-              <div key={x} className={`d ${x === d ? 'today' : ''}`}>
-                {dayShort(x)}
-                <div className={`dot ${st ? 's' : mo ? 'm' : ''}`}>{st ? '💪' : mo ? l.length : ''}</div>
-              </div>
-            );
-          })}
-        </div>
-        <div className="tiny" style={{ marginTop: 8 }}>💪 = snaga · broj = reseti/mobilnost</div>
       </div>
 
+      <div className="section-h">Dnevni reseti</div>
+      <div className="rlist">{p.blocks.map((b) => <Block key={b.key} k={b.key} when={b.when} />)}</div>
+
       {backupDue && (
-        <div className="card warn row">
-          <div className="grow small">💾 Prošlo je 7+ dana od zadnje sigurnosne kopije.</div>
+        <div className="soft row">
+          <div className="grow small">Prošlo je 7+ dana od zadnje sigurnosne kopije.</div>
           <button className="btn sm" onClick={async () => { if (await backupNow()) toast('Backup spremljen ✅'); }}>Spremi</button>
         </div>
       )}
+    </div>
+  );
+}
+
+const hm = (ms: number) => { const m = Math.max(0, Math.round(ms / 60000)); return `${Math.floor(m / 60)}h ${m % 60}m`; };
+
+/** Dnevni kontekst: tip dana/smjena + prozor za jelo u jednoj kapsuli (tap → kalendar). */
+function ContextPill({ d, type, shift }: { d: string; type: DayType; shift: DayPlan['shift'] }) {
+  const s = useSettings();
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => { const i = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(i); }, []);
+  const ev = useEvents(addDays(d, -1), addDays(d, 1));
+  const last = useLive(() => db.meals.orderBy('ts').last(), [], undefined as Meal | undefined);
+  const fs = fastStatus(now, ev, s, last?.ts ?? null);
+  const work = (ev[d] ?? []).find((e) => e.type === 'posao');
+  const hh = (t: string) => t.replace(/:00$/, '');
+  const dayTxt = shift ? `Smjena${work ? ` ${hh(work.start)}–${hh(work.end)}` : shift === 'jutro' ? ' (jutro)' : ' (popodne)'}` : type === 'slobodan' ? 'Slobodan dan' : DAY_LABEL[type];
+  const eat = fs.state === 'jede' ? `Prozor za jelo: ${hm(fs.untilTs - now.getTime())}` : `Post · jelo za ${hm(fs.untilTs - now.getTime())}`;
+  return (
+    <a className="ctx-pill" href="#/raspored" data-testid="ctx-pill">
+      <span>{DAY_EMOJI[type]}</span><span className="grow">{dayTxt} <span className="dot-sep">•</span> {eat}</span><span className="chev">›</span>
+    </a>
+  );
+}
+
+/** Proteini i vlakna u jednom redu (tap → prehrana). */
+function MacroBar({ d }: { d: string }) {
+  const s = useSettings();
+  const meals = useLive(() => db.meals.where('date').equals(d).toArray(), [d], [] as Meal[]);
+  const T = targets(s); const tot = sumMeals(meals);
+  const Bar = ({ l, v, t, fiber }: { l: string; v: number; t: number; fiber?: boolean }) => (
+    <div className="mbar">
+      <div className="mbar-l"><span>{l}</span><b>{Math.round(v)}<span className="muted">/{t}g</span></b></div>
+      <div className="thin"><div className={fiber ? 'fiber' : ''} style={{ width: `${Math.min(100, (v / t) * 100)}%` }} /></div>
+    </div>
+  );
+  return (
+    <a className="macrobar" href="#/prehrana" data-testid="macro">
+      <Bar l="Proteini" v={tot.p} t={T.p} />
+      <Bar l="Vlakna" v={tot.f} t={T.f} fiber />
+    </a>
+  );
+}
+
+const ENERGY = [1, 2, 3, 4, 5];
+/** Brzi check-in u Hero kartici: energija 1–5 i vrat & noge OK / zategnuto. */
+function QuickCheck({ d, c }: { d: string; c?: CheckIn }) {
+  const save = async (patch: Partial<CheckIn>) => {
+    const base = c ?? (await db.checkins.get(addDays(d, -1))) ?? undefined;
+    const n: CheckIn = { sleepH: 7, sleepQ: 3, energy: 3, neck: 0, legs: 2, sore: 2, stress: 2, ...(base ?? {}), date: d, redFlag: c?.redFlag ?? false, ...patch, score: 0, ts: Date.now() };
+    n.score = readiness(n) ?? 0;
+    await db.checkins.put(n);
+  };
+  const tight = c ? c.neck >= 1 || c.legs >= 4 : null;
+  return (
+    <div className="qc" data-testid="quick-check">
+      <div className="qc-row">
+        <span className="qc-l">Energija</span>
+        <div className="seg sm">
+          {ENERGY.map((v) => <button key={v} className={c?.energy === v ? 'on' : ''} onClick={() => save({ energy: v })} aria-label={`Energija ${v}`}>{v}</button>)}
+        </div>
+      </div>
+      <div className="qc-row">
+        <span className="qc-l">Vrat & noge</span>
+        <div className="seg sm">
+          <button className={tight === false ? 'on' : ''} onClick={() => save({ neck: 0, legs: 2 })}>OK</button>
+          <button className={tight === true ? 'on warn' : ''} onClick={() => save({ neck: Math.max(1, c?.neck ?? 1), legs: 4 })}>Zategnuto</button>
+        </div>
+        <a className="tiny" href="#/checkin" style={{ marginLeft: 'auto', color: 'var(--tx3)' }}>{c ? `${c.score}%` : 'detaljno'} ›</a>
+      </div>
     </div>
   );
 }

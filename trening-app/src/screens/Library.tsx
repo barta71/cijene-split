@@ -14,7 +14,7 @@ export function Library() {
     (!q || (e.name + ' ' + e.joints.join(' ') + ' ' + e.goal).toLowerCase().includes(q.toLowerCase())));
   return (
     <div>
-      <Top title="Vježbe" back={false} right={<a className="btn sm" href="#/salabahter/t/A">🖨️</a>} />
+      <Top title="Vježbe" back="/salabahter" />
       <a className="btn pri big" style={{ marginBottom: 8 }} href="#/otkaz">💥 Otkaz i progresija</a>
       <div className="grid2" style={{ marginBottom: 8 }}>
         <a className="btn" href="#/slozi">🛠️ Složi trening</a>

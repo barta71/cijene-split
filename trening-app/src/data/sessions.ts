@@ -41,9 +41,53 @@ export const BW_WARM: Item[] = [
   { ex: 'jumping_jack', role: 'warm', sec: 30, v: 0 },
 ];
 
+/** Zagrijavanje 4 min — ključno za C5–C6 i kukove. */
+export const FB_WARM: Item[] = [
+  { ex: 'breath_90_90', role: 'warm', sec: 60 },
+  { ex: 'cat_cow', role: 'warm', reps: [6, 6] },
+  { ex: 'hip_cars', role: 'warm', reps: [2, 2] },
+  { ex: 'shoulder_cars', role: 'warm', reps: [2, 2] },
+];
+
 export const TEMPLATES: Template[] = [
+  // ---- Hibrid: Full Body A / B + Gornji BW ekspres (visoka frekvencija, mali volumen) ----
   {
-    key: 'BW_A', title: 'Tijelo A · čučanj + sklek (krug)', short: 'Tijelo A', kind: 'snaga', emoji: '🔥',
+    key: 'FB_A', title: 'Trening A · čučanj + potisak + povlačenje', short: 'Trening A', kind: 'snaga', emoji: '🅰️',
+    desc: 'Goblet čučanj, sklekovi, jednoručno veslanje, Kopenhagen. 1–2 radne serije do tehničkog otkaza (RIR 0–1).',
+    items: [
+      ...FB_WARM,
+      { ex: 'goblet_squat', role: 'main', sets: 2, reps: [8, 15], kg: 12, v: 1, lower: true, rest: 120 },
+      { ex: 'pushup', role: 'main', sets: 2, reps: [8, 15], v: 1, rest: 90 },
+      { ex: 'db_row', role: 'main', sets: 2, reps: [8, 15], kg: 12, v: 1, rest: 75 },
+      { ex: 'copenhagen', role: 'core', sets: 2, sec: 20, v: 0, rest: 45 },
+    ],
+  },
+  {
+    key: 'FB_B', title: 'Trening B · hinge + uski potisak + stražnje rame', short: 'Trening B', kind: 'snaga', emoji: '🅱️',
+    desc: 'Jednonožni RDL, dijamantni sklekovi, face pull trakom, most s bučicom. 1–2 radne serije do tehničkog otkaza.',
+    items: [
+      ...FB_WARM,
+      { ex: 'sl_rdl', role: 'main', sets: 2, reps: [8, 15], kg: 12, v: 1, lower: true, rest: 90 },
+      { ex: 'diamond_pushup', role: 'main', sets: 2, reps: [6, 15], v: 2, rest: 90 },
+      { ex: 'band_face_pull', role: 'acc', sets: 2, reps: [12, 20], v: 1, rest: 60 },
+      { ex: 'loaded_bridge', role: 'acc', sets: 2, reps: [10, 15], kg: 15, v: 1, lower: true, rest: 75 },
+    ],
+  },
+  {
+    key: 'FB_X', title: 'Gornji BW ekspres · 15 min', short: 'Gornji BW', kind: 'snaga', emoji: '⚡',
+    desc: 'Za dane kad su noge umorne od nogometa ili smjene. Po 1 radna serija do otkaza: sklekovi → dijamantni → leđnjaci → laktovi u pod.',
+    items: [
+      { ex: 'breath_90_90', role: 'warm', sec: 45 },
+      { ex: 'cat_cow', role: 'warm', reps: [6, 6] },
+      { ex: 'shoulder_cars', role: 'warm', reps: [2, 2] },
+      { ex: 'pushup', role: 'main', sets: 1, reps: [8, 15], v: 1, rest: 60 },
+      { ex: 'diamond_pushup', role: 'main', sets: 1, reps: [6, 15], v: 2, rest: 60 },
+      { ex: 'back_ext_floor', role: 'acc', sets: 1, reps: [10, 15], v: 0, rest: 45 },
+      { ex: 'elbow_press', role: 'acc', sets: 1, reps: [6, 8], v: 0, rest: 30 },
+    ],
+  },
+  {
+    key: 'BW_A', title: 'Tijelo A · čučanj + sklek (krug)', short: 'Krug A', kind: 'snaga', emoji: '🔥',
     desc: 'Vlastita težina, kružno: čučnjevi, sklekovi, jednonožni most, veslanje ručnikom, plank. Kratki prijelazi — zadišeš se. Završava 90/90 PAILs/RAILs.',
     items: [
       ...BW_WARM,
@@ -57,7 +101,7 @@ export const TEMPLATES: Template[] = [
     ],
   },
   {
-    key: 'BW_B', title: 'Tijelo B · jedna noga + guranje (krug)', short: 'Tijelo B', kind: 'snaga', emoji: '⚡',
+    key: 'BW_B', title: 'Tijelo B · jedna noga + guranje (krug)', short: 'Krug B', kind: 'snaga', emoji: '⚡',
     desc: 'Iskoraci, step-up na klupu, propadanja na klupi, sklekovi s nogama gore, Y-T-W, obrnuti trbušnjaci. Završava fleksorom kuka.',
     items: [
       ...BW_WARM,
@@ -72,7 +116,7 @@ export const TEMPLATES: Template[] = [
     ],
   },
   {
-    key: 'BW_C', title: 'Tijelo C · bočno, eksplozivno (krug)', short: 'Tijelo C', kind: 'snaga', emoji: '🧤',
+    key: 'BW_C', title: 'Tijelo C · bočno, eksplozivno (krug)', short: 'Krug C', kind: 'snaga', emoji: '🧤',
     desc: 'Kozački čučanj, skokovi iz čučnja, sklekovi, bočni plank, medvjed, zidni čučanj. Završava stražnjom ložom.',
     items: [
       ...BW_WARM,
@@ -87,7 +131,7 @@ export const TEMPLATES: Template[] = [
     ],
   },
   {
-    key: 'BW_U', title: 'Tijelo · gornji dio + trup (noge odmaraju)', short: 'Gornji BW', kind: 'snaga', emoji: '💪',
+    key: 'BW_U', title: 'Tijelo · gornji dio + trup (noge odmaraju)', short: 'Krug gornji', kind: 'snaga', emoji: '💪',
     desc: 'Za tešku smjenu ili dan prije utakmice: sklekovi, veslanje, propadanja, trup — bez nogu.',
     items: [
       { ex: 'breath_90_90', role: 'warm', sec: 45 },
@@ -142,7 +186,7 @@ export const TEMPLATES: Template[] = [
     desc: 'Goblet čučanj, bench, jednonožno RDL, veslanje, Kopenhagen. Završava 90/90 PAILs/RAILs.',
     items: [
       ...WARM,
-      { ex: 'goblet_squat', role: 'main', sets: 2, reps: [6, 10], v: 0, lower: true },
+      { ex: 'goblet_squat', role: 'main', sets: 2, reps: [6, 10], v: 1, lower: true },
       { ex: 'bench_press', role: 'main', sets: 2, reps: [6, 10], v: 1 },
       { ex: 'sl_rdl', role: 'acc', sets: 2, reps: [8, 10], v: 1, lower: true },
       { ex: 'db_row', role: 'acc', sets: 2, reps: [8, 12], kg: 12, rest: 45 },
@@ -288,5 +332,7 @@ export const TEMPLATES: Template[] = [
 export const TPL: Record<string, Template> = Object.fromEntries(TEMPLATES.map((t) => [t.key, t]));
 export const STRENGTH_ROTATION = ['A', 'B', 'C'];
 export const BW_ROTATION = ['BW_A', 'BW_B', 'BW_C'];
-export const rotationFor = (phase?: string) => (phase === 'oprema' ? STRENGTH_ROTATION : BW_ROTATION);
-export const upperFor = (phase?: string) => (phase === 'oprema' ? 'G' : 'BW_U');
+/** Hibrid: A i B se izmjenjuju (3 treninga tjedno = A-B-A, pa B-A-B), Gornji BW ekspres kad su noge umorne. */
+export const HYBRID_ROTATION = ['FB_A', 'FB_B'];
+export const rotationFor = (phase?: string) => (phase === 'oprema' ? STRENGTH_ROTATION : phase === 'bw' ? BW_ROTATION : HYBRID_ROTATION);
+export const upperFor = (phase?: string) => (phase === 'oprema' ? 'G' : phase === 'bw' ? 'BW_U' : 'FB_X');

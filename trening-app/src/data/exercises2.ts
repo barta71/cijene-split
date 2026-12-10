@@ -222,9 +222,90 @@ const A: Record<string, AnimSpec> = {
       { hip: [150, 95], t: 180, face: 0, hand: [104, 46], hand2: [104, 144], ank: [186, 140], ank2: [190, 146], ft: 30, ft2: 30 },
     ], ms: 2400, hold: [500, 1800], noFloor: true,
   },
+  diamond_pushup: {
+    frames: [
+      { hip: [123, 141], t: -20, hand: [168, 176], hand2: [168, 176], ank: [50, 166], ft: 80 },
+      { hip: [128, 160], t: -5, hand: [168, 176], hand2: [168, 176], ank: [50, 166], ft: 80 },
+    ], ms: 1400, hold: [250, 150],
+  },
+  band_face_pull: {
+    frames: [
+      { hip: [120, 99], t: -90, hand: [176, 66], hand2: [176, 66], ank: [130, F], ank2: [110, F], ft: 20, ft2: 160 },
+      { hip: [120, 99], t: -90, hand: [146, 58], hand2: [146, 58], ank: [130, F], ank2: [110, F], ft: 20, ft2: 160 },
+    ], ms: 1200, hold: [200, 700], props: [{ type: 'band', from: 'hand', to: [210, 62] }],
+  },
+  back_ext_floor: {
+    frames: [
+      { hip: [100, 171], t: 0, h: 2, hand: [112, 170], hand2: [112, 170], ank: [24, 174], ft: 100 },
+      { hip: [100, 171], t: -14, h: -12, hand: [114, 160], hand2: [114, 160], ank: [24, 174], ft: 100 },
+    ], ms: 1500, hold: [300, 900],
+  },
+  elbow_press: {
+    frames: [
+      { hip: [110, 170], t: 180, h: 182, hand: [150, 150], hand2: [150, 150], ank: [60, F] },
+      { hip: [110, 170], t: 178, h: 182, hand: [148, 146], hand2: [148, 146], ank: [60, F] },
+    ], ms: 2000, hold: [500, 1500],
+  },
+  loaded_bridge: {
+    frames: [
+      { hip: [110, 170], t: 180, h: 182, hand: [104, 168], hand2: [104, 168], ank: [152, F], eb: -1 },
+      { hip: [114, 136], t: 147, h: 178, hand: [110, 134], hand2: [110, 134], ank: [152, F], eb: -1 },
+    ], ms: 1200, hold: [200, 900], props: [{ type: 'db', at: 'hip' }],
+  },
 };
 
 export const EXERCISES2: Exercise[] = [
+  // ---- Full Body A/B + Gornji BW ekspres ----
+  {
+    id: 'diamond_pushup', name: 'Dijamantni sklekovi', cat: 'snaga', joints: ['rame', 'prsni dio', 'trup'], load: 'bw', mode: 'reps',
+    goal: 'Tricepsi i unutarnja prsa bez utega — uski potisak koji ne opterećuje vrat.',
+    steps: ['Šake ispod prsne kosti, palci i kažiprsti tvore „dijamant“.', 'Tijelo ravna daska, stisni gluteus.', 'Spusti prsa prema šakama, laktovi uz tijelo.', 'Gurni pod do kraja.'],
+    cues: ['Laktovi idu unatrag, ne u stranu', 'Rebra dolje', 'Pogled u pod'],
+    mistakes: ['Glava visi prema podu', 'Laktovi bježe van'],
+    neck: N,
+    variants: ['Uski sklek na klupi (lakše)', 'Dijamantni s koljena', 'Dijamantni s poda', 'Dijamantni + pauza 2 s dolje', 'Dijamantni, stopala na klupi (teže)'],
+    alt: ['db_bench_1arm', 'pushup'], anim: A.diamond_pushup, tempo: '3-1-1',
+  },
+  {
+    id: 'band_face_pull', name: 'Face pull trakom (stražnje rame)', cat: 'snaga', joints: ['lopatice', 'rame'], load: 'band', mode: 'reps',
+    goal: 'Stražnje rame i rotatori — balans za sve sklekove, rasterećuje vrat.',
+    steps: ['Traka zakačena u visini prsa (kvaka, stup).', 'Uhvati krajeve, ruke ispružene, ramena dolje.', 'Povuci prema bradi/prsnoj kosti, laktovi visoko i van.', 'Zadrži 1 s, polako vrati.'],
+    cues: ['Ramena daleko od ušiju', 'Vuci lopaticama, ne vratom', 'Brada lagano uvučena'],
+    mistakes: ['Slijeganje ramenima (trapez)', 'Zabacivanje glave unatrag'],
+    neck: 'Bez tenzije na vratu: ako osjetiš trapez, spusti hvatište trake i smanji amplitudu. Alternativa: zadnje rame bučicom u pretklonu s prsima na klupi.',
+    variants: ['Razvlačenje trake (lakše)', 'Face pull, normalni hvat', 'Face pull + pauza 2 s', 'Face pull, kraći hvat (teže)', 'Zadnje rame bučicom, prsa na klupi'],
+    alt: ['band_pullapart', 'prone_ytw'], anim: A.band_face_pull, tempo: '3-1-1',
+  },
+  {
+    id: 'back_ext_floor', name: 'Leđnjaci na podu', cat: 'snaga', joints: ['trup', 'lopatice', 'kuk'], load: 'bw', mode: 'reps',
+    goal: 'Mišići uz kralježnicu i gornja leđa — bez opreme, bez aksijalnog opterećenja.',
+    steps: ['Lezi na trbuh, ruke uz tijelo (dlanovi prema podu).', 'Stisni gluteus, lopatice prema džepovima.', 'Podigni prsa 5–10 cm od poda.', 'Zadrži, polako spusti.'],
+    cues: ['Pogled u pod, brada uvučena', 'Mali raspon, puna kontrola', 'Gluteus stisnut'],
+    mistakes: ['Zabacivanje glave da gledaš naprijed', 'Trzaj gore'],
+    neck: 'Glava ostaje u produžetku — vrat NE izvijaš. Diže se prsni dio, ne brada.',
+    variants: ['Ruke uz tijelo', 'Ruke u „W“', 'Ruke u „Y“ (teže)', 'Ruke u „Y“ + pauza 3 s gore'],
+    alt: ['prone_ytw', 'bird_dog'], anim: A.back_ext_floor, tempo: '3-2-1',
+  },
+  {
+    id: 'elbow_press', name: 'Izometrijsko guranje laktova u pod', cat: 'snaga', joints: ['lopatice', 'prsni dio'], load: 'none', mode: 'reps',
+    goal: 'Aktivacija gornjih leđa i ekstenzora prsnog dijela — bez ikakvog opterećenja vrata.',
+    steps: ['Lezi na leđa, koljena savijena, ruke u „W“ (laktovi uz tijelo, na podu).', 'Glava mirno na podu (po potrebi tanki ručnik).', 'Gurni laktove u pod 5 s — prsa se blago podignu.', 'Opusti 3 s i ponovi.'],
+    cues: ['Ramena dolje', 'Rebra ostaju dolje', 'Diši kroz guranje'],
+    mistakes: ['Guranje glavom u pod', 'Izvijanje u križima'],
+    neck: 'Glava se NE gura u pod — samo laktovi. Idealno kad vrat „javlja“.',
+    variants: ['6 × 5 s', '8 × 5 s', '6 × 8 s', '6 × 10 s'],
+    alt: ['prone_ytw'], anim: A.elbow_press,
+  },
+  {
+    id: 'loaded_bridge', name: 'Most s bučicom (glute bridge)', cat: 'snaga', joints: ['kuk', 'stražnja loža', 'trup'], load: 'db', mode: 'reps',
+    goal: 'Gluteus i stražnja loža s teretom na kukovima — nula opterećenja kralježnice.',
+    steps: ['Lezi, stopala blizu stražnjice, bučica na kukovima (ručnik ispod).', 'Izdahni, rebra dolje.', 'Gurni kroz pete i podigni kukove.', 'Stisni gluteus gore, polako spusti.'],
+    cues: ['Rebra dolje', 'Gurni kroz pete', 'Koljena prate prste'],
+    mistakes: ['Izvijanje u križima umjesto kukova', 'Guranje glave u pod'],
+    neck: 'Glava opuštena na podu — ne guraj je u pod.',
+    variants: ['Most bez tereta', 'Most s bučicom', 'Most s bučicom + pauza 2 s gore', 'Hip thrust s leđima na klupi', 'Jednonožni most s bučicom (teže)'],
+    alt: ['glute_bridge', 'hip_thrust'], anim: A.loaded_bridge, tempo: '2-2-1',
+  },
   // ---- tjelesna težina: snaga ----
   {
     id: 'air_squat', name: 'Čučanj (tjelesna težina)', cat: 'snaga', joints: ['kuk', 'koljeno', 'gležanj'], load: 'bw', mode: 'reps',
