@@ -75,8 +75,8 @@ export const TEMPLATES: Template[] = [
     ],
   },
   {
-    key: 'FB_X', title: 'Gornji BW ekspres · 15 min', short: 'Gornji BW', kind: 'snaga', emoji: '⚡',
-    desc: 'Za dane kad su noge umorne od nogometa ili smjene. Po 1 radna serija do otkaza: sklekovi → dijamantni → leđnjaci → laktovi u pod.',
+    key: 'FB_X', title: 'Gornji AB · gornji dio + core', short: 'Gornji AB', kind: 'snaga', emoji: '💪',
+    desc: 'Fokus na gornji dio tijela i core (noge odmaraju). Po 1 radna serija do otkaza: sklekovi → dijamantni → leđnjaci → laktovi u pod, pa dead bug i bočni plank.',
     items: [
       { ex: 'breath_90_90', role: 'warm', sec: 45 },
       { ex: 'cat_cow', role: 'warm', reps: [6, 6] },
@@ -85,10 +85,12 @@ export const TEMPLATES: Template[] = [
       { ex: 'diamond_pushup', role: 'main', sets: 1, reps: [6, 15], v: 2, rest: 60 },
       { ex: 'back_ext_floor', role: 'acc', sets: 1, reps: [10, 15], v: 0, rest: 45 },
       { ex: 'elbow_press', role: 'acc', sets: 1, reps: [6, 8], v: 0, rest: 30 },
+      { ex: 'dead_bug', role: 'core', sets: 2, reps: [8, 10], rest: 30 },
+      { ex: 'side_plank', role: 'core', sets: 1, sec: 25, rest: 30 },
     ],
   },
   {
-    key: 'FB_K', title: 'Kratki do otkaza · 25 min', short: 'Kratki 25′', kind: 'snaga', emoji: '⏱️',
+    key: 'FB_K', title: 'Brzi AB · 25 min', short: 'Brzi AB • 25 min', kind: 'snaga', emoji: '⏱️',
     desc: 'Za dan s poslom: cijelo tijelo u 25 min. Dva para (supersetovi) × 2 kruga, svaka serija do tehničkog otkaza (RIR 0–1), pa kratki završetak: stražnje rame + Kopenhagen (aduktori za golmana). Bez ičega iznad glave i bez tereta na leđima.',
     items: [
       { ex: 'breath_90_90', role: 'warm', sec: 45 },
@@ -348,7 +350,7 @@ export const TEMPLATES: Template[] = [
 ];
 
 export const TPL: Record<string, Template> = Object.fromEntries(TEMPLATES.map((t) => [t.key, t]));
-// ---- Dodaci za Trening A / B / Gornji BW: mobilnost kukova (~10 min) i istezanje onoga što se radilo ----
+// ---- Dodaci za Trening A / B / Gornji AB / Brzi AB: mobilnost kukova (~10 min) i istezanje onoga što se radilo ----
 const MOB_HIPS: Item[] = [
   { ex: 'standing_hip_cars', role: 'fin', reps: [3, 3] },
   { ex: 'hip_90_90', role: 'fin', reps: [8, 8] },
@@ -410,6 +412,23 @@ export const addonKey = (base: string, m: boolean, st: boolean) => base + (m || 
 export const splitAddon = (key: string) => { const m = key.match(/^(FB_[ABXK])(?:_(M?)(S?))?$/); return m ? { base: m[1], m: !!m[2], s: !!m[3] } : { base: key, m: false, s: false }; };
 const MOB10: Template = { key: 'MOB10', title: 'Mobilnost kukova · 10 min', short: 'Kukovi 10′', kind: 'mobilnost', emoji: '🔓', desc: 'CARs, 90/90 s podizanjem, žaba, kozački, duboki čučanj, avion, leptir.', items: MOB_HIPS.map((i) => ({ ...i, role: 'mob' as const })) };
 TEMPLATES.push(MOB10); TPL.MOB10 = MOB10;
+/** Samostalno: mobilnost i istezanje za dan odmora (torakalni dio + kukovi + opće istezanje). */
+export const MOB_ONLY = 'MOBST';
+const MOBST: Template = {
+  key: MOB_ONLY, title: 'Samo mobilnost i istezanje', short: 'Samo mobilnost / istezanje', kind: 'mobilnost', emoji: '🧘',
+  desc: 'Za dan odmora: torakalni dio (mačka-krava, otvorena knjiga, provlačenje), svi smjerovi kuka, pa opće istezanje. Bez opterećenja vrata.',
+  items: [
+    { ex: 'cat_cow', role: 'mob', reps: [6, 6] },
+    { ex: 'open_book', role: 'mob', reps: [5, 5] },
+    { ex: 'thread_needle', role: 'mob', reps: [5, 5] },
+    ...MOB_HIPS.map((i) => ({ ...i, role: 'mob' as const })),
+    { ex: 'couch_stretch', role: 'mob', sec: 40 },
+    { ex: 'hamstring_strap', role: 'mob', sec: 40 },
+    { ex: 'doorway_pec', role: 'mob', sec: 30 },
+    { ex: 'childs_pose', role: 'mob', sec: 45 },
+  ],
+};
+TEMPLATES.push(MOBST); TPL[MOB_ONLY] = MOBST;
 for (const b of ADDON_BASES) {
   const t = TPL[b];
   for (const [m, st] of [[true, false], [false, true], [true, true]] as [boolean, boolean][]) {
@@ -425,9 +444,9 @@ for (const b of ADDON_BASES) {
 
 export const STRENGTH_ROTATION = ['A', 'B', 'C'];
 export const BW_ROTATION = ['BW_A', 'BW_B', 'BW_C'];
-/** Hibrid: A i B se izmjenjuju (3 treninga tjedno = A-B-A, pa B-A-B), Gornji BW ekspres kad su noge umorne. */
-export const HYBRID_ROTATION = ['FB_A', 'FB_B'];
+/** Slobodni dani: Trening A → Trening B → Gornji AB, pa ispočetka. Radni dan: Brzi AB • 25 min. */
+export const HYBRID_ROTATION = ['FB_A', 'FB_B', 'FB_X'];
 export const rotationFor = (phase?: string) => (phase === 'oprema' ? STRENGTH_ROTATION : phase === 'bw' ? BW_ROTATION : HYBRID_ROTATION);
-/** Kratki trening do otkaza za dane s poslom (samo u hibridnoj fazi). */
+/** Brzi AB • 25 min: skraćeni AB za radne dane. */
 export const SHORT_KEY = 'FB_K';
 export const upperFor = (phase?: string) => (phase === 'oprema' ? 'G' : phase === 'bw' ? 'BW_U' : 'FB_X');

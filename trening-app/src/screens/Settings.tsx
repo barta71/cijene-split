@@ -25,11 +25,11 @@ export function SettingsScreen() {
       <h2>🎯 Faza treninga</h2>
       <div className="card col">
         <div className="chips">
-          <button className={`chip ${s.phase === 'hibrid' ? 'on' : ''}`} onClick={() => up({ phase: 'hibrid' })}>Hibrid A/B + Gornji BW</button>
+          <button className={`chip ${s.phase === 'hibrid' ? 'on' : ''}`} onClick={() => up({ phase: 'hibrid' })}>Hibrid A/B + Gornji AB</button>
           <button className={`chip ${s.phase === 'bw' ? 'on' : ''}`} onClick={() => up({ phase: 'bw' })}>🔥 Vlastita težina (krugovi)</button>
           <button className={`chip ${s.phase === 'oprema' ? 'on' : ''}`} onClick={() => up({ phase: 'oprema' })}>🏋️ S opremom (girja, bučica, šipka)</button>
         </div>
-        <p className="tiny" style={{ margin: 0 }}>Hibrid (preporuka): Trening A i B se izmjenjuju, Gornji BW ekspres kad su noge umorne od smjene ili nogometa. Vlastita težina: čučnjevi, sklekovi, iskoraci… u krugovima s kratkim prijelazima (zadišeš se). Kad lako radiš 3 kruga po 20+ sklekova i 25 čučnjeva, prebaci na opremu.</p>
+        <p className="tiny" style={{ margin: 0 }}>Ekran Danas uvijek nudi Trening A, Trening B, Gornji AB i Brzi AB • 25 min (radni dan → Brzi AB, slobodan dan → sljedeći po redu). Vlastita težina: čučnjevi, sklekovi, iskoraci… u krugovima s kratkim prijelazima (zadišeš se). Kad lako radiš 3 kruga po 20+ sklekova i 25 čučnjeva, prebaci na opremu.</p>
       </div>
 
       <h2>🕒 Dan i smjene</h2>

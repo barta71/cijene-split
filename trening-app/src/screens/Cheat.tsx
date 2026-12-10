@@ -188,11 +188,11 @@ function Ladder() {
 function Why() {
   return (
     <details className="acc-block">
-      <summary><span>Zašto A / B + Gornji BW, a ne Upper/Lower?</span></summary>
+      <summary><span>Zašto A / B + Gornji AB, a ne Upper/Lower?</span></summary>
       <div className="small" style={{ display: 'grid', gap: 8, paddingBottom: 8 }}>
         <p style={{ margin: 0 }}>Branjenje do 3× tjedno i smjene od 9–10 sati na nogama već jako troše kukove, prepone i tetive. Poseban „Lower“ dan dodao bi previše lokalnog umora.</p>
         <p style={{ margin: 0 }}><b>Rješenje:</b> svaki trening ima malo nogu i malo gornjeg dijela, 1–2 radne serije do otkaza. Tijelo dobiva podražaj često, a oporavak stigne između utakmica.</p>
-        <p style={{ margin: 0 }}><b>Tjedan:</b> A i B se izmjenjuju (A → B → A, sljedeći tjedan B → A → B). Kad su noge „beton“ od smjene ili nogometa, odradi <b>Gornji BW ekspres</b> (15 min).</p>
+        <p style={{ margin: 0 }}><b>Tjedan:</b> slobodni dani idu po redu A → B → Gornji AB. Na radni dan app predlaže <b>Brzi AB • 25 min</b>. Kad su noge „beton“ od smjene ili nogometa, odradi <b>Gornji AB</b> (gornji dio + core).</p>
         <p className="tiny" style={{ margin: 0 }}>C5–C6: nema potisaka iznad glave, ništa na ramenima ni vratu, nema aksijalne kompresije.</p>
       </div>
     </details>

@@ -129,3 +129,10 @@
 - `plan()` vraća `options: Option[]` (`{key, why, rec, avoid}`) za A, B, Gornji BW, Kratki 25′; svaka ima „zašto“ (rotacija, zadnji trening prije X dana, utakmica jučer/sutra, teška smjena, zategnute noge). Dan `smjena` (hibrid) → glavni prijedlog je `FB_K`, A/B rotacija ostaje za slobodan dan.
 - Danas: Hero ima popis opcija (`data-testid="opt-<key>"`), tap mijenja odabir i „▶ Kreni“. CSS `.opt` na dnu styles.css.
 - `adaptCircuit`: dodaci (`addon`) ostaju i u Kratkoj/Min verziji kružnih treninga.
+
+## 2026-12-10 (2): Danas — 4 opcije + „+ Mobilnost i istezanje“
+- Preimenovano: `FB_X` = „Gornji AB“ (gornji dio + core; dodani `dead_bug` 2× i `side_plank`), `FB_K` = „Brzi AB • 25 min“.
+- Planner ignorira `s.phase` za Danas: uvijek opcije Trening A, Trening B, Gornji AB, Brzi AB. Rotacija slobodnih dana `HYBRID_ROTATION` = A → B → Gornji AB.
+- Radni dan (`smjena` ili `teska`) → glavni prijedlog Brzi AB, osim ako su noge zategnute ili je sutra utakmica (tada Gornji AB). Slobodan dan → sljedeći po redu; „snaga jučer“ / „tjedni cilj ispunjen“ su sad samo napomene, ne mijenjaju prijedlog.
+- Novi predložak `MOBST` (`MOB_ONLY`) „Samo mobilnost / istezanje“ (torakalni dio + MOB_HIPS + opće istezanje); glavni prijedlog za dan `odmor`, i zadnja opcija u popisu na Danas (`opt-MOBST`).
+- Hero na Danas: jedan prekidač „Mobilnost i istezanje“ (`data-testid="add-mobstr"`) = oba dodatka (M+S) za odabrani trening; trajanje u naslovu se odmah ažurira, Kreni pokreće `<base>_MS`. Dijeli localStorage `addons_<base>` s AddOns.
