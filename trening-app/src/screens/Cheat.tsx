@@ -41,7 +41,7 @@ export function Cheat({ kind, id }: { kind: 'ex' | 't'; id?: string }) {
   return <PlanCheat id={id && TPL[id] ? id : (localStorage.getItem('cheatTpl') ?? 'FB_A')} />;
 }
 
-const MAIN3 = ['FB_A', 'FB_B', 'FB_X'];
+const MAIN3 = ['FB_A', 'FB_B', 'FB_X', 'FB_K'];
 
 const dose = (it: Item, e: Exercise) => e.mode === 'pails' ? 'Pasivno 90 s → (PAILs 10 s · RAILs 10 s · opusti 15 s) × 2' :
   `${it.sets ?? 1} × ${it.sec ? it.sec + ' s' : it.reps ? (it.reps[0] === it.reps[1] ? it.reps[0] : it.reps[0] + '–' + it.reps[1]) : ''}${e.perSide ? ' / strana' : ''}`;
@@ -55,7 +55,7 @@ function PlanCheat({ id }: { id: string }) {
   if (!t) return null;
   localStorage.setItem('cheatTpl', id);
   const warm = t.items.filter((x) => x.role === 'warm');
-  const work = t.items.filter((x) => x.role !== 'warm');
+  const work = t.items.filter((x) => x.role !== 'warm').map((x) => (x.g ? { ...x, sets: t.items.find((y) => y.g === x.g && y.rounds)?.rounds ?? 1 } : x));
   const warmMin = Math.max(1, Math.round(warm.reduce((a, it) => a + (it.sec ?? (it.reps?.[1] ?? 6) * (EX[it.ex]?.perSide ? 12 : 6)), 0) / 60));
   const min = estimateMin(adapt(TPL[runKey] ?? t, { variant: 'full', energy: 3 }), s);
   const others = TEMPLATES.filter((x) => !MAIN3.includes(x.key));

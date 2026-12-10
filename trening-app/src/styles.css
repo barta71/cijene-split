@@ -338,3 +338,12 @@ a.chip { text-decoration: none; }
 .addon.on { border-color: var(--acc-line); background: var(--acc-soft); }
 .addon-box { flex: none; width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; background: var(--bg-card-elevated); color: var(--text-2); }
 .addon.on .addon-box { background: var(--acc); color: var(--acc-ink); }
+
+/* Danas: opcije treninga snage s obrazloženjem */
+.opts { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.opt { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg3); color: var(--tx); font: inherit; cursor: pointer; }
+.opt.on { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.opt.avoid:not(.on) { opacity: .55; }
+.opt-h { display: flex; align-items: center; gap: 8px; }
+.opt-h b { flex: 1; font-size: 15px; }
+.opt-why { font-size: 13px; color: var(--tx2); line-height: 1.35; }

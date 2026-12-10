@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { db, useLive, useSettings, type CheckIn, type DayPlan, type DayType, type Meal } from '../db';
-import { rotationFor, splitAddon, TPL, upperFor } from '../data/sessions';
+import { ADDON_BASES, rotationFor, splitAddon, TPL, upperFor } from '../data/sessions';
 import { DAY_EMOJI, DAY_LABEL, plan, readiness } from '../engine/planner';
 import { adapt, estimateMin } from '../engine/build';
 import { addDays, dayLong, fmtDate, today } from '../lib/util';
@@ -38,6 +38,9 @@ export function Today() {
   const r = runner?.value as { title: string; i: number; steps: unknown[] } | undefined;
   const mins = (k: string) => estimateMin(adapt(TPL[k], { variant: 'full', energy: 3 }), s);
   const manual = [...rotationFor(s.phase).slice(0, 2), upperFor(s.phase)];
+  const [sel, setSel] = useState<string | null>(null);
+  const opt = (k: string) => p.options.find((o) => o.key === k);
+  const pick = sel && TPL[sel] ? sel : p.main?.key ?? '';
 
   const Block = ({ k, when }: { k: string; when: string }) => {
     const t = TPL[k]; const done = doneKeys.has(k);
@@ -74,21 +77,32 @@ export function Today() {
       <div className="focus" data-testid="hero">
         <QuickCheck d={d} c={checkin ?? undefined} />
         <div className="focus-div" />
-        {p.main ? (
+        {pick ? (
           <>
-            <div className="eyebrow acc">Prijedlog za danas</div>
-            <div className="focus-title" data-testid="hero-title">{TPL[p.main.key].short} · ~{mins(p.main.key)} min</div>
-            <div className="small muted" style={{ marginTop: 4 }}>{p.reasons[0]}{p.main.when && p.main.when !== 'kad ti paše' ? ` · ${p.main.when}` : ''}</div>
-            <button className="btn pri big" style={{ marginTop: 16 }} data-testid="kreni" onClick={() => go(`/start/${withAddons(p.main!.key)}`)}>
-              {doneKeys.has(p.main.key) ? '✓ Odrađeno · ponovi' : '▶ Kreni'}
+            <div className="eyebrow acc">{pick === p.main?.key ? 'Prijedlog za danas' : 'Tvoj izbor'}</div>
+            <div className="focus-title" data-testid="hero-title">{TPL[pick].short} · ~{mins(pick)} min</div>
+            <div className="small muted" style={{ marginTop: 4 }}>{pick === p.main?.key ? <>{p.reasons[0]}{p.main.when && p.main.when !== 'kad ti paše' ? ` · ${p.main.when}` : ''}</> : opt(pick)?.why}</div>
+            <button className="btn pri big" style={{ marginTop: 16 }} data-testid="kreni" onClick={() => go(`/start/${withAddons(pick)}`)}>
+              {doneKeys.has(pick) ? '✓ Odrađeno · ponovi' : '▶ Kreni'}
             </button>
           </>
         ) : (
           <div className="focus-title" style={{ fontSize: 20 }}>{p.reasons[0]}</div>
         )}
+        {p.options.length > 0 && (
+          <div className="opts" data-testid="options">
+            <div className="eyebrow" style={{ margin: '16px 0 8px' }}>Ili odaberi trening snage</div>
+            {p.options.map((o) => (
+              <button key={o.key} className={`opt ${o.key === pick ? 'on' : ''} ${o.avoid ? 'avoid' : ''}`} data-testid={`opt-${o.key}`} onClick={() => setSel(o.key)}>
+                <span className="opt-h"><b>{TPL[o.key].emoji} {TPL[o.key].short}</b><span className="tiny">{doneKeys.has(o.key) ? '✓ danas' : `~${mins(o.key)} min`}</span>{o.rec && <span className="badge acc">Preporuka</span>}</span>
+                <span className="opt-why">{o.why}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="chips" style={{ marginTop: 14, justifyContent: 'center' }}>
-          {manual.filter((k) => k !== p.main?.key).map((k) => <a key={k} className="chip subtle" href={`#/start/${k}`}>{TPL[k].short}</a>)}
-          <a className="chip subtle" href={`#/salabahter/t/${p.main && manual.includes(p.main.key) ? p.main.key : manual[0]}`}>Šalabahter</a>
+          {p.options.length === 0 && manual.filter((k) => k !== p.main?.key).map((k) => <a key={k} className="chip subtle" href={`#/start/${k}`}>{TPL[k].short}</a>)}
+          <a className="chip subtle" href={`#/salabahter/t/${ADDON_BASES.includes(pick) ? pick : manual[0]}`}>Šalabahter</a>
         </div>
       </div>
 

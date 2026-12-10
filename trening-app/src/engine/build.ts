@@ -50,11 +50,11 @@ function adaptCircuit(items: Item[], o: BuildOpts): Item[] {
   const fin = items.filter((i) => !i.g && i.role === 'fin');
   let out: Item[];
   if (o.variant === 'short') {
-    out = [...warm.slice(0, 4), ...circ, ...fin.filter((f) => EX[f.ex]?.mode === 'pails')];
+    out = [...warm.slice(0, 4), ...circ, ...fin.filter((f) => EX[f.ex]?.mode === 'pails' || f.addon)];
     setRounds(out, (r) => Math.max(2, r - 1));
   } else if (o.variant === 'min') {
     circ = circ.slice(0, 4);
-    out = [...warm.slice(0, 2), ...circ];
+    out = [...warm.slice(0, 2), ...circ, ...fin.filter((f) => f.addon)];
     setRounds(out, () => 2);
   } else out = [...warm, ...circ, ...fin];
   if (o.energy <= 2) {

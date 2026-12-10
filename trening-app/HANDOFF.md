@@ -123,3 +123,9 @@
 - Prije buildanja na novom stroju: `npm install`.
 - Testiraj samo ono što si mijenjao (jedna kratka Playwright skripta, screenshot samo kad treba).
 - Odgovaraj korisniku kratko, na hrvatskom, korak po korak.
+
+## 2026-12-10: Opcije na Danas + Kratki 25′
+- Novi predložak `FB_K` „Kratki do otkaza · 25 min“ (`SHORT_KEY` u sessions.ts): 3 min zagrijavanje, superset goblet + sklek ×2, superset veslanje + most ×2, završetak face pull + laktovi + Kopenhagen. Ima dodatke (ADDON_BASES, `STRETCH_FOR.FB_K`), u Šalabahteru je 4. tab.
+- `plan()` vraća `options: Option[]` (`{key, why, rec, avoid}`) za A, B, Gornji BW, Kratki 25′; svaka ima „zašto“ (rotacija, zadnji trening prije X dana, utakmica jučer/sutra, teška smjena, zategnute noge). Dan `smjena` (hibrid) → glavni prijedlog je `FB_K`, A/B rotacija ostaje za slobodan dan.
+- Danas: Hero ima popis opcija (`data-testid="opt-<key>"`), tap mijenja odabir i „▶ Kreni“. CSS `.opt` na dnu styles.css.
+- `adaptCircuit`: dodaci (`addon`) ostaju i u Kratkoj/Min verziji kružnih treninga.
