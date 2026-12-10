@@ -6,6 +6,7 @@ import { Top, go, toast } from '../components/ui';
 import { db, useLive, useSettings, type ExState } from '../db';
 import { LEVELS, badge, hasLadder, levelText, levelUp, setLevel, shiftVariant } from '../lib/ladder';
 import { adapt, estimateMin } from '../engine/build';
+import { AddOns, withAddons } from '../components/AddOns';
 
 function Frames({ e }: { e: Exercise }) {
   return (
@@ -49,13 +50,14 @@ function PlanCheat({ id }: { id: string }) {
   const s = useSettings();
   const st = useLive(() => db.exstate.toArray(), [], [] as ExState[]);
   const stm = Object.fromEntries(st.map((x) => [x.exId, x]));
+  const [runKey, setRunKey] = useState(() => withAddons(id));
   const t = TPL[id];
   if (!t) return null;
   localStorage.setItem('cheatTpl', id);
   const warm = t.items.filter((x) => x.role === 'warm');
   const work = t.items.filter((x) => x.role !== 'warm');
   const warmMin = Math.max(1, Math.round(warm.reduce((a, it) => a + (it.sec ?? (it.reps?.[1] ?? 6) * (EX[it.ex]?.perSide ? 12 : 6)), 0) / 60));
-  const min = estimateMin(adapt(t, { variant: 'full', energy: 3 }), s);
+  const min = estimateMin(adapt(TPL[runKey] ?? t, { variant: 'full', energy: 3 }), s);
   const others = TEMPLATES.filter((x) => !MAIN3.includes(x.key));
   return (
     <div>
@@ -94,7 +96,8 @@ function PlanCheat({ id }: { id: string }) {
         {MAIN3.includes(id) && <Why />}
 
         <div className="noprint" style={{ marginTop: 16 }}>
-          <button className="btn pri big" onClick={() => go(`/start/${id}`)}>▶ Kreni · ~{min} min</button>
+          <AddOns tplKey={runKey} onChange={setRunKey} />
+          <button className="btn pri big" style={{ marginTop: 12 }} data-testid="cheat-kreni" onClick={() => go(`/start/${runKey}`)}>▶ Kreni · ~{min} min</button>
           <div className="row wrap" style={{ gap: 8, marginTop: 14, justifyContent: 'center' }}>
             <a className="chip" href="#/otkaz">Otkaz i progresija</a>
             <a className="chip" href="#/vjezbe">Sve vježbe</a>

@@ -6,6 +6,7 @@ import { db, useLive, useSettings, type ExState } from '../db';
 import { adapt, buildSteps, estimateMin, VARIANT_LABEL, type Variant } from '../engine/build';
 import { unlockAudio, loadAudioCfg } from '../lib/audio';
 import { Scale, Top, go } from '../components/ui';
+import { AddOns } from '../components/AddOns';
 
 export function PreStart({ tplKey }: { tplKey: string }) {
   const t = TPL[tplKey];
@@ -45,6 +46,7 @@ export function PreStart({ tplKey }: { tplKey: string }) {
         <Scale value={energy} onChange={setEnergy} opts={[{ v: 1, e: '🪫' }, { v: 2, e: '😮‍💨' }, { v: 3, e: '😐' }, { v: 4, e: '🙂' }, { v: 5, e: '⚡' }]} />
         {energy <= 2 && <p className="tiny" style={{ marginTop: 6 }}>Umoran si: manje serija, više rezerve (RIR 2–3), bez skokova, duži odmori.</p>}
       </div>
+      <AddOns tplKey={t.key} onChange={(k) => location.replace(`#/start/${k}`)} />
       <div className="grid3">
         {(['full', 'short', 'min'] as Variant[]).map((v) => (
           <button key={v} className={`card ${variant === v ? (v === 'full' ? 'hero' : 'amber-on') : ''}`} style={{ margin: 0, textAlign: 'center', cursor: 'pointer', borderColor: variant === v && v === 'full' ? 'var(--acc)' : undefined }} onClick={() => setPicked(v)}>
@@ -78,7 +80,7 @@ export function PreStart({ tplKey }: { tplKey: string }) {
       <div style={{ position: 'sticky', bottom: 8, marginTop: 12 }}>
         <button className="btn pri big" onClick={start}>▶ Kreni · {VARIANT_LABEL[variant]} ~{mins[variant]} min</button>
       </div>
-      <p className="tiny" style={{ textAlign: 'center' }}><a href={`#/salabahter/t/${t.key}`}>🖨️ Šalabahter za ovaj trening</a></p>
+      <p className="tiny" style={{ textAlign: 'center' }}><a href={`#/salabahter/t/${t.key.replace(/_(M?S?)$/, '')}`}>🖨️ Šalabahter za ovaj trening</a></p>
     </div>
   );
 }

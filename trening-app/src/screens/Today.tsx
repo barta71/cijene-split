@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { db, useLive, useSettings, type CheckIn, type DayPlan, type DayType, type Meal } from '../db';
-import { rotationFor, TPL, upperFor } from '../data/sessions';
+import { rotationFor, splitAddon, TPL, upperFor } from '../data/sessions';
 import { DAY_EMOJI, DAY_LABEL, plan, readiness } from '../engine/planner';
 import { adapt, estimateMin } from '../engine/build';
 import { addDays, dayLong, fmtDate, today } from '../lib/util';
@@ -8,6 +8,7 @@ import { backupNow } from '../lib/backup';
 import { fmtIv, suggestSlot, useCalendar, useEvents } from '../engine/calendar';
 import { fastStatus, sumMeals, targets } from '../engine/nutrition';
 import { go, toast } from '../components/ui';
+import { withAddons } from '../components/AddOns';
 
 export function useDays(from: string, to: string) {
   const arr = useLive(() => db.days.where('date').between(from, to, true, true).toArray(), [from, to], [] as DayPlan[]);
@@ -32,7 +33,7 @@ export function Today() {
   const mainMin = p0.main ? estimateMin(adapt(TPL[p0.main.key], { variant: 'full', energy: 3 }), s) : 0;
   const slot = p0.main && TPL[p0.main.key].kind === 'snaga' ? suggestSlot(d, ev, s, mainMin) : null;
   const p = slot ? plan(d, days, checkin, logs, s, `${fmtIv(slot)} (slobodan termin)`) : p0;
-  const doneKeys = new Set(logs.filter((l) => l.date === d).map((l) => l.key));
+  const doneKeys = new Set(logs.filter((l) => l.date === d).map((l) => splitAddon(l.key).base));
   const backupDue = logs.length > 0 && Date.now() - s.lastBackup > 7 * 864e5;
   const r = runner?.value as { title: string; i: number; steps: unknown[] } | undefined;
   const mins = (k: string) => estimateMin(adapt(TPL[k], { variant: 'full', energy: 3 }), s);
@@ -78,7 +79,7 @@ export function Today() {
             <div className="eyebrow acc">Prijedlog za danas</div>
             <div className="focus-title" data-testid="hero-title">{TPL[p.main.key].short} · ~{mins(p.main.key)} min</div>
             <div className="small muted" style={{ marginTop: 4 }}>{p.reasons[0]}{p.main.when && p.main.when !== 'kad ti paše' ? ` · ${p.main.when}` : ''}</div>
-            <button className="btn pri big" style={{ marginTop: 16 }} data-testid="kreni" onClick={() => go(`/start/${p.main!.key}`)}>
+            <button className="btn pri big" style={{ marginTop: 16 }} data-testid="kreni" onClick={() => go(`/start/${withAddons(p.main!.key)}`)}>
               {doneKeys.has(p.main.key) ? '✓ Odrađeno · ponovi' : '▶ Kreni'}
             </button>
           </>

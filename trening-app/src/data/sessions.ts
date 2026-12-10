@@ -15,6 +15,7 @@ export interface Item {
   g?: number; // krug: uzastopne vježbe s istim g rade se kružno
   rounds?: number; // broj krugova (samo prva vježba u krugu)
   groupRest?: number; // odmor nakon kruga (samo prva vježba u krugu)
+  addon?: boolean; // dodatak (mobilnost/istezanje) — ostaje i u kratkoj verziji
 }
 
 export type Kind = 'snaga' | 'reset' | 'mobilnost' | 'utakmica' | 'oporavak' | 'vrat';
@@ -330,6 +331,71 @@ export const TEMPLATES: Template[] = [
 ];
 
 export const TPL: Record<string, Template> = Object.fromEntries(TEMPLATES.map((t) => [t.key, t]));
+// ---- Dodaci za Trening A / B / Gornji BW: mobilnost kukova (~10 min) i istezanje onoga što se radilo ----
+const MOB_HIPS: Item[] = [
+  { ex: 'standing_hip_cars', role: 'fin', reps: [3, 3] },
+  { ex: 'hip_90_90', role: 'fin', reps: [8, 8] },
+  { ex: 'lift_offs', role: 'fin', reps: [5, 5] },
+  { ex: 'frog_rockback', role: 'fin', reps: [10, 10] },
+  { ex: 'cossack', role: 'fin', reps: [5, 5], v: 0 },
+  { ex: 'deep_squat_hold', role: 'fin', sec: 60 },
+  { ex: 'hip_airplane', role: 'fin', reps: [4, 4] },
+  { ex: 'butterfly', role: 'fin', sec: 45 },
+];
+export const STRETCH_FOR: Record<string, { what: string; items: Item[] }> = {
+  FB_A: {
+    what: 'kvadriceps, prednji kuk, aduktori, prsa, leđa',
+    items: [
+      { ex: 'couch_stretch', role: 'fin', sec: 40 },
+      { ex: 'quad_stretch', role: 'fin', sec: 30 },
+      { ex: 'butterfly', role: 'fin', sec: 45 },
+      { ex: 'doorway_pec', role: 'fin', sec: 30 },
+      { ex: 'thread_needle', role: 'fin', reps: [5, 5] },
+      { ex: 'childs_pose', role: 'fin', sec: 45 },
+    ],
+  },
+  FB_B: {
+    what: 'stražnja loža, gluteus, prsa/tricepsi, stražnje rame',
+    items: [
+      { ex: 'hamstring_strap', role: 'fin', sec: 40 },
+      { ex: 'pigeon', role: 'fin', sec: 45 },
+      { ex: 'figure4', role: 'fin', sec: 30 },
+      { ex: 'doorway_pec', role: 'fin', sec: 30 },
+      { ex: 'thread_needle', role: 'fin', reps: [5, 5] },
+      { ex: 'childs_pose', role: 'fin', sec: 45 },
+    ],
+  },
+  FB_X: {
+    what: 'prsa, tricepsi, gornja leđa, prsni dio + noge gore',
+    items: [
+      { ex: 'doorway_pec', role: 'fin', sec: 30 },
+      { ex: 'open_book', role: 'fin', reps: [5, 5] },
+      { ex: 'thread_needle', role: 'fin', reps: [5, 5] },
+      { ex: 'childs_pose', role: 'fin', sec: 45 },
+      { ex: 'lying_twist', role: 'fin', sec: 30 },
+      { ex: 'legs_up_wall', role: 'fin', sec: 90 },
+    ],
+  },
+};
+export const ADDON_BASES = ['FB_A', 'FB_B', 'FB_X'];
+/** FB_A_M = + mobilnost kukova, FB_A_S = + istezanje, FB_A_MS = oboje */
+export const addonKey = (base: string, m: boolean, st: boolean) => base + (m || st ? '_' + (m ? 'M' : '') + (st ? 'S' : '') : '');
+export const splitAddon = (key: string) => { const m = key.match(/^(FB_[ABX])(?:_(M?)(S?))?$/); return m ? { base: m[1], m: !!m[2], s: !!m[3] } : { base: key, m: false, s: false }; };
+const MOB10: Template = { key: 'MOB10', title: 'Mobilnost kukova · 10 min', short: 'Kukovi 10′', kind: 'mobilnost', emoji: '🔓', desc: 'CARs, 90/90 s podizanjem, žaba, kozački, duboki čučanj, avion, leptir.', items: MOB_HIPS.map((i) => ({ ...i, role: 'mob' as const })) };
+TEMPLATES.push(MOB10); TPL.MOB10 = MOB10;
+for (const b of ADDON_BASES) {
+  const t = TPL[b];
+  for (const [m, st] of [[true, false], [false, true], [true, true]] as [boolean, boolean][]) {
+    const k = addonKey(b, m, st);
+    TPL[k] = {
+      ...t, key: k,
+      title: t.title.split(' · ')[0] + (m ? ' + mobilnost kukova' : '') + (st ? ' + istezanje' : ''),
+      short: t.short + (m ? ' + kukovi' : '') + (st ? ' + istezanje' : ''),
+      items: [...t.items, ...(m ? MOB_HIPS : []), ...(st ? STRETCH_FOR[b].items : [])].map((i) => (i.role === 'fin' && !t.items.includes(i) ? { ...i, addon: true } : i)),
+    };
+  }
+}
+
 export const STRENGTH_ROTATION = ['A', 'B', 'C'];
 export const BW_ROTATION = ['BW_A', 'BW_B', 'BW_C'];
 /** Hibrid: A i B se izmjenjuju (3 treninga tjedno = A-B-A, pa B-A-B), Gornji BW ekspres kad su noge umorne. */

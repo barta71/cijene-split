@@ -331,3 +331,10 @@ a.chip { text-decoration: none; }
   .acc-block:not([open]) > *:not(summary) { display: block; }
   .steps4 button.on { background: #0f766e; color: #fff; }
 }
+
+/* dodaci: mobilnost kukova / istezanje */
+.addons { display: flex; flex-direction: column; gap: 8px; }
+.addon { appearance: none; display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 16px; border: 1px solid transparent; border-radius: 16px; background: var(--bg-card); box-shadow: var(--shadow-1); color: var(--text-1); font-size: 14px; cursor: pointer; }
+.addon.on { border-color: var(--acc-line); background: var(--acc-soft); }
+.addon-box { flex: none; width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; background: var(--bg-card-elevated); color: var(--text-2); }
+.addon.on .addon-box { background: var(--acc); color: var(--acc-ink); }

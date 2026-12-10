@@ -87,6 +87,7 @@
 - `lib/ladder.ts`: „Ljestve opterećenja“ 1 Volumen · 2 Tempo · 3 Pauza · 4 Poluga/kg; stupanj u `ExState.lvl` (exstate, ulazi u backup). `levelUp` s 4. → +1 kg (do 15) ili teža varijanta i natrag na 1.
 - `screens/Cheat.tsx`: `#/salabahter` (zadnji viđeni ili FB_A): segment A/B/Gornji BW, sklopivo zagrijavanje, kartice s badgeom, 4 stupnja, − Lakša / Teža +, „✓ Svladano“; linkovi na Otkaz, Vježbe, Snimke, Ciljeve; „Ostali treninzi“ sklopivo.
 - `screens/Today.tsx`: kontekst pill (tip dana/smjena + prozor za jelo → kalendar), traka proteini/vlakna (→ prehrana), Hero kartica s brzim check-inom (Energija 1–5, Vrat & noge OK/Zategnuto = legs 4 → planner daje Gornji BW), jedan „▶ Kreni“ + čipovi. Planner: `checkin.legs >= 4` → gornji dio.
+- Dodaci (`components/AddOns.tsx`): uz A/B/Gornji BW tap „Mobilnost kukova“ (~9 min, `MOB_HIPS`) i „Istezanje“ (`STRETCH_FOR[base]`, ciljano za taj trening). Kombinacije su `TPL` ključevi `FB_A_M`, `FB_A_S`, `FB_A_MS` (`addonKey`/`splitAddon` u sessions.ts); stavke `role: 'fin', addon: true` ostaju i u Kratkoj/Min verziji. Izbor se pamti u localStorage `addons_<base>` i koristi ga Kreni na Danas i Šalabahteru; prekidači su i na PreStart ekranu. Planner/Danas gledaju bazni ključ. Samostalni `MOB10` u „Ostali treninzi“.
 - Tab bar: Danas, Šalabahter, Prehrana, Napredak (SVG ikone + labele). Kalendar preko pilla, Vježbe/Snimke iz Šalabahtera.
 
 ## Kako se testiralo

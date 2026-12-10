@@ -1,5 +1,5 @@
 import type { CheckIn, DayPlan, DayType, SessionLog, Settings } from '../db';
-import { rotationFor, TPL, upperFor } from '../data/sessions';
+import { rotationFor, splitAddon, TPL, upperFor } from '../data/sessions';
 import { addDays, diffDays, mondayOf } from '../lib/util';
 
 export const DAY_LABEL: Record<DayType, string> = {
@@ -36,8 +36,8 @@ export function plan(date: string, days: Record<string, DayPlan>, checkin: Check
   const blocks: Block[] = [];
 
   const strength = logs.filter((l) => l.kind === 'snaga' && l.date <= date).sort((a, b) => b.ts - a.ts);
-  const lastRot = strength.find((l) => ROT.includes(l.key));
-  const nextKey = lastRot ? ROT[(ROT.indexOf(lastRot.key) + 1) % ROT.length] : ROT[0];
+  const lastRot = strength.find((l) => ROT.includes(splitAddon(l.key).base));
+  const nextKey = lastRot ? ROT[(ROT.indexOf(splitAddon(lastRot.key).base) + 1) % ROT.length] : ROT[0];
   const doneToday = logs.some((l) => l.date === date && l.kind === 'snaga');
   const weekCount = strength.filter((l) => l.date >= mondayOf(date) && l.date < date).length;
   const lastDays = strength.find((l) => l.date < date) ? diffDays(date, strength.find((l) => l.date < date)!.date) : 99;

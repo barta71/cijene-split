@@ -28,11 +28,12 @@ export function adapt(t: Template, o: BuildOpts): Item[] {
   const acc = items.filter((i) => i.role === 'acc');
   const core = items.filter((i) => i.role === 'core');
   const fin = items.filter((i) => i.role === 'fin');
-  if (o.variant === 'short') items = [...warm.slice(0, 3), ...main.slice(0, 3), ...acc.slice(0, 1), ...core.slice(0, 1)];
-  else if (o.variant === 'min') items = [...warm.slice(0, 2), ...main.slice(0, 2).map((i) => ({ ...i, sets: Math.min(i.sets ?? 1, 2) })), ...core.slice(0, 1).map((i) => ({ ...i, sets: 1 }))];
+  const addons = fin.filter((i) => i.addon);
+  if (o.variant === 'short') items = [...warm.slice(0, 3), ...main.slice(0, 3), ...acc.slice(0, 1), ...core.slice(0, 1), ...addons];
+  else if (o.variant === 'min') items = [...warm.slice(0, 2), ...main.slice(0, 2).map((i) => ({ ...i, sets: Math.min(i.sets ?? 1, 2) })), ...core.slice(0, 1).map((i) => ({ ...i, sets: 1 })), ...addons];
   else items = [...warm, ...main, ...acc, ...core, ...fin];
   if (o.energy <= 2) {
-    items = items.filter((i) => !i.jump).map((i) => (i.role === 'warm' ? i : { ...i, sets: Math.max(1, (i.sets ?? 1) - 1), rest: (i.rest ?? 90) + 15 }));
+    items = items.filter((i) => !i.jump).map((i) => (i.role === 'warm' || i.addon ? i : { ...i, sets: Math.max(1, (i.sets ?? 1) - 1), rest: (i.rest ?? 90) + 15 }));
   }
   return items;
 }
