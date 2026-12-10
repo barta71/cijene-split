@@ -506,3 +506,7 @@ h2 .btn, h2 + .btn { text-transform: none; letter-spacing: 0; }
 .topbar .back { display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--bg2); padding: 0; }
 .topbar .btn.sm { width: auto; min-width: 40px; padding: 0 12px; border-radius: 8px; background: var(--bg2); white-space: nowrap; }
 .runner .kpi span { letter-spacing: 0; }
+/* iOS PWA: aplikacija uvijek do samog dna ekrana (bez praznine ispod tab bara) */
+html, body, #root { height: 100%; min-height: 100%; }
+.shell { position: fixed; top: 0; left: 0; right: 0; bottom: 0; height: auto; }
+.tabbar { padding-bottom: max(var(--safe-b), 6px); height: auto; min-height: calc(54px + var(--safe-b)); }

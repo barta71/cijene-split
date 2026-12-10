@@ -116,3 +116,4 @@ Važni kv ključevi: `settings` (migracije preko `sv`, sada 5), `runner`, `fail`
 - Tap na isprekidani prijedlog treninga u kalendaru otvara Sheet (`sug-sheet`, `sug-time`, `sug-save`): biraš početak → sprema se događaj `type: 'trening'` s `CalEvent.tpl` = ključ predloška. U uređivanju takvog događaja je gumb „▶ Kreni sad“.
 - `plannedTrain(date, ev)` u engine/calendar.ts; `suggestSlot` ga vraća prvog, pa Danas, Lista i .ics koriste korisnikovo vrijeme. Kad postoji trening-događaj, prijedlog se ne crta.
 - Odrađeni treninzi (`logs`) se crtaju u mreži kao sivi blok „✓ <naziv>“ (kraj = `ts`, trajanje = `durationSec`). Minimalna visina bloka 24 px.
+- 2026-12-10 (11): `.shell` je `position: fixed; inset: 0` — iOS PWA je ostavljao prazninu ispod tab bara (100% visine ne doseže dno u standalone modu).
