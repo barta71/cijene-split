@@ -1,5 +1,6 @@
 import { strToU8, strFromU8, unzipSync, zipSync } from 'fflate';
-import { db, getSettings, saveSettings, type CalEvent, type Media } from '../db';
+import { db, getKv, getSettings, saveSettings, type CalEvent, type EatAdj, type Media } from '../db';
+import { eatWindow, nutriSchedule, shortNote, targets, waterTarget } from '../engine/nutrition';
 import { effectiveDays, freeSlots, fromMin, suggestSlot, toMin } from '../engine/calendar';
 import { adapt, estimateMin } from '../engine/build';
 import { EX } from '../data/exercises';
@@ -114,4 +115,40 @@ export async function exportIcs() {
   }
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Forma//HR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Forma trening', ...ev, 'END:VCALENDAR'].join('\r\n');
   await shareOrDownload(new Blob([ics], { type: 'text/calendar' }), `forma-plan-${today()}.ics`);
+}
+
+/** Podsjetnici za prehranu za idućih 7 dana (prozor jela, vlakna + voda, zadnji obrok). Svi s prefiksom [Forma]. */
+export function buildNutriIcs(s: Awaited<ReturnType<typeof getSettings>>, evm: Record<string, CalEvent[]>, adj: EatAdj, from: string, days = 7): string {
+  const T = targets(s);
+  const ev: string[] = [];
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const at = (date: string, m: number) => { const dd = addDays(date, Math.floor(m / 1440)); return `${dd.replace(/-/g, '')}T${fromMin(((m % 1440) + 1440) % 1440).replace(':', '')}00`; };
+  const esc = (x: string) => x.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, (c) => '\\' + c);
+  const add = (date: string, m: number, title: string, desc: string, id: string) => {
+    const t = `[Forma] ${title}`;
+    ev.push(['BEGIN:VEVENT', `UID:forma-nutri-${id}-${date}@forma`, `DTSTAMP:${stamp}`, `DTSTART:${at(date, m)}`, `DTEND:${at(date, m + 10)}`, `SUMMARY:${esc(t)}`, `DESCRIPTION:${esc(desc)}`, 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', `DESCRIPTION:${esc(t)}`, 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+  };
+  const G = waterTarget(s);
+  for (let i = 0; i < days; i++) {
+    const date = addDays(from, i);
+    const w = eatWindow(date, evm, s, adj);
+    const sch = nutriSchedule(w, s, T);
+    const win = `${fromMin(w.start % 1440)}–${fromMin(w.end % 1440)}`;
+    add(date, w.start, `🍽️ Prozor za jelo ${win}${w.short ? ' · skraćeni post' : ''}`, `${w.why}${w.short ? `\n⚠️ ${shortNote(w)}` : ''}\nPrvi obrok: 30–40 g proteina + vlakna. Cilj danas: ${T.p} g proteina, ${T.f} g vlakana.`, 'open');
+    sch.fiber.slice(0, 2).forEach((p, k) => {
+      const wp = sch.water.filter((x) => x.at <= p.at).pop();
+      add(date, p.at, `🌾 Vlakna ~${p.cum} g · 💧 voda ${wp ? wp.cum : 2}/${G} čaša`, `Do sada bi trebao imati oko ${p.cum} g vlakana (grah, leća, maline, chia, raženi kruh) i popiti ${wp ? wp.cum : 2} čaše vode.`, `fib${k}`);
+    });
+    add(date, w.end - 30, `⏳ Zadnji obrok — prozor se zatvara u ${fromMin(w.end % 1440)}`, `Sporo probavljivi protein + vlakna (npr. zrnati sir, orasi, kruška). Poslije: voda, crna kava, čaj.`, 'close');
+  }
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Forma//HR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Forma prehrana', ...ev, 'END:VCALENDAR'].join('\r\n');
+}
+export async function exportNutriIcs() {
+  const s = await getSettings();
+  const from = today(); const to = addDays(from, 7);
+  const evArr = await db.events.where('date').between(addDays(from, -1), to, true, true).toArray();
+  const evm: Record<string, CalEvent[]> = {};
+  for (const e of evArr) (evm[e.date] ??= []).push(e);
+  const adj = await getKv<EatAdj>('eatAdj', {});
+  await shareOrDownload(new Blob([buildNutriIcs(s, evm, adj, from)], { type: 'text/calendar' }), `forma-prehrana-${from}.ics`);
 }

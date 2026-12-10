@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { db, useLive, useSettings, type CheckIn, type DayPlan, type DayType, type Meal } from '../db';
+import { db, useKv, useLive, useSettings, type EatAdj, type CheckIn, type DayPlan, type DayType, type Meal } from '../db';
 import { ADDON_BASES, MOB_ONLY, splitAddon, TPL } from '../data/sessions';
 import { DAY_EMOJI, DAY_LABEL, plan, readiness } from '../engine/planner';
 import { adapt, estimateMin } from '../engine/build';
@@ -9,6 +9,7 @@ import { fmtIv, suggestSlot, useCalendar, useEvents } from '../engine/calendar';
 import { fastStatus, sumMeals, targets } from '../engine/nutrition';
 import { go, toast } from '../components/ui';
 import { AddOns, withAddons } from '../components/AddOns';
+import { NeedCard } from '../components/NutriToday';
 
 export function useDays(from: string, to: string) {
   const arr = useLive(() => db.days.where('date').between(from, to, true, true).toArray(), [from, to], [] as DayPlan[]);
@@ -68,6 +69,7 @@ export function Today() {
 
       <ContextPill d={d} type={days[d]?.type ?? 'slobodan'} shift={days[d]?.shift ?? null} />
       <MacroBar d={d} />
+      <NeedCard d={d} />
 
       {r && (
         <a className="soft row" href="#/run" style={{ textDecoration: 'none', color: 'var(--tx)' }}>
@@ -137,7 +139,8 @@ function ContextPill({ d, type, shift }: { d: string; type: DayType; shift: DayP
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(i); }, []);
   const ev = useEvents(addDays(d, -1), addDays(d, 1));
   const last = useLive(() => db.meals.orderBy('ts').last(), [], undefined as Meal | undefined);
-  const fs = fastStatus(now, ev, s, last?.ts ?? null);
+  const adj = useKv<EatAdj>('eatAdj', {});
+  const fs = fastStatus(now, ev, s, last?.ts ?? null, adj);
   const work = (ev[d] ?? []).find((e) => e.type === 'posao');
   const hh = (t: string) => t.replace(/:00$/, '');
   const dayTxt = shift ? `Smjena${work ? ` ${hh(work.start)}–${hh(work.end)}` : shift === 'jutro' ? ' (jutro)' : ' (popodne)'}` : type === 'slobodan' ? 'Slobodan dan' : DAY_LABEL[type];

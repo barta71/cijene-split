@@ -101,3 +101,10 @@ Važni kv ključevi: `settings` (migracije preko `sv`, sada 5), `runner`, `fail`
 - Testiraj samo ono što si mijenjao (jedna Playwright skripta, iPhone 13).
 - Nakon promjene: build → commit (`docs/` uključen) → push na deploy granu → reci korisniku da 2–3× zatvori i otvori app.
 - Otvoreno pitanje: korisnik je jednom poslao sliku iOS biranja vremena u obroku bez opisa — ako se javi, pitaj što ne radi.
+
+## 2026-12-10 (9): Nadogradnja prehrane (5 točaka)
+- **Danas → „Što fali“** (`components/NutriToday.tsx` `NeedCard`, testid `need`, `need-pick`, `water-add`): fali protein/vlakna, 2 prijedloga (`quickPicks` u nutrition.ts: ideje + spremljeni obroci, bez `dislikes`, i po imenu tuna/brokula), tap = obrok upisan odmah. Za vrijeme posta piše „Post do HH:MM“. Red vlakna/voda s narančastim kad kasni.
+- **Omiljene namirnice**: kv `foodPrefs {fav, g}`; u biraču tab „⭐ Moje“ = ★ Omiljene · 🕘 Zadnje (8) · Često; ☆ uz svaku namirnicu (`star-<id>`); spremanje obroka pamti zadnju gramažu po namirnici.
+- **⚡ Brzo od oka** (`QuickSheet` u Nutrition.tsx, `quick-open`, `qk-<id>`, `qk-save`): 8 vrsta × ½/1/2 porcije, vrijednosti iz prosječne namirnice; `Meal.src = 'brzo'`, stavke bez `id`.
+- **Traka posta** (`FastStrip`, `fstrip`, `eat-win`, `adj-plus/minus`): 00–24, smjena iznad, Danas/Sutra, ručni pomak ±1 h po danu u kv `eatAdj` (date → min). `eatWindow(date, ev, s, adj)` vraća i `fastBefore`/`short`; kad post prije prozora < `fastH` → „⚠️ Skraćeni post zbog smjene (X h)“ (`short-fast`), ne nudi nemoguće vrijeme.
+- **Vlakna i voda** (`ScheduleCard`, `sched`): vlakna u 3 točke kroz prozor, voda svaka 2 h od buđenja (`nutriSchedule`, `waterTarget` = kg×35 ml / 250, inače 10); brojač čaša kv `water` (date → čaše). Gumb `nutri-ics` → `exportNutriIcs()` u backup.ts: 7 dana, 4 podsjetnika/dan, sve s prefiksom **[Forma]**, kalendar „Forma prehrana“.

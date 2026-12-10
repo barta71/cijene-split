@@ -37,7 +37,7 @@ export interface CalEvent { id?: number; date: string; start: string; end: strin
 
 /** p = protein, f = vlakna, k = kcal, c = ugljikohidrati, m = masti (c i m opcionalni) */
 export interface MealItem { id?: string; n: string; g: number; p: number; f: number; k: number; c?: number; m?: number }
-export interface Meal { id?: number; date: string; ts: number; items: MealItem[]; photo?: string; src: 'foto' | 'rucno' | 'ideja' | 'gemini'; note?: string }
+export interface Meal { id?: number; date: string; ts: number; items: MealItem[]; photo?: string; src: 'foto' | 'rucno' | 'ideja' | 'gemini' | 'brzo'; note?: string }
 
 /** lvl = stupanj na „Ljestvama opterećenja“ (1 volumen · 2 tempo · 3 pauza · 4 poluga/kilaža). */
 export interface ExState { exId: string; kg?: number; variant: number; updated: number; okCount?: number; lvl?: number }
@@ -140,3 +140,16 @@ export async function getFavs(): Promise<FavMeal[]> {
 }
 export async function saveFavs(f: FavMeal[]) { await db.kv.put({ key: 'favs', value: f }); }
 export function useFavs(): FavMeal[] { return useLive(getFavs, [], [] as FavMeal[]); }
+
+/** Općeniti kv ključ (sve u kv ulazi u backup). */
+export async function getKv<T>(key: string, def: T): Promise<T> { return ((await db.kv.get(key))?.value as T) ?? def; }
+export async function setKv<T>(key: string, value: T) { await db.kv.put({ key, value }); }
+export function useKv<T>(key: string, def: T): T { return useLive(() => getKv(key, def), [key], def); }
+
+/** Omiljene namirnice (☆) i zadnja gramaža po namirnici — kv 'foodPrefs'. */
+export interface FoodPrefs { fav: string[]; g: Record<string, number> }
+export const NO_PREFS: FoodPrefs = { fav: [], g: {} };
+/** Ručni pomak prozora za jelo po danu, u minutama — kv 'eatAdj'. */
+export type EatAdj = Record<string, number>;
+/** Čaše vode (250 ml) po danu — kv 'water'. */
+export type Water = Record<string, number>;
