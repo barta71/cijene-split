@@ -17,7 +17,7 @@ export function BuilderScreen({ editKey }: { editKey?: string }) {
   return (
     <div>
       <Top title="🛠️ Složi trening" />
-      <button className="btn pri big" style={{ width: '100%' }} onClick={() => setDraft(emptyDraft())}>＋ Složi sam od vježbi</button>
+      <button className="btn pri big" style={{ width: '100%' }} onClick={() => setDraft(emptyDraft())}>＋ Složi sam</button>
       <GeminiTraining onDraft={setDraft} />
 
       <h3 style={{ margin: '16px 0 6px' }}>Moji treninzi</h3>

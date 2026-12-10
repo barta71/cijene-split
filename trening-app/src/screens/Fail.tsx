@@ -170,7 +170,7 @@ function GemSheet({ open, f, s, upd, onClose }: { open: boolean; f: FState; s: S
   return (
     <Sheet open={open} onClose={close}>
       <h3>📥 Odgovor iz Geminija</h3>
-      <button className="btn" style={{ width: '100%' }} onClick={fromClip}>📋 Zalijepi iz međuspremnika</button>
+      <button className="btn" style={{ width: '100%' }} onClick={fromClip}>📋 Zalijepi</button>
       <textarea className="input paste-ta" data-testid="gem-ta" style={{ marginTop: 8 }} placeholder="…ili zalijepi ovdje" value={txt} onChange={(e) => load(e.target.value)} />
       <details className="tiny"><summary>Ručno kopiraj stanje</summary><textarea className="input paste-ta" readOnly value={geminiExport(f, s)} /></details>
       {err && txt && <div className="small" style={{ color: 'var(--bad)' }}>{err}</div>}

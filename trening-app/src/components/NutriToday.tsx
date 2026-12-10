@@ -42,7 +42,7 @@ export function NeedCard({ d }: { d: string }) {
   return (
     <div className="card need" data-testid="need">
       <div className="small">
-        {gp < 3 && gf < 2 ? <b>✅ Protein i vlakna za danas postignuti</b> : <>Fali: <b>{gp} g</b> proteina · <b>{gf} g</b> vlakana</>}
+        {gp < 3 && gf < 2 ? <b>✓ Cilj za danas postignut</b> : <>Fali: <b>{gp} g</b> proteina · <b>{gf} g</b> vlakana</>}
       </div>
       {fs.state === 'posti'
         ? <div className="tiny" style={{ marginTop: 4 }}>⏳ Post do {clock(fs.untilTs)} — prijedlozi kad se prozor otvori.</div>
@@ -54,7 +54,7 @@ export function NeedCard({ d }: { d: string }) {
                 <span className="tiny">＋ {Math.round(p.p)} g P · {Math.round(p.f)} g V</span>
               </button>
             ))}
-            <div className="tiny muted" style={{ gridColumn: '1 / -1' }}>Tap na prijedlog = „pojeo sam“ (upiše se odmah).</div>
+            <div className="tiny muted" style={{ gridColumn: '1 / -1' }}>Tap = pojeo</div>
           </div>
         )}
       <div className="need-sch">

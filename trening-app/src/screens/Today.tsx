@@ -86,20 +86,17 @@ export function Today() {
         <div className="focus-div" />
         {pick ? (
           <>
-            <div className="eyebrow acc">{pick === p.main?.key ? 'Prijedlog za danas' : 'Tvoj izbor'}</div>
+            <div className="eyebrow acc">{pick === p.main?.key ? 'Prijedlog' : 'Tvoj izbor'}</div>
             <div className="focus-title" data-testid="hero-title">{heroName} · ~{mins(runKey)} min</div>
             <div className="small muted" style={{ marginTop: 4 }}>{pick === p.main?.key ? <>{p.reasons[0]}{p.main.when && p.main.when !== 'kad ti paše' ? ` · ${p.main.when}` : ''}</> : opt(pick)?.why}</div>
             {canAdd && <div style={{ marginTop: 14 }}><AddOns tplKey={runKey} onChange={() => bump((n) => n + 1)} /></div>}
-            <button className="btn pri big" style={{ marginTop: 16 }} data-testid="kreni" onClick={() => go(`/start/${runKey}`)}>
-              {doneKeys.has(pick) ? '✓ Odrađeno · ponovi' : '▶ Kreni'}
-            </button>
           </>
         ) : (
           <div className="focus-title" style={{ fontSize: 20 }}>{p.reasons[0]}</div>
         )}
         {p.options.length > 0 && (
           <div className="opts" data-testid="options">
-            <div className="eyebrow" style={{ margin: '16px 0 8px' }}>Ili odaberi trening</div>
+            <div className="eyebrow" style={{ margin: '16px 0 8px' }}>Ili odaberi</div>
             {p.options.map((o) => (
               <button key={o.key} className={`opt ${o.key === pick ? 'on' : ''} ${o.avoid ? 'avoid' : ''}`} data-testid={`opt-${o.key}`} onClick={() => setSel(o.key)}>
                 <span className="opt-h"><b>{TPL[o.key].emoji} {TPL[o.key].short}</b><span className="tiny">{doneKeys.has(o.key) ? '✓ danas' : `~${mins(o.key)} min`}</span>{o.rec && <span className="badge acc">Preporuka</span>}</span>
@@ -116,6 +113,14 @@ export function Today() {
           <a className="chip subtle" href={`#/salabahter/t/${canAdd ? pick : 'FB_A'}`}>Šalabahter</a>
         </div>
       </div>
+
+      {pick && (
+        <div className="thumb">
+          <button className="btn pri big" data-testid="kreni" onClick={() => go(`/start/${runKey}`)}>
+            {doneKeys.has(pick) ? '↻ Ponovi' : '▶ Kreni'} · {heroName}
+          </button>
+        </div>
+      )}
 
       <div className="section-h">Dnevni reseti</div>
       <div className="rlist">{p.blocks.map((b) => <Block key={b.key} k={b.key} when={b.when} />)}</div>

@@ -92,7 +92,7 @@ export function SettingsScreen() {
           <label className="small">🏋️ Trening*<input className="input" type="time" value={s.trainTime} onChange={(e) => up({ trainTime: e.target.value })} /></label>
           <label className="small">🌙 Večer<input className="input" type="time" value={s.eveningTime} onChange={(e) => up({ eveningTime: e.target.value })} /></label>
         </div>
-        <button className="btn" onClick={() => exportIcs()}>📅 Dodaj plan u kalendar (.ics)</button>
+        <button className="btn" onClick={() => exportIcs()}>📅 Plan u kalendar</button>
         <p className="tiny" style={{ margin: 0 }}>*Trening se stavlja u slobodni termin iz kalendara; ovo vrijeme se koristi samo kad slobodnog termina nema. Nakon promjene kalendara izvezi ponovno (stari događaji se zamijene).</p>
       </div>
 
@@ -107,7 +107,7 @@ export function SettingsScreen() {
           if (!confirm('Ovo će ZAMIJENITI sve trenutne podatke podacima iz backupa. Nastaviti?')) return;
           try { await restoreBackup(f); toast('Vraćeno ✅'); setTimeout(() => location.reload(), 800); } catch (err) { alert('Greška: ' + err); }
         }} />
-        <button className="btn" onClick={() => exportCsv()}>📊 Izvezi treninge u CSV (Excel)</button>
+        <button className="btn" onClick={() => exportCsv()}>📊 Izvoz CSV</button>
       </div>
 
       <h2>📲 Instalacija na iPhone</h2>

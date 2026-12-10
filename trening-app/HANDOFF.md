@@ -90,9 +90,12 @@ Važni kv ključevi: `settings` (migracije preko `sv`, sada 5), `runner`, `fail`
 
 **Backup** (`lib/backup.ts`): ZIP svih tablica (uklj. `meals`, `exstate`, kv), uvoz natrag; izvoz CSV i ICS. Podaci postoje SAMO na korisnikovom iPhoneu — nikad ne mijenjaj shemu bez Dexie migracije.
 
-## 9. Dizajn
-- Tema tirkiz/amber (korisnik izričito odabrao, NE mijenjaj bez zahtjeva): `:root` u `src/styles.css`, tamna #0E1116 / #171B22, akcent `--acc` #2DD4BF, amber `--warn` #F59E0B; svijetla tema `data-theme="light"`, prekidač u Postavkama (`lib/theme.ts`).
-- Na dnu `styles.css` je „Dime OLED“ dizajn-sustav (tokeni kao aliasi, kartice 18 px, hero 20 px, gumbi 12 px, chip 32 px, input 46 px). Toast je gore.
+## 9. Dizajn — „Forma Sport“ (od 2026-12-10, korisnik izričito tražio)
+- Tamno, sirovo, sportski: pozadina #0A0A0A, površine #141414/#1D1D1D, linije #262626, bijela slova; **jedna jaka boja: narančasta `--acc` #FF5A1F** (gumbi, napredak, aktivni tab). `--warn` žuta #F5C518 samo za upozorenja; vlakna = bijela traka.
+- Blok „FORMA SPORT“ na dnu `src/styles.css` vrijedi iznad svega gore (stari tirkiz i „Dime OLED“ ostaju ispod, ali su pregaženi). Bez sjena, bez okvira; liste s linijama; radijusi 8–12 px; naslovi h2 = mala VELIKA slova.
+- Glavne brojke velike i `tabular-nums` globalno (ne poskakuju): `.bignum`, `.mbar-l b`, `.runner .kpi`, `.ring .t b`, `.stepper .v`.
+- Glavni gumb za palac: `.thumb` (sticky dno, 64 px) na Danas („▶ Kreni · <trening>“) i PreStart („▶ Kreni · 22′“); Runner gumbi 72 px.
+- Samo sistemski fontovi (bez vanjskih linkova). Svijetla tema i dalje postoji (narančasti akcent). Ne mijenjaj paletu bez izričitog zahtjeva.
 - `Sheet` i FAB idu preko `createPortal` u `<body>` (iOS tap bug unutar `.scroller`).
 
 ## 10. Pravila rada

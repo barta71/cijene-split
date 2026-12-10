@@ -184,7 +184,7 @@ function VideoView({ m }: { m: Media }) {
         <button className="btn" onClick={() => step(1 / 30)}>kadar ▶︎</button>
       </div>
       <Chips<number> value={rate} onChange={setRate} opts={[{ v: 0.1, l: '0.1×' }, { v: 0.25, l: '0.25×' }, { v: 0.5, l: '0.5×' }, { v: 1, l: '1×' }]} />
-      <button className="btn big" onClick={grab}>📸 Uhvati ovaj kadar (za crtanje i kutove)</button>
+      <button className="btn big" onClick={grab}>📸 Uhvati kadar</button>
       <button className="btn ghost sm" onClick={() => shareOrDownload(m.blob, `forma-video-${m.date}.${m.mime.includes('quicktime') ? 'mov' : 'mp4'}`)}>⤴︎ Podijeli/spremi video</button>
     </div>
   );
@@ -310,7 +310,7 @@ function Annotator({ m }: { m: Media }) {
         <button className="btn" onClick={() => { if (confirm('Obrisati sve oznake?')) setShapes([]); }}>🧽 Očisti</button>
         <button className="btn pri" onClick={save}>💾 Spremi</button>
       </div>
-      <button className="btn ghost sm" onClick={exportImg}>⤴︎ Izvezi sliku s oznakama</button>
+      <button className="btn ghost sm" onClick={exportImg}>⤴︎ Izvezi sliku</button>
       <p className="tiny">Savjet za vrat: snimi se sa strane u sjedećem/stojećem položaju i izmjeri kut uho–rame–vertikala (glava naprijed). Usporedi kroz tjedne.</p>
     </div>
   );

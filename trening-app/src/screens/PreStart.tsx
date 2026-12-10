@@ -79,8 +79,8 @@ export function PreStart({ tplKey }: { tplKey: string }) {
           );
         })}
       </div>
-      <div style={{ position: 'sticky', bottom: 8, marginTop: 12 }}>
-        <button className="btn pri big" onClick={start}>▶ Kreni · {VARIANT_LABEL[variant]} ~{mins[variant]} min</button>
+      <div className="thumb">
+        <button className="btn pri big" onClick={start}>▶ Kreni · {mins[variant]}′</button>
       </div>
       <p className="tiny" style={{ textAlign: 'center' }}><a href={`#/salabahter/t/${t.key.replace(/_(M?S?)$/, '')}`}>🖨️ Šalabahter za ovaj trening</a></p>
     </div>

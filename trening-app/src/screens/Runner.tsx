@@ -204,7 +204,7 @@ function SetView({ r, step, onDone, onSkip, save }: { r: R; step: Extract<Step, 
             </div>
           </>
         )}
-        <button className="btn" style={{ width: '100%', marginTop: 6 }} onClick={skipExercise}>⏭ Preskoči ostatak ove vježbe</button>
+        <button className="btn" style={{ width: '100%', marginTop: 6 }} onClick={skipExercise}>⏭ Preskoči vježbu</button>
         <button className="btn danger" style={{ width: '100%', marginTop: 8 }} onClick={() => { save({ ...r, i: r.steps.length }); setAdj(false); }}>🏁 Završi trening sada</button>
       </Sheet>
     </>

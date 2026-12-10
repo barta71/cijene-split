@@ -370,3 +370,139 @@ a.chip { text-decoration: none; }
 .fp-row .item { flex: 1; }
 .fp-star { background: none; border: 0; font-size: 20px; padding: 4px 6px; color: var(--warn); }
 .fp-h { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); margin: 6px 2px 2px; }
+
+/* ===================================================================
+   FORMA SPORT (2026-12-10) — tamno, sirovo, jedna jaka boja (narančasta).
+   Vrijedi iznad svega gore. Samo sistemski fontovi (offline).
+   =================================================================== */
+:root {
+  --bg: #0A0A0A; --bg2: #141414; --bg3: #1D1D1D; --line: #262626; --tx: #FFFFFF; --tx2: #A3A3A3; --tx3: #6F6F6F;
+  --acc: #FF5A1F; --acc-ink: #0A0A0A; --warn: #F5C518; --warn-ink: #0A0A0A; --bad: #FF453A; --ok: #FFFFFF; --vio: #F5C518;
+  --fig-bg: #111111; --fig-near: #FF5A1F; --fig-far: #7A3416; --fig-torso: #FFFFFF; --fig-head: #1D1D1D; --fig-joint: #0A0A0A; --fig-ghost: #6F6F6F;
+  --floor: #1D1D1D; --mat: #262626; --prop: #6F6F6F; --weight: #A3A3A3;
+  --shadow-1: none; --shadow-2: none; --hair: #1F1F1F;
+  --radius-card: 10px; --radius-hero: 12px; --radius-control: 10px; --radius-pill: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+}
+:root[data-theme="light"] {
+  --bg: #F5F5F5; --bg2: #FFFFFF; --bg3: #EBEBEB; --line: #DDDDDD; --tx: #0A0A0A; --tx2: #525252; --tx3: #7A7A7A;
+  --acc: #E5480F; --acc-ink: #FFFFFF; --warn: #B7791F; --ok: #0A0A0A;
+  --fig-near: #E5480F; --fig-far: #F2A27F; --shadow-1: none; --shadow-2: none; --hair: #E5E5E5;
+}
+html, body { font-family: var(--font-sans); font-variant-numeric: tabular-nums; letter-spacing: -0.005em; }
+h1 { font-size: 32px; font-weight: 900; letter-spacing: -0.035em; line-height: 1.05; }
+h2 { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--tx2); margin: 28px 0 10px; }
+h2 .btn, h2 + .btn { text-transform: none; letter-spacing: 0; }
+.eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+.tiny { letter-spacing: .02em; }
+.lbl-up { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tx2); }
+.bignum { font-size: 34px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.bignum .muted { font-size: 14px; font-weight: 700; letter-spacing: 0; }
+
+/* površine: bez okvira i sjena, ravno */
+.card, .soft, .rlist, .wcard, .acc-block, .addon, .excard, .tg { background: var(--bg2); border: 0; box-shadow: none; }
+.card { border-radius: var(--radius-card); padding: 16px; margin: 10px 0; }
+.card.hero { background: var(--bg2); border: 0; border-left: 3px solid var(--acc); border-radius: 4px var(--radius-hero) var(--radius-hero) 4px; }
+.card.warn, .soft.warnline { background: color-mix(in srgb, var(--warn) 9%, var(--bg2)); border: 0; border-left: 3px solid var(--warn); }
+.card.bad { border: 0; border-left: 3px solid var(--bad); }
+.card.amber-on { border: 0 !important; border-left: 3px solid var(--warn) !important; }
+.note { background: transparent; border-left: 3px solid var(--acc); border-radius: 0; padding: 4px 0 4px 12px; }
+.note.neck { background: transparent; border-left-color: var(--warn); }
+
+/* liste: čiste linije umjesto kartica */
+.list { gap: 0; }
+.list > .item { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 14px 2px; }
+.list > .item:first-child { border-top: 1px solid var(--line); }
+.item { border: 0; background: var(--bg2); border-radius: var(--radius-card); }
+.item .em { background: transparent; width: 32px; }
+.rrow + .rrow { border-top: 1px solid var(--line); }
+
+/* gumbi: oštriji, glavni velik i jak */
+.btn { border: 0; background: var(--bg3); border-radius: var(--radius-control); font-weight: 700; }
+.btn.pri { background: var(--acc); color: var(--acc-ink); border: 0; border-radius: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+.btn.big { min-height: 60px; font-size: 18px; border-radius: 14px; }
+.btn.sm { min-height: 36px; border-radius: 8px; padding: 0 12px; }
+.btn.ghost { background: transparent; }
+.btn.danger { background: transparent; color: var(--bad); border: 1px solid color-mix(in srgb, var(--bad) 40%, transparent); }
+.thumb { position: sticky; bottom: 0; z-index: 6; padding: 14px 0 12px; margin-top: 4px; background: linear-gradient(to bottom, transparent, var(--bg) 26%); }
+.thumb .btn.big { min-height: 64px; font-size: 18px; width: 100%; }
+
+.chip { border: 0; background: var(--bg3); color: var(--tx2); border-radius: 8px; font-weight: 700; }
+.chip.on { background: var(--acc); color: var(--acc-ink); }
+.chip.subtle { background: transparent; border: 1px solid var(--line); }
+.seg { background: var(--bg2); border-radius: 10px; }
+.seg > a, .seg > button { border-radius: 8px; font-weight: 750; }
+.seg > .on { background: var(--tx); color: var(--bg); box-shadow: none; }
+.seg > .on.warn { background: var(--warn); color: var(--warn-ink); }
+.badge { border-radius: 4px; text-transform: uppercase; letter-spacing: .06em; font-size: 10px; font-weight: 800; }
+.badge.acc { background: var(--acc); color: var(--acc-ink); }
+.input { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; }
+.input:focus { border-color: var(--acc); }
+
+/* napredak: jedna boja */
+.progress { background: var(--bg3); border-radius: 2px; }
+.progress > div { background: var(--acc); border-radius: 2px; }
+.thin { height: 6px; border-radius: 2px; background: var(--bg3); }
+.thin > div { border-radius: 2px; }
+.thin > div.fiber { background: var(--tx); }
+
+/* Danas */
+.home { gap: 18px; }
+.iconbtn { background: var(--bg2); box-shadow: none; border-radius: 10px; }
+.ctx-pill { background: transparent; box-shadow: none; border-radius: 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 14px; }
+.macrobar { gap: 24px; padding: 0; }
+.mbar-l { flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 8px; }
+.mbar-l > span { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--tx2); }
+.mbar-l b { font-size: 34px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+.mbar-l b .muted { font-size: 14px; font-weight: 700; letter-spacing: 0; }
+.focus { background: transparent; box-shadow: none; border-radius: 0; padding: 0; }
+.focus-div { background: var(--line); margin: 18px 0; }
+.focus-title { font-size: 30px; font-weight: 900; letter-spacing: -0.03em; text-transform: uppercase; line-height: 1.02; }
+.opts { gap: 0; }
+.opt { background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 12px 2px 12px 12px; border-left: 3px solid transparent; }
+.opts .opt:first-of-type { border-top: 1px solid var(--line); }
+.opt.on { border-left-color: var(--acc); box-shadow: none; background: color-mix(in srgb, var(--acc) 6%, transparent); }
+.opt-h b { font-weight: 800; }
+.need { background: transparent; padding: 0; }
+.need-pick { background: var(--bg2); border-radius: 10px; }
+.need-pick .tiny { color: var(--acc); }
+.qc-l { text-transform: uppercase; font-size: 11px; letter-spacing: .1em; font-weight: 800; }
+
+/* Šalabahter */
+.steps4 button { border-radius: 6px; }
+.steps4 button.done { background: transparent; color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.addon { border: 0; }
+.addon.on { background: color-mix(in srgb, var(--acc) 8%, var(--bg2)); }
+.addon-box { border-radius: 4px; }
+.wcard { border-radius: var(--radius-card); }
+
+/* Trening (Runner): velike brojke, veliki gumbi */
+.runner { background: var(--bg); }
+.runner .kpi { font-size: 76px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+.runner .card { background: transparent; padding: 10px 0; }
+.runner .btn.big { min-height: 72px; font-size: 20px; border-radius: 16px; }
+.ring { width: 250px; height: 250px; }
+.ring .t b { font-size: 84px; font-weight: 900; letter-spacing: -0.05em; }
+.phase { text-transform: uppercase; font-weight: 900; letter-spacing: .02em; }
+.stepper { background: var(--bg2); border: 0; }
+.stepper .v { font-size: 34px; font-weight: 900; }
+.stepper button { background: var(--bg3); color: var(--tx); font-size: 26px; }
+.kpi { font-size: 40px; font-weight: 900; }
+
+/* navigacija, sheet, toast */
+.tabbar { background: var(--bg); border-top: 1px solid var(--line); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.tabbar a .lbl { text-transform: uppercase; letter-spacing: .08em; font-size: 9px; font-weight: 800; }
+.tabbar a.on { color: var(--acc); }
+.sheet { background: var(--bg2); border-top: 0; border-radius: 16px 16px 0 0; }
+.sheet::before { background: var(--line); }
+.toast { background: var(--tx); color: var(--bg); border: 0; border-radius: 8px; font-weight: 800; }
+.fab { border-radius: 14px; }
+.gem-n { border-radius: 6px; }
+.fstrip-eat { background: var(--acc); }
+.fstrip-eat.short { background: var(--warn); }
+.fstrip-bg, .fstrip-eat { border-radius: 3px; }
+.fp-star { color: var(--acc); }
+.tg-col.today { background-color: color-mix(in srgb, var(--acc) 4%, transparent); }
+.topbar .back { display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; background: var(--bg2); padding: 0; }
+.topbar .btn.sm { width: auto; min-width: 40px; padding: 0 12px; border-radius: 8px; background: var(--bg2); white-space: nowrap; }
+.runner .kpi span { letter-spacing: 0; }

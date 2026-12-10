@@ -184,8 +184,8 @@ export function CalendarScreen() {
       {createPortal(<button className="fab" aria-label="Novi događaj" onClick={fabNew}>＋</button>, document.body)}
 
       <div className="row wrap" style={{ margin: '8px 0 8px' }}>
-        <button className="btn sm" onClick={copyWeek}>📋 Kopiraj tjedan → sljedeći</button>
-        <button className="btn sm" onClick={() => exportIcs()}>📅 Plan treninga u iPhone kalendar</button>
+        <button className="btn sm" onClick={copyWeek}>📋 Kopiraj tjedan</button>
+        <button className="btn sm" onClick={() => exportIcs()}>📅 U iPhone kalendar</button>
       </div>
       <p className="tiny">Tip dana se računa sam (smjena ≥ 9 h ili „teška" = teška smjena, sport = trening ekipe, utakmica = utakmica). Tapni oznaku dana da ga ručno promijeniš. Vrijeme buđenja/spavanja i smjene mijenjaš u Postavkama.</p>
 
@@ -194,7 +194,7 @@ export function CalendarScreen() {
           <>
             <h2 style={{ marginTop: 0 }}>Tip dana · {fmtDate(typeFor)}</h2>
             <div className="chips">
-              <button className={`chip ${!manual[typeFor] ? 'on' : ''}`} onClick={() => setManual(typeFor, 'auto')}>🤖 Auto iz kalendara</button>
+              <button className={`chip ${!manual[typeFor] ? 'on' : ''}`} onClick={() => setManual(typeFor, 'auto')}>🤖 Auto</button>
               {(Object.keys(DAY_LABEL) as DayType[]).filter((k) => k !== 'utakmica').map((k) => (
                 <button key={k} className={`chip ${manual[typeFor]?.type === k ? 'on' : ''}`} onClick={() => setManual(typeFor, k)}>{DAY_EMOJI[k]} {DAY_LABEL[k]}</button>
               ))}

@@ -15,8 +15,8 @@ function Bar({ l, v, t, u, col }: { l: string; v: number; t: number; u: string; 
   const pct = Math.min(1, v / Math.max(t, 1));
   return (
     <div style={{ marginTop: 8 }}>
-      <div className="row between small"><b>{l}</b><span><b>{Math.round(v)}</b> / {t} {u}{pct >= 1 ? ' ✅' : ''}</span></div>
-      <div className="progress" style={{ height: 10, borderRadius: 5 }}><div style={{ width: `${pct * 100}%`, background: col }} /></div>
+      <div className="row between" style={{ alignItems: 'baseline' }}><span className="lbl-up">{l}</span><span className="bignum">{Math.round(v)}<span className="muted"> / {t} {u}</span>{pct >= 1 ? ' ✓' : ''}</span></div>
+      <div className="progress" style={{ height: 8 }}><div style={{ width: `${pct * 100}%`, background: col }} /></div>
     </div>
   );
 }
@@ -97,8 +97,8 @@ export function NutritionScreen() {
       </div>
 
       <div className="card">
-        <Bar l="🥩 Protein" v={tot.p} t={T.p} u="g" col="var(--acc)" />
-        <Bar l="🌾 Vlakna" v={tot.f} t={T.f} u="g" col="#a3e635" />
+        <Bar l="Protein" v={tot.p} t={T.p} u="g" col="var(--acc)" />
+        <Bar l="Vlakna" v={tot.f} t={T.f} u="g" col="var(--tx)" />
         <div className="row between tiny" style={{ marginTop: 8 }}>
           <span>🔥 {Math.round(tot.k)} kcal{T.k ? ` / ~${T.k}` : ''}</span><span>cilj proteina: {T.pNote}</span>
         </div>
@@ -139,7 +139,7 @@ export function NutritionScreen() {
                 </summary>
                 <div className="small" style={{ marginTop: 6 }}>{i.items.map(([id, g]) => `${FOOD[id]?.n} ${g} g`).join(' · ')}</div>
                 <div className="tiny" style={{ marginTop: 4 }}>{i.how}</div>
-                <button className="btn sm pri" style={{ marginTop: 8 }} onClick={() => fromIdea(i)}>＋ Pojeo sam ovo</button>
+                <button className="btn sm pri" style={{ marginTop: 8 }} onClick={() => fromIdea(i)}>＋ Pojeo</button>
               </details>
             ))}
           </div>
@@ -156,7 +156,7 @@ export function NutritionScreen() {
               <button key={x} className="grow col" style={{ alignItems: 'center', gap: 2, background: 'none', border: 0, color: 'var(--tx)', padding: 0 }} onClick={() => setD(x)}>
                 <div className="row" style={{ gap: 2, alignItems: 'flex-end', height: 64 }}>
                   <div style={{ width: 9, height: `${Math.min(1, st.p / T.p) * 64}px`, background: 'var(--acc)', borderRadius: 3 }} />
-                  <div style={{ width: 9, height: `${Math.min(1, st.f / T.f) * 64}px`, background: '#a3e635', borderRadius: 3 }} />
+                  <div style={{ width: 9, height: `${Math.min(1, st.f / T.f) * 64}px`, background: 'var(--tx)', borderRadius: 3 }} />
                 </div>
                 <span className="tiny" style={{ fontWeight: x === d ? 800 : 400 }}>{dayShort(x)}</span>
               </button>
@@ -234,7 +234,7 @@ function MealEditor({ init, comment, loading, s, onClose }: { init: Meal; commen
         {init.id && <button className="btn danger" onClick={async () => { if (confirm('Obrisati obrok?')) { await db.meals.delete(init.id!); onClose(); } }}>🗑</button>}
         <button className="btn pri big grow" disabled={loading} onClick={save}>✓ Spremi obrok</button>
       </div>
-      <button className="btn ghost" style={{ width: '100%', marginTop: 8 }} disabled={loading || !items.length} onClick={saveFav}>💾 Spremi u Spremljene obroke</button>
+      <button className="btn ghost" style={{ width: '100%', marginTop: 8 }} disabled={loading || !items.length} onClick={saveFav}>💾 U spremljene</button>
     </Sheet>
   );
 }
@@ -380,7 +380,7 @@ function GeminiCard({ s, onPaste, onManual }: { s: Settings; onPaste: () => void
           <button className="btn pri big" onClick={onPaste}>📥 Zalijepi odgovor</button>
         </div>
         <div className="row" style={{ marginTop: 6 }}>
-          <button className="btn sm grow" data-testid="gem-copy" onClick={async () => { await copyPrompt(s); setCopied(true); }}>{copied ? '✓ Upute kopirane' : '📋 Kopiraj upute za Gemini'}</button>
+          <button className="btn sm grow" data-testid="gem-copy" onClick={async () => { await copyPrompt(s); setCopied(true); }}>{copied ? '✓ Upute kopirane' : '📋 Kopiraj upute'}</button>
           <button className="btn ghost sm" onClick={onManual}>✍️ Ručno</button>
         </div>
         {copied && <div className="tiny" style={{ marginTop: 4 }}>Zalijepi u Gemini (ili u Gem „Forma“ → Upute), pa slikaj obrok.</div>}
@@ -395,7 +395,7 @@ function GeminiCard({ s, onPaste, onManual }: { s: Settings; onPaste: () => void
         <div className={`gem-step ${copied ? 'done' : ''}`}>
           <div className="gem-n">{copied ? '✓' : 1}</div>
           <div className="grow">
-            <button className="btn pri" style={{ width: '100%' }} onClick={async () => { await copyPrompt(s); setCopied(true); }}>📋 Kopiraj upute za Gemini</button>
+            <button className="btn pri" style={{ width: '100%' }} onClick={async () => { await copyPrompt(s); setCopied(true); }}>📋 Kopiraj upute</button>
             <div className="tiny" style={{ marginTop: 4 }}>Najbolje kao <b>Gem</b>: u Geminiju ☰ izbornik → <b>Gems</b> → <b>Novi Gem</b> → ime „Forma" → zalijepi u <b>Upute</b> → Spremi. Ili zalijepi kao prvu poruku u novi chat i uvijek koristi taj chat.</div>
           </div>
         </div>
@@ -450,7 +450,7 @@ export function NutritionCard() {
       <div className="tiny">{fs.sub}</div>
       <div className="grid2" style={{ marginTop: 6 }}>
         <div className="tiny">🥩 {Math.round(tot.p)}/{T.p} g<div className="progress"><div style={{ width: `${Math.min(100, tot.p / T.p * 100)}%` }} /></div></div>
-        <div className="tiny">🌾 {Math.round(tot.f)}/{T.f} g<div className="progress"><div style={{ width: `${Math.min(100, tot.f / T.f * 100)}%`, background: '#a3e635' }} /></div></div>
+        <div className="tiny">🌾 {Math.round(tot.f)}/{T.f} g<div className="progress"><div style={{ width: `${Math.min(100, tot.f / T.f * 100)}%`, background: 'var(--tx)' }} /></div></div>
       </div>
     </a>
   );
@@ -577,7 +577,7 @@ function ScheduleCard({ s, win, T, fiber, glasses, now }: { s: Settings; win: Re
         </div>
       </div>
       <div className="tiny" style={{ marginTop: 4 }}>Voda: otprilike čaša svaka 2 h od buđenja; i za vrijeme posta.</div>
-      <button className="btn" style={{ width: '100%', marginTop: 8 }} data-testid="nutri-ics" onClick={() => exportNutriIcs()}>📅 Podsjetnici u iPhone kalendar (7 dana)</button>
+      <button className="btn" style={{ width: '100%', marginTop: 8 }} data-testid="nutri-ics" onClick={() => exportNutriIcs()}>📅 Podsjetnici · 7 dana</button>
       <div className="tiny" style={{ marginTop: 4 }}>Svi imaju oznaku <b>[Forma]</b>. Kad se promijeni smjena, obriši stare u kalendaru i izvezi ponovno.</div>
     </div>
   );
