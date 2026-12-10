@@ -127,3 +127,6 @@ Važni kv ključevi: `settings` (migracije preko `sv`, sada 5), `runner`, `fail`
 - `R_MORNING` „Jutro u krevetu“: noge uza zid 60 s → raširene noge 60 s → leptir na leđima 60 s → rotacija u ležanju 30 s/str.
 - `R_SHIFT` „Popodne u krevetu · noge gore“: noge uza zid 120 s → raširene noge 60 s → figura 4 40 s/str → sretna beba 45 s. Planner je sad nudi **svaki dan** (radni dan: „odmah poslije smjene“).
 - Korisnik pojasnio: misli na „Dnevni reseti“ na Danas — SVI reseti su u krevetu. `R_EVENING` „Večer u krevetu“: leptir na leđima 60 s → figura 4 40 s/str → rotacija 30 s/str → noge uza zid 90 s. Dnevni reseti = Jutro · Popodne · Večer.
+
+## 2026-12-10 (14): Tab bar na samom dnu (iOS PWA)
+- Korisnik i dalje vidio prazninu ispod tab bara (~47 pt = visina gornje safe-area → iOS skrati prozor). `lib/viewport.ts` (`initViewport()` u main.tsx, samo standalone): sakrij/pokaži `#root` za ponovno mjerenje (pri pokretanju, povratku u app, nakon tipkovnice), `--vgap` = screen − innerHeight; uz `html[data-vshort]` tab bar ne dodaje safe-area razmak. Ako i dalje ne valja — pitaj za novi screenshot.

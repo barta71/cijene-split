@@ -510,6 +510,8 @@ h2 .btn, h2 + .btn { text-transform: none; letter-spacing: 0; }
 html, body, #root { height: 100%; min-height: 100%; }
 .shell { position: fixed; top: 0; left: 0; right: 0; bottom: 0; height: auto; }
 .tabbar { padding-bottom: max(var(--safe-b), 6px); height: auto; min-height: calc(54px + var(--safe-b)); }
+/* iOS skratio prozor (vidi lib/viewport.ts): prozor ionako završava iznad dna → bez dodatnog safe-area razmaka */
+html[data-vshort] .tabbar { padding-bottom: max(calc(var(--safe-b) - var(--vgap, 0px)), 6px); min-height: calc(54px + max(calc(var(--safe-b) - var(--vgap, 0px)), 6px)); }
 /* Zadaci (to-do) */
 .todos { margin: 4px 0 10px; }
 .todo { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); min-height: 52px; }
