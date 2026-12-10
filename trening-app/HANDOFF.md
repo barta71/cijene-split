@@ -101,7 +101,7 @@
 - Prekidač „☀️ Svijetla tema“ u Postavkama; `lib/theme.ts` (localStorage `theme`).
 
 ## Dizajn-sustav „Dime OLED“ (najnovije, vrijedi iznad gornjeg)
-- Na dnu `styles.css` blok „Dime OLED dizajn-sustav“: tokeni `--bg, --bg-card, --bg-card-elevated, --border, --border-strong, --text-1/2/3, --accent, --accent-fg, --green/--red/--amber, --radius-card/hero/control/pill, --font-sans` (tamna + `[data-theme="light"]`). Stari nazivi (`--bg2, --tx, --acc`…) su aliasi na nove.
+- Na dnu `styles.css` blok „Dime OLED dizajn-sustav“: novi tokeni (`--bg-card, --border, --text-1`…) su aliasi na STARE boje (`--bg2, --line, --tx`…) iz vrha datoteke. Korisnik je tražio da boje ostanu kao prije (#050505 itd.); mijenjani su samo oblici.
 - Komponente po specifikaciji: kartice s obrubom 18 px, hero 20 px, gumbi 12 px (pri 14, big 16, sm kapsula), chip 32 px, badge 6 px, input 46 px, progress 6 px.
 - Tabbar je usidren (docked, 54 px, blur), samo ikone + točkica ispod aktivnog; natpisi skriveni (`font-size:0`), ostali kao `aria-label`. Toast je sad gore.
 
