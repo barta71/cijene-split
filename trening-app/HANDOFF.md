@@ -86,3 +86,14 @@
 - Commit poruke su na hrvatskom i završavaju trailerima koje zada okruženje.
 - Nakon promjene: `npm run build` (osvježava `docs/`), commit, `git push -u origin claude/training-mobility-image-app-of4bd3`.
 - Korisniku na kraju reci: „zatvori i ponovno otvori app (nekad 2×)".
+
+## Stanje (zadnja sesija)
+- Napravljeno: Spremljeni obroci, datum obroka, kalendar Dan/Tjedan/Lista (TimeGrid), Sheet preko portala (iOS tapovi), Ciljevi + „Spreman za bench“, slagač treninga + Gemini za trening.
+- Otvoreno: korisnik je poslao sliku iOS biranja vremena u obroku bez opisa problema. Ako se javi, pitaj što točno ne radi.
+- Korisnik često vidi staru verziju (PWA cache). Uvijek mu reci da zatvori i ponovno otvori app 2–3×.
+
+## Štedi tokene
+- Ne čitaj cijele velike datoteke: `grep -n` pa `sed -n 'a,bp'`.
+- Prije buildanja na novom stroju: `npm install`.
+- Testiraj samo ono što si mijenjao (jedna kratka Playwright skripta, screenshot samo kad treba).
+- Odgovaraj korisniku kratko, na hrvatskom, korak po korak.
