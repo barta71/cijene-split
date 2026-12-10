@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { RestPick } from '../components/AddOns';
 import { db, saveSettings, useSettings, type Settings } from '../db';
 import { backupNow, exportCsv, exportIcs, restoreBackup } from '../lib/backup';
 import { loadAudioCfg, speak, unlockAudio, beepEnd } from '../lib/audio';
@@ -31,6 +32,9 @@ export function SettingsScreen() {
         </div>
         <p className="tiny" style={{ margin: 0 }}>Ekran Danas nudi treninge odabrane faze: na radni dan brzi trening od 25 min, na slobodan dan sljedeći po redu. Uz svaki trening možeš dodati mobilnost i istezanje. Vlastita težina: čučnjevi, sklekovi, iskoraci… u krugovima s kratkim prijelazima (zadišeš se). Kad lako radiš 3 kruga po 20+ sklekova i 25 čučnjeva, prebaci na opremu.</p>
       </div>
+
+      <h2>⏸️ Odmor između serija</h2>
+      <div className="card col"><RestPick /></div>
 
       <h2>🕒 Dan i smjene</h2>
       <div className="card col">

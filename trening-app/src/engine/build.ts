@@ -24,16 +24,18 @@ export function adapt(t: Template, o: BuildOpts): Item[] {
   }
   if (items.some((i) => i.g)) return adaptCircuit(items, o);
   const warm = items.filter((i) => i.role === 'warm');
+  const mob = items.filter((i) => i.role === 'mob');
   const main = items.filter((i) => i.role === 'main');
   const acc = items.filter((i) => i.role === 'acc');
   const core = items.filter((i) => i.role === 'core');
   const fin = items.filter((i) => i.role === 'fin');
   const addons = fin.filter((i) => i.addon);
-  if (o.variant === 'short') items = [...warm.slice(0, 3), ...main.slice(0, 3), ...acc.slice(0, 1), ...core.slice(0, 1), ...addons];
-  else if (o.variant === 'min') items = [...warm.slice(0, 2), ...main.slice(0, 2).map((i) => ({ ...i, sets: Math.min(i.sets ?? 1, 2) })), ...core.slice(0, 1).map((i) => ({ ...i, sets: 1 })), ...addons];
-  else items = [...warm, ...main, ...acc, ...core, ...fin];
+  // redoslijed: zagrijavanje → mobilnost → glavni dio → istezanje
+  if (o.variant === 'short') items = [...warm.slice(0, 3), ...mob, ...main.slice(0, 3), ...acc.slice(0, 1), ...core.slice(0, 1), ...addons];
+  else if (o.variant === 'min') items = [...warm.slice(0, 2), ...mob, ...main.slice(0, 2).map((i) => ({ ...i, sets: Math.min(i.sets ?? 1, 2) })), ...core.slice(0, 1).map((i) => ({ ...i, sets: 1 })), ...addons];
+  else items = [...warm, ...mob, ...main, ...acc, ...core, ...fin];
   if (o.energy <= 2) {
-    items = items.filter((i) => !i.jump).map((i) => (i.role === 'warm' || i.addon ? i : { ...i, sets: Math.max(1, (i.sets ?? 1) - 1), rest: (i.rest ?? 90) + 15 }));
+    items = items.filter((i) => !i.jump).map((i) => (i.role === 'warm' || i.role === 'mob' || i.addon ? i : { ...i, sets: Math.max(1, (i.sets ?? 1) - 1), rest: (i.rest ?? 90) + 15 }));
   }
   return items;
 }
@@ -46,17 +48,18 @@ function setRounds(items: Item[], f: (r: number) => number) {
 /** Kružni trening: kraće = manje krugova, ne manje vježbi. */
 function adaptCircuit(items: Item[], o: BuildOpts): Item[] {
   const warm = items.filter((i) => i.role === 'warm');
+  const mob = items.filter((i) => !i.g && i.role === 'mob');
   let circ = items.filter((i) => i.g);
   const fin = items.filter((i) => !i.g && i.role === 'fin');
   let out: Item[];
   if (o.variant === 'short') {
-    out = [...warm.slice(0, 4), ...circ, ...fin.filter((f) => EX[f.ex]?.mode === 'pails' || f.addon)];
+    out = [...warm.slice(0, 4), ...mob, ...circ, ...fin.filter((f) => EX[f.ex]?.mode === 'pails' || f.addon)];
     setRounds(out, (r) => Math.max(2, r - 1));
   } else if (o.variant === 'min') {
     circ = circ.slice(0, 4);
-    out = [...warm.slice(0, 2), ...circ, ...fin.filter((f) => f.addon)];
+    out = [...warm.slice(0, 2), ...mob, ...circ, ...fin.filter((f) => f.addon)];
     setRounds(out, () => 2);
-  } else out = [...warm, ...circ, ...fin];
+  } else out = [...warm, ...mob, ...circ, ...fin];
   if (o.energy <= 2) {
     out = out.filter((i) => !i.jump);
     if (!out.some((i) => i.rounds)) { const f = out.find((i) => i.g); if (f) { const orig = items.find((i) => i.g)!; f.rounds = orig.rounds; f.groupRest = orig.groupRest; } }
@@ -69,7 +72,14 @@ function adaptCircuit(items: Item[], o: BuildOpts): Item[] {
 
 const sides = (perSide?: boolean): ('L' | 'D' | undefined)[] => (perSide ? ['L', 'D'] : [undefined]);
 
+/** Odmor prema postavci (Settings.restPct, % od zadanog), zaokruženo na 5 s. */
+export const restSec = (sec: number, s: Settings) => (sec <= 0 ? 0 : Math.max(5, Math.round((sec * (s.restPct ?? 100)) / 100 / 5) * 5));
+
 export function buildSteps(items: Item[], s: Settings, st: Record<string, ExState>, energy: number): Step[] {
+  return buildRaw(items, s, st, energy).map((x) => (x.k === 'rest' ? { ...x, sec: restSec(x.sec, s) } : x));
+}
+
+function buildRaw(items: Item[], s: Settings, st: Record<string, ExState>, energy: number): Step[] {
   const out: Step[] = [];
   const rir = energy <= 2 ? '2–3' : '1–2';
   const done = new Set<number>();
@@ -140,19 +150,20 @@ function defaultKg(load: string, s: Settings) {
 export function estimateMin(items: Item[], s: Settings): number {
   let sec = 0;
   let rounds = 1;
+  const R = (x: number) => restSec(x, s);
   for (const it of items) {
     const ex = EX[it.ex]; if (!ex) continue;
     if (it.g) {
-      if (it.rounds) { rounds = it.rounds; sec += (rounds - 1) * (it.groupRest ?? 60); }
+      if (it.rounds) { rounds = it.rounds; sec += (rounds - 1) * R(it.groupRest ?? 60); }
       const work = it.sec ?? (it.reps?.[1] ?? 12) * 2.5;
-      sec += rounds * ((ex.perSide ? 2 : 1) * work + (it.rest ?? 15) + 5);
+      sec += rounds * ((ex.perSide ? 2 : 1) * work + R(it.rest ?? 15) + 5);
       continue;
     }
     const sides = ex.perSide ? 2 : 1;
     const sets = it.sets ?? 1;
     if (ex.mode === 'pails') { sec += sides * (s.passiveSec + 2 * 35) + 20; continue; }
     const work = it.sec ?? ((it.reps?.[1] ?? 10) * (ex.mode === 'reps' && it.role !== 'warm' && it.role !== 'mob' ? 4 : 3));
-    const rest = it.rest ?? (it.role === 'main' ? s.restMain : it.role === 'acc' ? s.restAcc : it.role === 'core' ? 30 : 0);
+    const rest = R(it.rest ?? (it.role === 'main' ? s.restMain : it.role === 'acc' ? s.restAcc : it.role === 'core' ? 30 : 0));
     sec += sets * sides * (work + 8) + Math.max(0, sets - (it.role === 'warm' || it.role === 'mob' ? 1 : 0)) * rest + 15;
   }
   return Math.max(3, Math.round(sec / 60));

@@ -140,3 +140,9 @@
 ## 2026-12-10 (3): Danas po fazi (Krugovi / S opremom isto kao Hibrid)
 - Planner opet gleda `s.phase`: `rotationFor` (Hibrid A→B→Gornji AB; Krugovi BW_A→B→C; Oprema A→B→C), `upperFor`, novi `quickFor` (Hibrid `FB_K`, Krugovi `BW_K` „Brzi krug • 25 min“, Oprema `SK` „Brza snaga • 25 min“). Radni dan → quick, slobodan → sljedeći po redu. Opisi opcija u `OPT_DESC`.
 - Dodaci (mobilnost + istezanje) za sve: `ADDON_BASES` uključuje BW_A/B/C/U/K i A/B/C/G/SK; `STRETCH_FOR` za njih (dijele FB setove + `C_STRETCH` za C). `splitAddon` je generički (`<base>_M|S|MS`, base mora biti u ADDON_BASES).
+
+## 2026-12-10 (4): strogi redoslijed + 4 dijela treninga + odmor
+- Planner: prijedlog je UVIJEK sljedeći po redu (`rotationFor`, Hibrid A → B → Gornji AB). Kad je trening iz rotacije odrađen danas → „odrađen ✓ — sutra na redu: X“. Posao/utakmica/noge su samo napomene; app više NE predlaže sam mobilnost/odmor (korisnik to bira sam).
+- Dijelovi treninga: ključ `<base>~<zmgs>` (z zagrijavanje, m mobilnost, g glavni, s istezanje); `secKey`/`splitAddon` u sessions.ts, stari `_M/_S/_MS` su aliasi. Bez `g` → kind `mobilnost` (ne pomiče rotaciju). Redoslijed: zagrijavanje → mobilnost (`role: 'mob'`, `MOB_FOR`: cijelo tijelo, za gornje dane prsni/ramena) → glavni → istezanje (`STRETCH_FOR`). `adapt`/`adaptCircuit` drže `mob` odmah nakon zagrijavanja.
+- `components/AddOns.tsx`: 4 prekidača (`sec-z/m/g/s`), pamti u localStorage `secs_<base>`; koristi se na Danas, PreStart, Šalabahter.
+- Odmor: `Settings.restPct` (default 60 %), `restSec()` u build.ts skalira sve odmore (i u `estimateMin`). Izbor `RestPick` (Kratko 40 / 60 / 80 / Puno 100) na Danas i u Postavkama.

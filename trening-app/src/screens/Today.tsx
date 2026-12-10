@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { db, useLive, useSettings, type CheckIn, type DayPlan, type DayType, type Meal } from '../db';
-import { ADDON_BASES, addonKey, MOB_ONLY, splitAddon, TPL } from '../data/sessions';
+import { ADDON_BASES, MOB_ONLY, splitAddon, TPL } from '../data/sessions';
 import { DAY_EMOJI, DAY_LABEL, plan, readiness } from '../engine/planner';
 import { adapt, estimateMin } from '../engine/build';
 import { addDays, dayLong, fmtDate, today } from '../lib/util';
@@ -8,7 +8,7 @@ import { backupNow } from '../lib/backup';
 import { fmtIv, suggestSlot, useCalendar, useEvents } from '../engine/calendar';
 import { fastStatus, sumMeals, targets } from '../engine/nutrition';
 import { go, toast } from '../components/ui';
-import { getAddons, setAddons } from '../components/AddOns';
+import { AddOns, withAddons } from '../components/AddOns';
 
 export function useDays(from: string, to: string) {
   const arr = useLive(() => db.days.where('date').between(from, to, true, true).toArray(), [from, to], [] as DayPlan[]);
@@ -40,14 +40,10 @@ export function Today() {
   const [sel, setSel] = useState<string | null>(null);
   const opt = (k: string) => p.options.find((o) => o.key === k);
   const pick = sel && TPL[sel] ? sel : p.main?.key ?? '';
-  // „+ Mobilnost i istezanje“: pamti se po treningu (isti localStorage kao dodaci na Šalabahteru/PreStartu)
+  // dijelovi treninga (zagrijavanje / mobilnost / glavni / istezanje) pamte se po treningu
   const canAdd = ADDON_BASES.includes(pick);
   const [, bump] = useState(0);
-  const a = canAdd ? getAddons(pick) : { m: false, s: false };
-  const mobOn = a.m || a.s;
-  const runKey = canAdd && mobOn ? addonKey(pick, a.m, a.s) : pick;
-  const toggleMob = () => { setAddons(pick, !mobOn, !mobOn); bump((n) => n + 1); };
-  const extraMin = canAdd ? mins(addonKey(pick, true, true)) - mins(pick) : 0;
+  const runKey = pick ? withAddons(pick) : '';
   const heroName = pick ? TPL[pick].short.split(' • ')[0] : '';
 
   const Block = ({ k, when }: { k: string; when: string }) => {
@@ -90,15 +86,7 @@ export function Today() {
             <div className="eyebrow acc">{pick === p.main?.key ? 'Prijedlog za danas' : 'Tvoj izbor'}</div>
             <div className="focus-title" data-testid="hero-title">{heroName} · ~{mins(runKey)} min</div>
             <div className="small muted" style={{ marginTop: 4 }}>{pick === p.main?.key ? <>{p.reasons[0]}{p.main.when && p.main.when !== 'kad ti paše' ? ` · ${p.main.when}` : ''}</> : opt(pick)?.why}</div>
-            {canAdd && (
-              <button className={`addon ${mobOn ? 'on' : ''}`} style={{ marginTop: 14 }} data-testid="add-mobstr" aria-pressed={mobOn} onClick={toggleMob}>
-                <span className="addon-box">{mobOn ? '✓' : '+'}</span>
-                <span className="grow" style={{ textAlign: 'left' }}>
-                  <b>Mobilnost i istezanje</b> <span className="muted">· +{extraMin} min</span>
-                  <span className="tiny" style={{ display: 'block', marginTop: 2 }}>Kukovi + istezanje onoga što se radi danas</span>
-                </span>
-              </button>
-            )}
+            {canAdd && <div style={{ marginTop: 14 }}><AddOns tplKey={runKey} onChange={() => bump((n) => n + 1)} /></div>}
             <button className="btn pri big" style={{ marginTop: 16 }} data-testid="kreni" onClick={() => go(`/start/${runKey}`)}>
               {doneKeys.has(pick) ? '✓ Odrađeno · ponovi' : '▶ Kreni'}
             </button>

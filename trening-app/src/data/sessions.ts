@@ -455,12 +455,47 @@ Object.assign(STRETCH_FOR, {
   A: STRETCH_FOR.FB_A, B: STRETCH_FOR.FB_B, C: C_STRETCH, G: STRETCH_FOR.FB_X, SK: STRETCH_FOR.FB_K,
 });
 export const ADDON_BASES = ['FB_A', 'FB_B', 'FB_X', 'FB_K', 'BW_A', 'BW_B', 'BW_C', 'BW_U', 'BW_K', 'A', 'B', 'C', 'G', 'SK'];
-/** FB_A_M = + mobilnost kukova, FB_A_S = + istezanje, FB_A_MS = oboje */
-export const addonKey = (base: string, m: boolean, st: boolean) => base + (m || st ? '_' + (m ? 'M' : '') + (st ? 'S' : '') : '');
-export const splitAddon = (key: string) => {
-  const m = key.match(/^(.+)_(M|S|MS)$/);
-  return m && ADDON_BASES.includes(m[1]) ? { base: m[1], m: m[2].includes('M'), s: m[2].includes('S') } : { base: key, m: false, s: false };
+/** Dijelovi treninga: z = zagrijavanje, m = mobilnost, g = glavni trening, s = istezanje. */
+export interface Secs { z: boolean; m: boolean; g: boolean; s: boolean }
+export const SEC_DEFAULT: Secs = { z: true, m: false, g: true, s: false };
+const secFlags = (c: Secs) => (c.z ? 'z' : '') + (c.m ? 'm' : '') + (c.g ? 'g' : '') + (c.s ? 's' : '');
+/** Ključ treninga s odabranim dijelovima: FB_A (zagrijavanje + glavni) ili FB_A~zmgs. */
+export const secKey = (base: string, c: Secs) => {
+  const f = secFlags(c);
+  return !ADDON_BASES.includes(base) || f === 'zg' || f === '' ? base : `${base}~${f}`;
 };
+/** Stari ključevi (FB_A_M/_S/_MS) i novi (FB_A~zmgs) → bazni trening + dijelovi. */
+export const splitAddon = (key: string): Secs & { base: string } => {
+  const n = key.match(/^(.+)~([zmgs]+)$/);
+  if (n && ADDON_BASES.includes(n[1])) return { base: n[1], z: n[2].includes('z'), m: n[2].includes('m'), g: n[2].includes('g'), s: n[2].includes('s') };
+  const o = key.match(/^(.+)_(M|S|MS)$/);
+  if (o && ADDON_BASES.includes(o[1])) return { base: o[1], z: true, m: o[2].includes('M'), g: true, s: o[2].includes('S') };
+  return { base: key, ...SEC_DEFAULT };
+};
+/** FB_A_M = + mobilnost, FB_A_S = + istezanje, FB_A_MS = oboje (stari ključevi, ostaju zbog povijesti). */
+export const addonKey = (base: string, m: boolean, st: boolean) => secKey(base, { z: true, m, g: true, s: st });
+
+// ---- Mobilnost nakon zagrijavanja: cijelo tijelo (prsni dio, ramena, gležnjevi, kukovi), ne samo kukovi ----
+const MOB_FULL: Item[] = [
+  { ex: 'open_book', role: 'mob', reps: [5, 5] },
+  { ex: 'wall_slides', role: 'mob', reps: [8, 8] },
+  { ex: 'ankle_cars', role: 'mob', reps: [3, 3] },
+  { ex: 'hip_90_90', role: 'mob', reps: [6, 6] },
+  { ex: 'standing_hip_cars', role: 'mob', reps: [3, 3] },
+  { ex: 'deep_squat_hold', role: 'mob', sec: 45 },
+];
+const MOB_UPPER: Item[] = [
+  { ex: 'open_book', role: 'mob', reps: [6, 6] },
+  { ex: 'wall_slides', role: 'mob', reps: [10, 10] },
+  { ex: 'shoulder_cars', role: 'mob', reps: [3, 3] },
+  { ex: 'hip_90_90', role: 'mob', reps: [5, 5] },
+  { ex: 'deep_squat_hold', role: 'mob', sec: 45 },
+];
+const UPPER_BASES = ['FB_X', 'BW_U', 'G'];
+export const MOB_FOR = (base: string) => (UPPER_BASES.includes(base)
+  ? { what: 'prsni dio, lopatice, ramena + malo kukova', items: MOB_UPPER }
+  : { what: 'prsni dio, lopatice, gležnjevi, kukovi', items: MOB_FULL });
+
 const MOB10: Template = { key: 'MOB10', title: 'Mobilnost kukova · 10 min', short: 'Kukovi 10′', kind: 'mobilnost', emoji: '🔓', desc: 'CARs, 90/90 s podizanjem, žaba, kozački, duboki čučanj, avion, leptir.', items: MOB_HIPS.map((i) => ({ ...i, role: 'mob' as const })) };
 TEMPLATES.push(MOB10); TPL.MOB10 = MOB10;
 /** Samostalno: mobilnost i istezanje za dan odmora (torakalni dio + kukovi + opće istezanje). */
@@ -482,15 +517,28 @@ const MOBST: Template = {
 TEMPLATES.push(MOBST); TPL[MOB_ONLY] = MOBST;
 for (const b of ADDON_BASES) {
   const t = TPL[b];
-  for (const [m, st] of [[true, false], [false, true], [true, true]] as [boolean, boolean][]) {
-    const k = addonKey(b, m, st);
+  const warm = t.items.filter((i) => i.role === 'warm');
+  const main = t.items.filter((i) => i.role !== 'warm');
+  for (let n = 1; n < 16; n++) {
+    const c: Secs = { z: !!(n & 1), m: !!(n & 2), g: !!(n & 4), s: !!(n & 8) };
+    const k = secKey(b, c);
+    if (k === b) continue;
+    const parts = [c.z && 'zagrijavanje', c.m && 'mobilnost', c.g && 'glavni', c.s && 'istezanje'].filter(Boolean).join(' + ');
+    const name = t.short.split(' • ')[0];
     TPL[k] = {
-      ...t, key: k,
-      title: t.title.split(' · ')[0] + (m ? ' + mobilnost kukova' : '') + (st ? ' + istezanje' : ''),
-      short: t.short + (m ? ' + kukovi' : '') + (st ? ' + istezanje' : ''),
-      items: [...t.items, ...(m ? MOB_HIPS : []), ...(st ? STRETCH_FOR[b].items : [])].map((i) => (i.role === 'fin' && !t.items.includes(i) ? { ...i, addon: true } : i)),
+      ...t, key: k, kind: c.g ? t.kind : 'mobilnost',
+      title: `${t.title.split(' · ')[0]} · ${parts}`,
+      short: c.g ? name + (c.m ? ' + mobilnost' : '') + (c.s ? ' + istezanje' : '') + (c.z ? '' : ' (bez zagrij.)') : `${name}: ${parts}`,
+      items: [
+        ...(c.z ? warm : []),
+        ...(c.m ? MOB_FOR(b).items.map((i) => ({ ...i, addon: true })) : []),
+        ...(c.g ? main : []),
+        ...(c.s ? STRETCH_FOR[b].items.map((i) => ({ ...i, role: 'fin' as const, addon: true })) : []),
+      ],
     };
   }
+  // stari ključevi (zapisani treninzi) pokazuju na nove
+  for (const [suf, m, st] of [['M', true, false], ['S', false, true], ['MS', true, true]] as [string, boolean, boolean][]) TPL[`${b}_${suf}`] = TPL[addonKey(b, m, st)];
 }
 
 export const STRENGTH_ROTATION = ['A', 'B', 'C'];

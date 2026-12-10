@@ -46,6 +46,8 @@ export interface Settings {
   dbMaxKg: number; dbStep: number; kbKg: number; barKg: number;
   voice: boolean; sound: boolean; vibrate: boolean;
   passiveSec: number; restMain: number; restAcc: number;
+  /** odmor između serija/krugova u % od zadanog (manje = kraći odmor) */
+  restPct: number;
   morningTime: string; eveningTime: string; trainTime: string;
   weeklyTarget: number; lastBackup: number; onboarded: boolean;
   phase: 'hibrid' | 'bw' | 'oprema'; wake: string; sleep: string;
@@ -61,7 +63,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   dbMaxKg: 15, dbStep: 1, kbKg: 12, barKg: 10,
   voice: true, sound: true, vibrate: true,
-  passiveSec: 60, restMain: 60, restAcc: 40,
+  passiveSec: 60, restMain: 60, restAcc: 40, restPct: 60,
   morningTime: '07:00', eveningTime: '21:30', trainTime: '18:00',
   weeklyTarget: 3, lastBackup: 0, onboarded: false,
   phase: 'hibrid', wake: '07:00', sleep: '23:00',
