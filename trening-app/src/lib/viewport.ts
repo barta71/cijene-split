@@ -24,6 +24,9 @@ function measure() {
   const gap = Math.max(0, fullH() - innerHeight);
   document.documentElement.style.setProperty('--vgap', `${gap}px`);
   document.documentElement.toggleAttribute('data-vshort', gap > 4);
+  // visina prozora: iOS PWA zna "fixed bottom:0" završiti ~59 pt iznad dna (visina status bara)
+  // ne ispod vidljivog prozora (to bi moglo sakriti izbornik) — samo najveća izmjerena visina prozora
+  document.documentElement.style.setProperty('--app-h', `${Math.max(maxH, innerHeight)}px`);
 }
 
 function fix() {
@@ -39,7 +42,7 @@ export function initViewport() {
   const later = () => { setTimeout(fix, 150); setTimeout(fix, 600); };
   later();
   addEventListener('resize', measure);
-  addEventListener('orientationchange', later);
+  addEventListener('orientationchange', () => { maxH = 0; later(); });
   addEventListener('pageshow', later);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) later(); });
   document.addEventListener('focusout', (e) => {
@@ -49,13 +52,14 @@ export function initViewport() {
 }
 
 // Razmak ispod donjeg izbornika u PWA (px) — korisnik ga može fino podesiti u Postavkama.
-export const TB_PAD_DEFAULT = 12;
+export const TB_PAD_DEFAULT = 24;
+const TB_KEY = 'tbPad2';
 export function getTbPad(): number {
-  const v = Number(localStorage.getItem('tbPad'));
-  return localStorage.getItem('tbPad') !== null && Number.isFinite(v) ? v : TB_PAD_DEFAULT;
+  const v = Number(localStorage.getItem(TB_KEY));
+  return localStorage.getItem(TB_KEY) !== null && Number.isFinite(v) ? v : TB_PAD_DEFAULT;
 }
 export function setTbPad(v: number) {
-  localStorage.setItem('tbPad', String(v));
+  localStorage.setItem(TB_KEY, String(v));
   document.documentElement.style.setProperty('--tb-pad', `${v}px`);
 }
 export function viewportInfo() {
@@ -65,5 +69,11 @@ export function viewportInfo() {
   document.body.appendChild(probe);
   const safe = probe.getBoundingClientRect().height;
   probe.remove();
-  return `ekran ${screen.width}×${screen.height} · prozor ${innerWidth}×${innerHeight} · donji rub ${Math.round(safe)} · ${standalone() ? 'PWA' : 'Safari'}`;
+  const fx = document.createElement('div');
+  fx.style.cssText = 'position:fixed;bottom:0;height:1px;width:1px;visibility:hidden';
+  document.body.appendChild(fx);
+  const fixedB = fx.getBoundingClientRect().bottom;
+  fx.remove();
+  const shell = document.querySelector('.shell')?.getBoundingClientRect().bottom ?? 0;
+  return `ekran ${screen.width}×${screen.height} · prozor ${innerWidth}×${innerHeight} · fixed ${Math.round(fixedB)} · app ${Math.round(shell)} · donji rub ${Math.round(safe)} · ${standalone() ? 'PWA' : 'Safari'}`;
 }

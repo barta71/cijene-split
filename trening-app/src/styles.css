@@ -513,7 +513,9 @@ html, body, #root { height: 100%; min-height: 100%; }
 /* iOS skratio prozor (vidi lib/viewport.ts): prozor ionako završava iznad dna → bez dodatnog safe-area razmaka */
 html[data-vshort] .tabbar { padding-bottom: max(calc(var(--safe-b) - var(--vgap, 0px)), 6px); min-height: calc(54px + max(calc(var(--safe-b) - var(--vgap, 0px)), 6px)); }
 /* PWA na početnom zaslonu: izbornik nisko, razmak ispod podesiv u Postavkama (--tb-pad) */
-html[data-standalone] .tabbar { padding-bottom: var(--tb-pad, 12px); min-height: calc(54px + var(--tb-pad, 12px)); }
+/* App zauzima cijeli ekran (visina ekrana iz JS-a), izbornik na samom dnu; razmak iznad home crtice --tb-pad */
+html[data-standalone] .shell { bottom: auto; height: var(--app-h, 100%); }
+html[data-standalone] .tabbar { padding-bottom: var(--tb-pad, 24px); min-height: calc(54px + var(--tb-pad, 24px)); }
 /* Zadaci (to-do) */
 .todos { margin: 4px 0 10px; }
 .todo { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); min-height: 52px; }

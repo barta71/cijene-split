@@ -22,6 +22,7 @@ function Bar({ l, v, t, u, col }: { l: string; v: number; t: number; u: string; 
 }
 
 export function NutritionScreen() {
+  const [favsOpen, setFavsOpen] = useState(false);
   const s = useSettings();
   const t0 = today();
   const [d, setD] = useState(t0);
@@ -80,6 +81,7 @@ export function NutritionScreen() {
         <button className="btn pri grow" data-testid="quick-open" onClick={() => setQuick(true)}>⚡ Brzo od oka</button>
         <button className="btn grow" onClick={() => setEdit({ meal: newMeal() })}>✍️ Po namirnicama</button>
       </div>
+      <button className="btn" data-testid="favs-open" style={{ width: '100%', marginBottom: 10 }} onClick={() => setFavsOpen(true)}>💾 Spremljeni obroci ›</button>
 
       {d === t0 && (
         <div className="card hero">
@@ -169,6 +171,9 @@ export function NutritionScreen() {
       {paste && <PasteSheet init={paste.text} err={paste.err} onClose={() => setPaste(null)} onOk={(r) => { setPaste(null); openParsed(r); }} />}
       {edit && <MealEditor init={edit.meal} comment={edit.comment} loading={edit.loading} s={s} onClose={() => setEdit(null)} />}
       <GoalsSheet open={goals} onClose={() => setGoals(false)} s={s} />
+      <FavsSheet open={favsOpen} onClose={() => setFavsOpen(false)}
+        onAte={async (f) => { const tot = sumItems(f.items); await db.meals.add(newMeal({ src: 'rucno', note: f.name, items: f.items })); toast(`Pojeo: ${f.name} ✅ +${Math.round(tot.p)} g proteina`); setFavsOpen(false); }}
+        onOpen={(f) => { setFavsOpen(false); setEdit({ meal: newMeal({ src: 'rucno', note: f.name, items: f.items.map((x) => ({ ...x })) }) }); }} />
       {quick && <QuickSheet onClose={() => setQuick(false)} onSave={async (items) => { await db.meals.add(newMeal({ src: 'brzo', note: '⚡ Od oka', items })); const t = sumItems(items); toast(`Spremljeno ✅ +${Math.round(t.p)} g proteina`); setQuick(false); }} />}
     </div>
   );
@@ -580,5 +585,38 @@ function ScheduleCard({ s, win, T, fiber, glasses, now }: { s: Settings; win: Re
       <button className="btn" style={{ width: '100%', marginTop: 8 }} data-testid="nutri-ics" onClick={() => exportNutriIcs()}>📅 Podsjetnici · 7 dana</button>
       <div className="tiny" style={{ marginTop: 4 }}>Svi imaju oznaku <b>[Forma]</b>. Kad se promijeni smjena, obriši stare u kalendaru i izvezi ponovno.</div>
     </div>
+  );
+}
+
+/** Sve spremljene obroke na jednom mjestu: tap na naziv = otvori (promijeni grame pa spremi), ✓ = pojeo sad. */
+function FavsSheet({ open, onClose, onAte, onOpen }: { open: boolean; onClose: () => void; onAte: (f: FavMeal) => void; onOpen: (f: FavMeal) => void }) {
+  const favs = useFavs();
+  const [q, setQ] = useState('');
+  const [editing, setEditing] = useState(false);
+  const list = favs.filter((f) => !q || f.name.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <Sheet open={open} onClose={onClose}>
+      <div className="row between"><h2 style={{ margin: 0 }}>💾 Spremljeni obroci ({favs.length})</h2>{favs.length > 0 && <button className="btn ghost sm" onClick={() => setEditing(!editing)}>{editing ? 'Gotovo' : '✏️'}</button>}</div>
+      {favs.length > 5 && <input className="input" style={{ width: '100%', marginTop: 8 }} placeholder="Traži…" value={q} onChange={(e) => setQ(e.target.value)} />}
+      {!favs.length && <p className="small" style={{ marginTop: 8 }}>Još nemaš spremljenih obroka. Otvori obrok i tapni <b>💾 Spremi u Spremljene obroke</b>.</p>}
+      <div className="list" style={{ marginTop: 6 }}>
+        {list.map((f) => {
+          const t = sumItems(f.items);
+          return (
+            <div key={f.id} className="row between" data-testid="fav-row" style={{ gap: 8, padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
+              <button className="grow" style={{ textAlign: 'left', background: 'none', border: 0, color: 'var(--tx)', padding: 0, font: 'inherit', minWidth: 0 }} onClick={() => onOpen(f)}>
+                <b>{f.name}</b> <span className="tiny">›</span>
+                <div className="tiny">{f.items.map((x) => `${x.n} ${x.g} g`).join(', ')}</div>
+                <div className="tiny">P {r1(t.p)} g · V {r1(t.f)} g · {Math.round(t.k)} kcal</div>
+              </button>
+              {editing
+                ? <button className="btn danger sm" onClick={async () => { if (confirm(`Obrisati „${f.name}"?`)) await saveFavs((await getFavs()).filter((x) => x.id !== f.id)); }}>🗑</button>
+                : <button className="btn pri sm" onClick={() => onAte(f)}>✓ Pojeo</button>}
+            </div>
+          );
+        })}
+      </div>
+      <button className="btn" style={{ width: '100%', marginTop: 12 }} onClick={onClose}>Zatvori</button>
+    </Sheet>
   );
 }
